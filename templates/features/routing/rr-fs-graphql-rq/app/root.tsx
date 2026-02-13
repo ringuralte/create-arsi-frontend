@@ -18,6 +18,8 @@ import {
   Scripts,
   ScrollRestoration,
 } from 'react-router'
+import { Toaster } from 'sonner'
+import { TooltipProvider } from '~/components/ui/tooltip'
 import './app.css'
 
 export const links: Route.LinksFunction = () => [
@@ -114,8 +116,11 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <Toaster />
       <NuqsAdapter>
-        <Outlet />
+        <TooltipProvider>
+          <Outlet />
+        </TooltipProvider>
       </NuqsAdapter>
     </QueryClientProvider>
   )
