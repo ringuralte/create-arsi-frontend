@@ -11,9 +11,12 @@ const config: CodegenConfig = {
   generates: {
     'app/gql/': {
       preset: 'client',
-      plugins: ['typescript', 'typescript-operations'],
+      // plugins: ['typescript', 'typescript-operations'],
       config: {
         useTypeImports: true,
+      },
+      scalars: {
+        DateTime: 'string', // this is required for DateTime scalar to be generated as a type of string since that's what the api usually returns
       },
     },
     './schema.graphql': {
