@@ -4,6 +4,7 @@ interface Props {
   message: string
   children: React.ReactNode
   className?: string
+  side?: 'top' | 'right' | 'bottom' | 'left'
 }
 
 /**
@@ -13,17 +14,18 @@ interface Props {
  * @param message The message to display
  * @param children The element to display the tooltip for
  * @param className Optional className
+ * @param side The side of the tooltip
  *
  * @example
  * <AppTooltip message="Hello World">
  *   <Button>Hover Me</Button>
  * </AppTooltip>
  */
-export default function AppTooltip({ message, children, className }: Props) {
+export default function AppTooltip({ message, children, className, side = 'top' }: Props) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent className={className}>
+      <TooltipTrigger>{children}</TooltipTrigger>
+      <TooltipContent side={side}>
         {message}
       </TooltipContent>
     </Tooltip>
