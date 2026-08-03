@@ -1,8 +1,14 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
+import type { GraphQLResponse, RequestOptions } from 'graphql-request'
 import { print } from 'graphql'
 import { ClientError, GraphQLClient } from 'graphql-request'
 import { baseUrl } from './base-url'
 import extractXsrfFromCookie from './extract-xsrf-from-cookie'
+
+type GraphQLRequestOptions<TResult, TVariables extends object>
+  = keyof TVariables extends never
+    ? { document: TypedDocumentNode<TResult, TVariables>, variables?: TVariables }
+    : { document: TypedDocumentNode<TResult, TVariables>, variables: TVariables }
 
 // Helper: Check if a value is a File or File[]
 function isFileValue(value: unknown): value is File | File[] {
@@ -29,7 +35,7 @@ function setNestedValue(obj: Record<string, any>, path: string, value: any) {
     current = current[key]
   }
 
-  current[keys[keys.length - 1]] = value
+  current[keys.at(-1)!] = value
 }
 
 // Helper: Recursively find all file fields in variables
@@ -93,10 +99,11 @@ export async function graphqlClient({ token }: GraphQLClientOptions = {}) {
   // async function request<T = any, V extends object = Record<string, any>>(
   //   options: { document: DocumentNode, variables?: V }, // Single options object
   // ): Promise<T> {
-  async function request<TResult, TVariables extends object>(
-    options: { document: TypedDocumentNode<TResult, TVariables>, variables?: TVariables },
+  async function request<TResult, TVariables extends object = Record<string, never>>(
+    options: GraphQLRequestOptions<TResult, TVariables>,
   ) {
     const { document, variables } = options // Destructure inside
+    const requestOptions = options as unknown as RequestOptions<TVariables, TResult>
     const fileFields = variables
       ? findFiles(variables as Record<string, any>)
       : {}
@@ -105,7 +112,7 @@ export async function graphqlClient({ token }: GraphQLClientOptions = {}) {
     // If no files, use normal request
     if (!hasFiles) {
       try {
-        return await client.request<TResult, TVariables>(document, variables)
+        return await client.request<TResult, TVariables>(requestOptions)
       }
       catch (error) {
         // CSRF retry logic
@@ -114,7 +121,7 @@ export async function graphqlClient({ token }: GraphQLClientOptions = {}) {
           if (newToken) {
             client.setHeader('X-XSRF-TOKEN', decodeURIComponent(newToken))
             // Pass the whole options object
-            return client.request<TResult, TVariables>(document, variables)
+            return client.request<TResult, TVariables>(requestOptions)
           }
         }
         throw error
@@ -170,39 +177,41 @@ export async function graphqlClient({ token }: GraphQLClientOptions = {}) {
         body: formData,
         headers,
       })
+      const body = await res.text()
+      let json: { data?: TResult, errors?: GraphQLResponse['errors'] } | undefined
+      try {
+        json = body ? JSON.parse(body) : undefined
+      }
+      catch {
+        json = undefined
+      }
+
       if (!res.ok) {
         if (res.status === 419) {
           throw new ClientError(
             {
+              body,
+              errors: json?.errors,
+              headers: res.headers,
               status: res.status,
-              response: res,
-              request: {
-                query: mutationAsString,
-                variables: variablesCopy,
-                headers,
-              },
             },
             { query: mutationAsString, variables: variablesCopy },
           )
         }
         throw new Error(`GraphQL upload failed: ${res.status}`)
       }
-      const json = await res.json()
-      if (json.errors) {
+      if (json?.errors) {
         throw new ClientError(
           {
+            body,
+            errors: json.errors,
+            headers: res.headers,
             status: res.status,
-            response: res,
-            request: {
-              query: mutationAsString,
-              variables: variablesCopy,
-              headers,
-            },
           },
           { query: mutationAsString, variables: variablesCopy },
         )
       }
-      return json.data as TResult
+      return json?.data as TResult
     }
 
     try {

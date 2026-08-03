@@ -28,17 +28,17 @@
     "graphql": "^16.12.0",
     "graphql-request": "^7.4.0",
     "isbot": "^5.1.35",
-    "lucide-react": "^0.564.0",
+    "lucide-react": "^1.8.0",
     "nuqs": "^2.8.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router": "^7.13.0",
-    "vite-plugin-babel": "^1.5.1"
+    "vite-plugin-babel": "^1.6.0"
   },
   "devDependencies": {
     "@0no-co/graphqlsp": "^1.15.2",
-    "@antfu/eslint-config": "^7.4.3",
-    "@eslint-react/eslint-plugin": "^2.12.4",
+    "@antfu/eslint-config": "^8.2.0",
+    "@eslint-react/eslint-plugin": "^3.0.0",
     "@graphql-codegen/cli": "^6.1.1",
     "@graphql-codegen/client-preset": "^5.2.2",
     "@graphql-codegen/schema-ast": "^5.0.0",
@@ -50,13 +50,12 @@
     "@types/react-dom": "^19.2.3",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.0.0",
-    "eslint-plugin-format": "^1.4.0",
-    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-format": "^2.0.1",
+    "eslint-plugin-react-hooks": "7.1.0-canary-00f063c3-20260415",
     "eslint-plugin-react-refresh": "^0.5.0",
     "react-router-devtools": "^6.2.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1",
-    "vite-tsconfig-paths": "^6.1.1"
+    "typescript": "^6.0.2",
+    "vite": "^8.0.8"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
