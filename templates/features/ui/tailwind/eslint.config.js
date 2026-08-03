@@ -1,11 +1,18 @@
 import antfu from '@antfu/eslint-config'
-import betterTailwind from 'eslint-plugin-better-tailwindcss'
 import tanstackQuery from '@tanstack/eslint-plugin-query'
+import betterTailwind from 'eslint-plugin-better-tailwindcss'
 
 export default antfu(
   {
-    formatters: true,
     react: true,
+    formatters: true,
+    ignores: [
+      '.react-router',
+      'app/gql',
+      'build',
+      'dist',
+      '**/README.md',
+    ],
   },
   ...tanstackQuery.configs['flat/recommended'],
   {
@@ -16,6 +23,7 @@ export default antfu(
     rules: {
       ...betterTailwind.configs.recommended.rules,
       'eslint-comments/no-unlimited-disable': 'off',
+      'better-tailwindcss/no-unknown-classes': 'off',
       'better-tailwindcss/no-unregistered-classes': 'off',
     },
     settings: {
