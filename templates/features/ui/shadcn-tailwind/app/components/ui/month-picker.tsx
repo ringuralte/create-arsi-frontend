@@ -79,9 +79,12 @@ function MonthPicker({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & Partial<MonthCalProps>) {
-  const [year, setYear] = React.useState<number>(
-    selectedMonth?.getFullYear() ?? new Date().getFullYear(),
-  )
+  const [year, setYear] = React.useState<number>(() => {
+    return selectedMonth?.getFullYear() ?? new Date().getFullYear()
+  })
+  const [currentYear] = React.useState(() => {
+    return new Date().getFullYear()
+  })
   const [menuYear, setMenuYear] = React.useState<number>(year)
   const [mode, setMode] = React.useState<'month' | 'year'>('month')
 
@@ -126,7 +129,7 @@ function MonthPicker({
                 <YearPicker
                   selectedYear={menuYear}
                   onYearSelect={handleYearSelect}
-                  maxYear={new Date().getFullYear()}
+                  maxYear={currentYear}
                 />
               )}
         </div>
@@ -151,9 +154,9 @@ function MonthCal({
   menuYear,
   setMenuYear,
 }: MonthCalProps) {
-  const [month, setMonth] = React.useState<number>(
-    selectedMonth?.getMonth() ?? new Date().getMonth(),
-  )
+  const [month, setMonth] = React.useState<number>(() => {
+    return selectedMonth?.getMonth() ?? new Date().getMonth()
+  })
 
   if (minDate && maxDate && minDate > maxDate)
     minDate = maxDate
@@ -183,7 +186,7 @@ function MonthCal({
             className={cn(
               buttonVariants({ variant: variant?.chevrons ?? 'outline' }),
               `
-                absolute left-1 inline-flex h-7 w-7 items-center justify-center
+                absolute left-1 inline-flex size-7 items-center justify-center
                 p-0
               `,
             )}
@@ -200,7 +203,7 @@ function MonthCal({
             className={cn(
               buttonVariants({ variant: variant?.chevrons ?? 'outline' }),
               `
-                absolute right-1 inline-flex h-7 w-7 items-center justify-center
+                absolute right-1 inline-flex size-7 items-center justify-center
                 p-0
               `,
             )}
@@ -211,9 +214,12 @@ function MonthCal({
       </div>
       <table className="w-full border-collapse space-y-1">
         <tbody>
-          {MONTHS.map((monthRow, a) => {
+          {MONTHS.map((monthRow) => {
             return (
-              <tr key={`row-${a}`} className="mt-2 flex w-full">
+              <tr
+                key={`row-${monthRow[0]?.number}`}
+                className="mt-2 flex w-full"
+              >
                 {monthRow.map((m) => {
                   return (
                     <td
@@ -261,7 +267,7 @@ function MonthCal({
                                 : (variant?.calendar?.main ?? 'ghost'),
                           }),
                           `
-                            h-full w-full p-0 font-normal
+                            size-full p-0 font-normal
                             hover:bg-primary/90 hover:text-white
                             aria-selected:opacity-100
                           `,

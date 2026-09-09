@@ -42,9 +42,9 @@ function YearPicker({
     chevrons?: ButtonVariant
   }
 }) {
-  const [year, setYear] = useState<number>(
-    selectedYear ?? new Date().getFullYear(),
-  )
+  const [year, setYear] = useState<number>(() => {
+    return selectedYear ?? new Date().getFullYear()
+  })
   const [menuYear, setMenuYear] = useState<number>(year)
 
   if (minYear && maxYear && minYear > maxYear)
@@ -74,7 +74,7 @@ function YearPicker({
             className={cn(
               buttonVariants({ variant: variant?.chevrons ?? 'outline' }),
               `
-                absolute left-1 inline-flex h-7 w-7 items-center justify-center
+                absolute left-1 inline-flex size-7 items-center justify-center
                 p-0
               `,
             )}
@@ -91,7 +91,7 @@ function YearPicker({
             className={cn(
               buttonVariants({ variant: variant?.chevrons ?? 'outline' }),
               `
-                absolute right-1 inline-flex h-7 w-7 items-center justify-center
+                absolute right-1 inline-flex size-7 items-center justify-center
                 p-0
               `,
             )}
@@ -102,8 +102,8 @@ function YearPicker({
       </div>
       <table className="w-full border-collapse space-y-1">
         <tbody>
-          {chunk(years, 4).map((yearChunk, index) => (
-            <tr key={index} className="mt-2 flex w-full">
+          {chunk(years, 4).map(yearChunk => (
+            <tr key={`year-row-${yearChunk[0]}`} className="mt-2 flex w-full">
               {yearChunk.map(y => (
                 <td
                   key={y}
@@ -139,7 +139,7 @@ function YearPicker({
                             : (variant?.calendar?.main ?? 'ghost'),
                       }),
                       `
-                        h-full w-full p-0 font-normal
+                        size-full p-0 font-normal
                         hover:bg-primary/90 hover:text-white
                         aria-selected:opacity-100
                       `,

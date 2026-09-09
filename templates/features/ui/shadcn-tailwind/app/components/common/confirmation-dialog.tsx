@@ -20,13 +20,14 @@ interface Props {
 /**
  * A confirmation dialog component.
  *
- * @param description The description to display
- * @param handleConfirm The function to call when the user confirms
- * @param handleOpenChange The function to call when the dialog is opened or closed
- * @param isPending Whether the confirmation is pending
- * @param onCancel The function to call when the user cancels
- * @param open Whether the dialog is open
- * @param title The title to display
+ * @param props Component props
+ * @param props.description The description to display
+ * @param props.handleConfirm The function to call when the user confirms
+ * @param props.handleOpenChange The function to call when the dialog is opened or closed
+ * @param props.isPending Whether the confirmation is pending
+ * @param props.onCancel The function to call when the user cancels
+ * @param props.open Whether the dialog is open
+ * @param props.title The title to display
  *
  * @example
  * <ConfirmationDialog

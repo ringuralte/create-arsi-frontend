@@ -9,8 +9,3 @@ templates/**/yarn.lock
 templates/**/dist
 templates/**/build
 templates/**/.vite
-
-# Exclude any test or temp files in templates
-templates/**/__tests__
-templates/**/*.test.*
-

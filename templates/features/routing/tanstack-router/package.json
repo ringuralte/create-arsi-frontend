@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "dev": "vite --port 3000",
+    "typecheck": "tsr generate && tsc --noEmit",
+    "build": "pnpm run typecheck && vite build",
+    "preview": "vite preview",
+    "generate-routes": "tsr generate"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.170.33"
+  },
+  "devDependencies": {
+    "@tanstack/router-plugin": "^1.168.36",
+    "@tanstack/router-cli": "^1.167.34"
+  }
+}

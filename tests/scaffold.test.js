@@ -1,0 +1,113 @@
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { scaffoldProject } from '../bin/scaffold.js'
+
+const roots = []
+async function destination() {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'arsi-test-'))
+  roots.push(root)
+  return path.join(root, 'demo')
+}
+
+afterEach(async () => {
+  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })))
+})
+
+describe('generated applications', () => {
+  for (const routing of ['basic-spa', 'rr-graphql-rq', 'rr-fs-graphql-rq', 'tanstack-router']) {
+    for (const ui of ['mantine', 'shadcn-tailwind', 'tailwind']) {
+      it(`composes ${routing} with ${ui} without leaking another UI or router`, async () => {
+        const targetDir = await destination()
+        await scaffoldProject({ targetDir, projectName: 'demo', routing, ui, renderMode: 'spa' })
+        const pkg = JSON.parse(await readFile(path.join(targetDir, 'package.json'), 'utf8'))
+        const packages = { ...pkg.dependencies, ...pkg.devDependencies }
+        expect(pkg.name).toBe('demo')
+        expect(pkg.private).toBe(true)
+        expect(packages.oxlint).toBeDefined()
+        expect(packages.oxfmt).toBeDefined()
+        expect(packages.typescript).toMatch(/7\./)
+        expect(
+          Object.keys(packages).filter((name) =>
+            /eslint|prettier|antfu|radix|apollo-client|@apollo\/client/.test(name)
+          )
+        ).toEqual([])
+        expect(Boolean(packages['@mantine/core'])).toBe(ui === 'mantine')
+        expect(Boolean(packages['@base-ui/react'])).toBe(ui === 'shadcn-tailwind')
+        expect(Boolean(packages['react-router'])).toBe(routing !== 'tanstack-router')
+        expect(Boolean(packages['@tanstack/react-router'])).toBe(routing === 'tanstack-router')
+        expect(Boolean(packages['@react-router/dev'])).toBe(routing.startsWith('rr-'))
+        expect(pkg.scripts.typecheck.includes('react-router')).toBe(routing.startsWith('rr-'))
+        expect(
+          await readFile(path.join(targetDir, 'app/components/app-providers.tsx'), 'utf8')
+        ).toContain('AppProviders')
+        expect(
+          await readFile(path.join(targetDir, 'app/components/starter-screen.tsx'), 'utf8')
+        ).toContain('StarterScreen')
+        expect(await readFile(path.join(targetDir, 'app/lib/graphql-client.ts'), 'utf8')).toContain(
+          'graphqlRequest'
+        )
+        const files = await readdir(targetDir)
+        expect(files).toContain('.oxlintrc.json')
+        expect(files).not.toContain('eslint.config.js')
+        expect(files).not.toContain('.env.development')
+      })
+    }
+  }
+
+  it('does not overwrite an existing directory', async () => {
+    const targetDir = path.dirname(await destination())
+    await writeFile(path.join(targetDir, 'keep.txt'), 'keep me')
+    await expect(
+      scaffoldProject({ targetDir, projectName: 'demo', routing: 'basic-spa', ui: 'mantine' })
+    ).rejects.toThrow(/exist/i)
+    expect(await readFile(path.join(targetDir, 'keep.txt'), 'utf8')).toBe('keep me')
+  })
+
+  it.each([
+    { routing: '../base', ui: 'mantine', projectName: 'demo' },
+    { routing: 'basic-spa', ui: '../base', projectName: 'demo' },
+    { routing: 'basic-spa', ui: 'mantine', projectName: '../../escape' },
+    { routing: 'rr-graphql-rq', ui: 'mantine', projectName: 'demo', renderMode: 'unknown' },
+  ])('rejects invalid choices before creating files: %j', async (options) => {
+    const targetDir = await destination()
+    await expect(scaffoldProject({ targetDir, ...options })).rejects.toThrow()
+    expect(await readdir(path.dirname(targetDir))).toEqual([])
+  })
+
+  it('creates explicit SSR and SPA React Router configurations', async () => {
+    for (const renderMode of ['ssr', 'spa']) {
+      const targetDir = await destination()
+      await scaffoldProject({
+        targetDir,
+        projectName: 'demo',
+        routing: 'rr-graphql-rq',
+        ui: 'mantine',
+        renderMode,
+      })
+      const config = await readFile(path.join(targetDir, 'react-router.config.ts'), 'utf8')
+      expect(config).toContain(`ssr: ${renderMode === 'ssr'}`)
+    }
+  })
+
+  it.each(['npm', 'yarn'])(
+    'uses %s for composed build and quality commands',
+    async (packageManager) => {
+      const targetDir = await destination()
+      const pkg = await scaffoldProject({
+        targetDir,
+        projectName: 'demo',
+        routing: 'rr-graphql-rq',
+        ui: 'mantine',
+        packageManager,
+      })
+      expect(pkg.scripts.build).toContain(`${packageManager} run typecheck`)
+      expect(pkg.scripts.check).toContain(`${packageManager} run lint`)
+      expect(Object.values(pkg.scripts).some((command) => command.includes('pnpm '))).toBe(false)
+      expect(pkg.packageManager).toBeUndefined()
+    }
+  )
+})

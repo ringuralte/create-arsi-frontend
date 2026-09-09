@@ -1,0 +1,60 @@
+import os from 'node:os'
+import path from 'node:path'
+
+import { execa } from 'execa'
+import fs from 'fs-extra'
+
+import { scaffoldProject, routingOptions, uiOptions } from '../bin/scaffold.js'
+
+const args = process.argv.slice(2)
+const value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined)
+const root = value('--output') || (await fs.mkdtemp(path.join(os.tmpdir(), 'arsi-matrix-')))
+await fs.ensureDir(root)
+const results = []
+console.log(`Verifying generated apps in ${root}`)
+
+for (const { value: routing } of routingOptions) {
+  if (value('--routing') && value('--routing') !== routing) continue
+  for (const { value: ui } of uiOptions) {
+    if (value('--ui') && value('--ui') !== ui) continue
+    for (const renderMode of routing.startsWith('rr-') ? ['spa', 'ssr'] : ['spa']) {
+      const name = `${routing}-${ui}-${renderMode}`
+      const targetDir = path.join(root, name)
+      const logPath = path.join(root, `${name}.log`)
+      try {
+        await scaffoldProject({ targetDir, projectName: name, routing, ui, renderMode })
+        const commands = [
+          ['install', ...(args.includes('--offline') ? ['--offline'] : [])],
+          ['run', 'codegen'],
+          ['run', 'format'],
+          ['run', 'format:check'],
+          ['run', 'lint'],
+          ['run', 'test'],
+          ['run', 'build'],
+        ]
+        for (const command of commands) {
+          await fs.appendFile(logPath, `\n$ pnpm ${command.join(' ')}\n`)
+          const output = await execa('pnpm', command, {
+            cwd: targetDir,
+            env: { HUSKY: '0' },
+            all: true,
+          })
+          await fs.appendFile(logPath, `${output.all}\n`)
+        }
+        results.push({ name, status: 'passed', targetDir, logPath })
+        console.log(`PASS ${name}`)
+      } catch (error) {
+        await fs.appendFile(logPath, `${error.all || error.stack}\n`)
+        results.push({ name, status: 'failed', targetDir, logPath })
+        console.error(`FAIL ${name}: ${error.shortMessage || error.message}\nSee ${logPath}`)
+      }
+      await fs.writeJson(path.join(root, 'results.json'), results, { spaces: 2 })
+    }
+  }
+}
+
+if (!results.length) throw new Error('No combinations matched the supplied filters')
+console.log(
+  `${results.filter((result) => result.status === 'passed').length}/${results.length} combinations passed`
+)
+if (results.some((result) => result.status !== 'passed')) process.exitCode = 1

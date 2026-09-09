@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "es5",
+  "printWidth": 100,
+  "sortImports": true,
+  "ignorePatterns": [
+    "app/gql/**",
+    "app/routeTree.gen.ts",
+    "schema.graphql",
+    "pnpm-lock.yaml",
+    "dist/**",
+    "build/**",
+    ".react-router/**",
+    "coverage/**"
+  ]
+}

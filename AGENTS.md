@@ -1,165 +1,94 @@
-# AGENTS.md - Agentic Coding Guidelines
+# Agent guidelines
 
-## Project Overview
+## Project
 
-This is `create-arsi-frontend` - a CLI tool for scaffolding modern React applications with pre-configured setups including React Router, shadcn/ui, GraphQL, and more.
+`create-arsi-frontend` is a CLI scaffolder and a maintained upgrade reference for the frontend
+portfolio. Read `docs/stack.md` and `docs/upgrade-guide.md` before changing stack conventions.
+The initial findings are in `docs/2026-09-09-project-review.md`.
 
-**Repository Type:** CLI scaffolding tool with template system  
-**Package Manager:** pnpm (enforced via packageManager field)  
-**Node Version:** >= 20.0.0  
-**Module System:** ES Modules (type: "module")
+- Package manager: pnpm (see `packageManager` in package.json).
+- Runtime: Node >=24.12.0; ES modules.
+- Generated stack: React 19, TypeScript 7, Vite 8, typed GraphQL, TanStack Query/Table and nuqs.
+- Routing: React Router basic SPA, explicit/file-based framework SPA/SSR, or TanStack Router SPA.
+- UI: Mantine, shadcn/Base UI + Tailwind, or plain Tailwind.
+- Tooling: Oxlint + type-aware tsgolint, Oxfmt, Vitest. No ESLint, Prettier, Antfu or Apollo Client.
 
----
+## Commands
 
-## Build Commands
-
-### Root Project (CLI Tool)
 ```bash
-pnpm install            # Install dependencies
-pnpm run prepublishOnly # Publish (dry run)
+pnpm install
+pnpm lint                 # Always run after changes
+pnpm lint:fix
+pnpm format
+pnpm format:check
+pnpm test                 # CLI composition and shared transport regressions
+pnpm test:types           # Compile-time GraphQL operation contracts
+pnpm verify:templates     # Fresh install/codegen/lint/tests/typecheck/build for all 18 combinations
+pnpm verify:templates --routing tanstack-router --ui mantine
+pnpm verify:templates --offline  # Dependencies must already be cached
+npm pack --dry-run        # Inspect actual package contents
 ```
 
-### Generated Projects (Templates)
+`prepublishOnly` runs root validation; it does not publish. A release needs the generated matrix
+as well. `scripts/ui-smoke.mjs` checks running Mantine/shadcn app URLs with Playwright; set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` only if using an existing browser executable.
 
-**Basic SPA Template:**
-```bash
-pnpm dev          # Start dev server
-pnpm build        # Type-check and build for production
-pnpm preview      # Preview production build
-pnpm lint         # Run ESLint
-pnpm lint:fix     # Run ESLint with auto-fix
-pnpm format       # Alias for lint:fix
-pnpm codegen      # Generate GraphQL types
+Generated apps expose `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`,
+`test` and `codegen`. Framework apps also expose `build:production`, `build:staging`, and `start`.
+`build` includes route type generation and TypeScript 7 checks.
+
+## Composition boundaries
+
+```text
+bin/cli.js                       prompts, flags, install/git/Volta lifecycle
+bin/scaffold.js                  validation and deterministic filesystem composition
+ templates/base/                common dependencies/config, transport, Query, table example
+ templates/features/routing/    entry points, routes, Vite/TS config, build/typecheck commands
+ templates/features/ui/         UI providers, styles, examples, UI-specific dependencies
+ tests/                         composition and compile-time transport contracts
+ scripts/                       generated matrix and browser verification
+ docs/                          stack baseline and upgrade reference
 ```
 
-**React Router Framework Template:**
-```bash
-pnpm dev              # Start dev server
-pnpm build:production # Build for production
-pnpm build:staging    # Build for staging
-pnpm start            # Start production server
-pnpm typecheck        # Run React Router typegen + TypeScript
-pnpm lint             # Run ESLint
-pnpm lint:fix         # Run ESLint with auto-fix
-pnpm format           # Alias for lint:fix
-pnpm codegen          # Generate GraphQL types
-```
+- Composition is base + routing + UI. Keep duplicate runtime/tool dependencies out of UI layers.
+- Routing owns tsconfig, Vite config and build/typecheck commands. UI must never overwrite them.
+- Each UI provides named `AppProviders` and `StarterScreen` exports. Shared `ReferenceScreen`
+  adds the router-independent data example. Mount providers for error/not-found/pending screens.
+- `gitignore` files are concatenated and renamed to `.gitignore` in generated projects.
+- One shared GraphQL client and colocated regression suite ship in base; do not recreate copies.
+- Include generated example operation types so a fresh scaffold builds without a backend.
+- Never overwrite an existing target directory. Git initializes on `dev`.
 
-### Testing
-**No test runner currently configured.** If adding tests, use Vitest:
-```bash
-pnpm vitest run src/components/Button.test.tsx  # Single test
-pnpm vitest                                      # Watch mode
-```
+## Code conventions
 
----
+- Two-space indent, single quotes, no semicolons, ES5 trailing commas, LF.
+- Oxfmt sorts imports; use `import type` for types.
+- App alias is `~/*` -> `./app/*`. No `baseUrl` or legacy TypeScript compiler plugins.
+- Strict TypeScript; handle unused variables. Function declarations for components.
+- Destructure component props. Kebab-case filenames; PascalCase component/type names.
+- For Tailwind classes use `cn` and CVA where appropriate; shared UI-independent examples may
+  use scoped CSS. Keep Mantine core styles before package styles.
+- Shadcn primitives are Base UI. Use `render` composition, not Radix `asChild`.
+- React Compiler uses the tested stable Babel preset through the Rolldown plugin.
 
-## Code Style Guidelines
+## Data and errors
 
-### ESLint Configuration
-Uses `@antfu/eslint-config` with React support. See `templates/features/ui/*/eslint.config.js`.
+- Forward TanStack Query's AbortSignal into `graphqlRequest`.
+- Preserve typed-document result/variable inference, immutable nested uploads, ClientError shapes,
+  multipart field order and one checked CSRF retry.
+- Browser credential handling does not create a Node cookie jar. SSR cookie forwarding/refresh
+  requires an explicit per-request adapter; bearer tokens must also remain request-scoped.
+- Never put server secrets in `VITE_*` variables. Sessions stay in `.server.ts` modules.
+- Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
+- Keep redirects, business roles and UI notifications out of the transport.
+- Use try/catch for asynchronous error handling where recovery/reporting is needed; propagate
+  failures otherwise. Do not silently swallow transport errors.
 
-### Import Conventions
-1. **Order:** ESLint auto-sorts imports - don't manually organize
-2. **Type imports:** Use `import type { Foo } from 'bar'` for types
-3. **Path aliases:** Use `~/*` for app directory imports (e.g., `~/components/ui/button`)
+## Validation and releases
 
-### Formatting Rules
-- **Semicolons:** Disabled (ASI)
-- **Quotes:** Single quotes
-- **Trailing commas:** ES5 compatible
-- **Indent:** 2 spaces
-- **Line endings:** LF
-
-### TypeScript Conventions
-- **Target:** ES2022
-- **Module:** ESNext with bundler resolution
-- **Strict mode:** Enabled
-- **Unused locals/parameters:** Must be handled (compiler errors)
-- **JSX:** react-jsx transform
-- **Path mapping:** `~/*` maps to `./app/*`
-
-### Naming Conventions
-- **Components:** PascalCase (`Button.tsx`)
-- **Hooks:** camelCase with `use` prefix (`useAuth.ts`)
-- **Utilities:** camelCase (`cn.ts`)
-- **Types/Interfaces:** PascalCase (`UserProfile`)
-- **Constants:** UPPER_SNAKE_CASE
-- **File names:** kebab-case for non-components
-
-### React Patterns
-1. **Components:** Use function declarations, not arrow functions
-2. **Props:** Destructure inline in function parameters
-3. **React Compiler:** Enabled via babel plugin in vite.config.ts
-
-### Tailwind CSS Conventions
-1. **Class merging:** Always use `cn()` utility from `~/lib/utils`
-2. **CVA:** Use class-variance-authority for component variants
-3. **Organization:** Layout → Sizing → Spacing → Colors/Typography
-
-### Error Handling
-1. **GraphQL:** Use `ClientError` from graphql-request for type checking
-2. **Async:** Always use try/catch for async operations
-3. **CSRF:** Automatic retry logic exists in graphql-client
-
-### Git Conventions
-**Commit format (enforced by commitlint):**
-```
-<type>(<scope>): <subject>
-```
-Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
-
-**Pre-commit hooks:** Husky + lint-staged runs `eslint --fix` on staged files
-
----
-
-## Project Structure
-
-```
-create-arsi-frontend/
-├── bin/                          # CLI implementation
-│   ├── cli.js                    # Main CLI entry
-│   └── vite-config-modifier.js   # Vite config modification utility
-├── templates/
-│   ├── base/                     # Base files for all projects
-│   │   ├── app/
-│   │   │   ├── components/
-│   │   │   ├── hooks/
-│   │   │   ├── lib/
-│   │   │   ├── graphql/
-│   │   │   └── types/
-│   │   └── package.json
-│   └── features/
-│       ├── routing/              # Routing templates
-│       │   ├── basic-spa/
-│       │   ├── rr-graphql-rq/
-│       │   └── rr-fs-graphql-rq/
-│       └── ui/                   # UI templates
-│           ├── tailwind/
-│           └── shadcn-tailwind/
-└── docs/                         # Documentation
-```
-
----
-
-## Key Dependencies
-
-- **React:** ^19.2.3 (with React Compiler)
-- **React Router:** ^7.11.0
-- **Vite:** ^7.3.0
-- **TypeScript:** ~5.9.3
-- **ESLint:** ^9.39.2 with @antfu/eslint-config
-- **Tailwind CSS:** ^4.1.18 (when selected)
-- **TanStack Query:** ^5.90.16
-- **GraphQL:** ^16.12.0 with graphql-request
-
----
-
-## Notes for Agents
-
-1. **Always run `pnpm lint` after making changes**
-2. **The CLI modifies vite.config.ts programmatically** - see `bin/vite-config-modifier.js`
-3. **Template merging:** Templates are merged during project creation (base + routing + UI)
-4. **No tests currently exist** - if adding tests, configure Vitest
-5. **Package.json merging:** Uses custom merge logic in `bin/cli.js`
-6. **Git initialization:** CLI creates projects with a `dev` branch (not `main`)
+- Use Vitest for behavioral regressions. Generated transport and query tests are published assets.
+- Run the relevant generated apps after changing templates; repository lint alone is insufficient.
+- Verify package peer compatibility before upgrading majors. Mantine packages move together.
+- Document retained major versions and migration steps; don't substitute `latest` for verification.
+- Commits: `<type>(<scope>): <subject>`, conventional types (`feat`, `fix`, `docs`, `style`,
+  `refactor`, `test`, `chore`). Preserve unrelated existing work.

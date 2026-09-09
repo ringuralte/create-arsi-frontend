@@ -1,23 +1,65 @@
 {
   "name": "base",
-  "version": "1.0.0",
-  "description": "Contains the base files for every template",
-  "scripts": {
-    "prepare": "husky"
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "packageManager": "pnpm@10.29.3",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "@tanstack/react-query": "^5.102.8",
+    "@graphql-typed-document-node/core": "^3.2.0",
+    "graphql-request": "^7.4.0",
+    "nuqs": "^2.10.1",
+    "zod": "^4.5.4",
+    "graphql": "^16.14.2",
+    "@tanstack/react-table": "^9.2.4"
+  },
   "devDependencies": {
-    "@commitlint/cli": "^20.4.1",
-    "@commitlint/config-conventional": "^20.4.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@rolldown/plugin-babel": "^0.2.4",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@types/node": "^24.0.0",
+    "@graphql-codegen/cli": "^7.4.0",
+    "@graphql-codegen/client-preset": "^6.1.3",
+    "@graphql-codegen/schema-ast": "^6.1.0",
+    "@tanstack/react-query-devtools": "^5.102.8",
+    "oxlint": "^1.82.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "oxfmt": "^0.67.0",
+    "vitest": "^5.0.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.7"
+    "lint-staged": "^17.5.0",
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.2",
+    "@babel/core": "^7.29.7",
+    "@types/babel__core": "^7.20.5"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "eslint --fix"
+      "oxfmt --no-error-on-unmatched-pattern",
+      "oxlint --fix --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   }
 }

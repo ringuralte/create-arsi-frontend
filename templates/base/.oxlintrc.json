@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "oxc",
+    "typescript",
+    "unicorn",
+    "react",
+    "jsx-a11y"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "typescript/no-explicit-any": "error"
+  },
+  "ignorePatterns": [
+    "app/gql/**",
+    "app/routeTree.gen.ts",
+    "dist/**",
+    "build/**",
+    ".react-router/**",
+    "coverage/**"
+  ]
+}

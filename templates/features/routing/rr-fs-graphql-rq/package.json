@@ -1,65 +1,21 @@
 {
-  "name": "rr-fs-graphql-rq",
-  "type": "module",
-  "version": "0.0.1",
-  "packageManager": "pnpm@10.29.3",
-  "description": "Template when using react router with react-router-fs-routes",
-  "author": "ringuralte",
-  "license": "ISC",
-  "keywords": [],
   "scripts": {
     "dev": "react-router dev",
-    "build:production": "react-router build",
-    "build:staging": "NODE_ENV=test react-router build",
-    "start": "react-router-serve ./build/server/index.js",
-    "start:production": "PORT=3000 react-router-serve ./build/server/index.js",
-    "start:staging": "NODE_ENV=test PORT=3001 react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "eslint . --fix",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "build": "pnpm run typecheck && react-router build",
+    "preview": "vite preview",
+    "build:production": "pnpm run build",
+    "build:staging": "pnpm run typecheck && react-router build --mode staging",
+    "start": "react-router-serve ./build/server/index.js"
   },
   "dependencies": {
-    "@react-router/fs-routes": "^7.13.0",
-    "@react-router/node": "^7.13.0",
-    "@react-router/serve": "^7.13.0",
-    "@tanstack/react-query": "^5.90.21",
-    "graphql": "^16.12.0",
-    "graphql-request": "^7.4.0",
-    "isbot": "^5.1.35",
-    "lucide-react": "^1.8.0",
-    "nuqs": "^2.8.8",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router": "^7.13.0",
-    "vite-plugin-babel": "^1.6.0"
+    "react-router": "^8.3.1",
+    "@react-router/node": "^8.3.1",
+    "@react-router/serve": "^8.3.1",
+    "isbot": "^5.2.2"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "^1.15.2",
-    "@antfu/eslint-config": "^8.2.0",
-    "@eslint-react/eslint-plugin": "^3.0.0",
-    "@graphql-codegen/cli": "^6.1.1",
-    "@graphql-codegen/client-preset": "^5.2.2",
-    "@graphql-codegen/schema-ast": "^5.0.0",
-    "@graphql-typed-document-node/core": "^3.2.0",
-    "@react-router/dev": "^7.13.0",
-    "@tanstack/eslint-plugin-query": "^5.91.4",
-    "@types/node": "^25.2.3",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "babel-plugin-react-compiler": "^1.0.0",
-    "eslint": "^10.0.0",
-    "eslint-plugin-format": "^2.0.1",
-    "eslint-plugin-react-hooks": "7.1.0-canary-00f063c3-20260415",
-    "eslint-plugin-react-refresh": "^0.5.0",
-    "react-router-devtools": "^6.2.0",
-    "typescript": "^6.0.2",
-    "vite": "^8.0.8"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --fix"
-    ]
+    "@react-router/dev": "^8.3.1",
+    "@react-router/fs-routes": "^8.3.1"
   }
 }

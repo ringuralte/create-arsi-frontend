@@ -1,0 +1,193 @@
+# Upgrade an existing frontend
+
+Use this repository as a working comparison, not a directory to copy wholesale over an app.
+Choose the same router and UI, generate a sibling reference, and migrate one boundary at a time.
+No existing projects under `~/Projects` are modified by this scaffolder.
+
+```bash
+node bin/cli.js upgrade-reference --routing rr-fs-graphql-rq --ui shadcn-tailwind --render-mode ssr --skip-git --yes
+```
+
+For a Mantine SPA like `cms-vanglaini-v3`, use `--routing tanstack-router --ui mantine`.
+For older React Router SPAs, use `--routing basic-spa`.
+
+## 1. Replace the buggy transport first
+
+Copy `templates/base/app/lib/graphql-client.ts`, its colocated test suite and `base-url.ts`.
+The transport only imports `base-url.ts` locally; it does not depend on the old cookie extractor,
+Mantine, Sonner, route guards, or application-specific utilities. Install compatible
+`graphql-request`, `graphql`, `@graphql-typed-document-node/core` and Vitest from the base manifest.
+
+Configure both URLs explicitly. The old starter ignored `VITE_BASE_GRAPHQL_URL` and appended
+`/arsi` to the backend root. The new client uses the configured URL and otherwise defaults to
+`/graphql`. An existing `/arsi` backend must therefore set:
+
+```dotenv
+VITE_BASE_URL=https://api.example.com
+VITE_BASE_GRAPHQL_URL=https://api.example.com/arsi
+```
+
+Existing callers remain valid:
+
+```ts
+const client = await graphqlClient({ token })
+const result = await client.request({ document: UpdateProfileDocument, variables })
+```
+
+New browser call sites can use the smaller helper and forward cancellation:
+
+```ts
+useQuery({
+  queryKey: ['viewer'],
+  queryFn: ({ signal }) => graphqlRequest({ document: ViewerDocument, signal }),
+})
+```
+
+Variables are required only for operations with required inputs. File, Blob and FileList values
+can appear in nested objects or arrays. Containers are copied before extraction, repeated file
+objects share one upload part, and the caller's form values survive failed requests and retries.
+The multipart body orders `operations`, `map`, then file fields. Do not set a multipart Content-Type
+yourself; the browser must add its boundary.
+
+HTTP/GraphQL failures and malformed response envelopes raise `ClientError`; network failures and
+aborts keep their original errors. HTTP 419 refreshes Sanctum once and retries once with fresh
+headers. Refresh failures propagate instead of disappearing. `data: null` is an explicit server
+result, while missing/malformed `data` is rejected. Typed documents do not validate domain data at
+runtime; use Zod where that boundary needs runtime checks.
+
+```bash
+pnpm exec vitest run app/lib/graphql-client.test.ts
+pnpm typecheck
+```
+
+Check nested upload resubmission, HTTP 422/503, session expiry, logout/login, and abandoned queries
+against your actual backend before releasing. The shipped test suite covers the transport contract;
+it cannot establish your server's cookie/CORS/session configuration.
+
+### SSR authentication
+
+Create a client per request. For bearer-token sessions:
+
+```ts
+const client = createGraphqlClient({
+  endpoint: process.env.GRAPHQL_URL,
+  token: session.get('token'),
+})
+return client.request({ document: ViewerDocument, signal: request.signal })
+```
+
+The factory also accepts custom `headers`, `csrfUrl`, `fetch` and `getCookie`. In Node,
+`credentials: 'include'` does not implement a cookie jar. Cookie-authenticated SSR needs a
+request-scoped adapter that forwards Cookie headers, tracks refreshed cookies and propagates
+Set-Cookie to the browser. Supplying `getCookie` alone only provides the XSRF header. Do not use
+a global cookie jar, mutate a shared client's token, or assume browser CSRF recovery covers SSR.
+
+## 2. Align cache and error behavior
+
+Compare `app/lib/query-client.ts` and `parse-graphql-errors.ts`. Use `createQueryClient()` per
+app/server request. Retry only bounded transient query failures; do not globally retry mutations.
+Attach your authentication/maintenance policy through QueryCache/MutationCache callbacks after
+confirming the target routes exist. GraphQL authentication can arrive as HTTP 200 with errors;
+do not decide whether to retry or redirect solely from HTTP status.
+
+Clear user-scoped caches on logout or identity changes. Use specific query keys and targeted
+invalidation. The included `viewerQueryOptions()` forwards AbortSignal and shows typed results.
+The table's local Query example does not substitute for testing your real query/mutation flows.
+
+## 3. Replace lint and formatting tooling
+
+Use the generated `.oxlintrc.json`, `.oxfmtrc.json`, scripts and lint-staged configuration.
+Remove ESLint, Antfu, Prettier and their plugins/configs after checking which existing rules matter.
+Oxlint has native React, TypeScript and accessibility rules; this baseline does not load ESLint
+plugins through the JavaScript bridge. Oxfmt sorts imports and, for Tailwind paths, `cn`/`cva` classes.
+
+Install both `oxlint` and `oxlint-tsgolint` for type-aware linting. Keep formatting and linting
+separate: `format` writes with Oxfmt, `lint:fix` applies Oxlint fixes, `format:check` and `lint`
+are read-only checks. Generated code and build output are excluded explicitly.
+
+Update `.husky/pre-commit` to invoke the local lint-staged executable and `.husky/commit-msg` to
+invoke local commitlint. Do not run `husky init` afterward: it can overwrite the hook and prepare
+configuration. Existing hook policies can be retained while replacing their lint commands.
+
+## 4. Adopt stable TypeScript 7 and Vite 8
+
+Update Node first, then copy the matching routing config. Use stable `typescript@^7.0.2` and `tsc`.
+Remove `@typescript/native-preview`/old `tsgo` scripts, `baseUrl`, `ignoreDeprecations`, and old
+compiler language-service plugin configuration. Paths are relative: `"~/*": ["./app/*"]`.
+Keep Vite's `resolve.tsconfigPaths: true` so runtime and TypeScript resolve the same aliases.
+
+TypeScript 7.0 has no legacy compiler API. This starter's selected codegen and route generation
+work without a compatibility alias. If an older tool imports that API, either upgrade it or use
+Microsoft's documented side-by-side setup:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+That retains the old API under the import name the tool expects, while `tsc` comes from TypeScript 7.
+Treat this as a transition for the older app, not a requirement of new scaffolds. See
+[Microsoft's release notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
+
+Vite 8/plugin-react 6 no longer accepts the old inline Babel configuration. Compare the routing
+Vite file: SPA uses `react()` plus `babel({ presets: [reactCompilerPreset()] })`; framework mode
+uses `reactRouter()` with the same compiler preset. Use the tested stable Babel dependencies.
+
+## 5. Upgrade the existing router family
+
+React Router apps should upgrade to the latest 7.x, adopt the relevant future flags, then move
+to 8.x. Follow the [official v7-to-v8 guide](https://reactrouter.com/upgrading/v7). Do not convert
+an existing app to TanStack solely to fix its transport or tooling. Explicit routes and file routes
+remain separate supported choices. Framework `typecheck` generates route types before `tsc`.
+
+Keep `.server.ts` boundaries for sessions and read secrets from unprefixed server environment
+variables. Compare `sessions.server.ts`, which creates storage lazily and requires a secret only
+when server sessions are used. The helper export also changes. Replace old direct imports from `sessions.ts` with a server-only factory call:
+
+```ts
+// Before
+import { getSession, commitSession, destroySession } from '~/sessions'
+
+// After: inside a server loader/action or other server-only module
+import { createSessionStorage } from '~/sessions.server'
+const { getSession, commitSession, destroySession } = createSessionStorage()
+```
+
+Rename `VITE_SESSION_SECRET` to `SESSION_SECRET` and `VITE_SESSION_COOKIE_NAME` to
+`SESSION_COOKIE_NAME` in the server environment. Preserve their existing values during the
+migration: changing the signing secret or falling back to the new `arsi_session` cookie name
+invalidates existing sessions. The new helper does not convert your session payload format.
+
+For TanStack, compare `main.tsx`, `routes/__root.tsx`, `tsr.config.json` and the Vite plugin. Pass
+the query client through typed router context, generate the route tree before checking types, and
+mount nuqs inside router context. Mount UI providers outside the router so pending/error/not-found
+screens have their providers. React Router framework uses its Layout to cover error screens too.
+
+## 6. Upgrade UI and common data patterns
+
+Mantine packages must be upgraded together. Follow Mantine's migration notes for the installed
+major, compare the theme/provider and PostCSS setup, and load core styles before package styles.
+The example uses Mantine Form plus Zod validation, modals and notifications.
+
+Shadcn uses `components.json` style `base-nova` and `@base-ui/react`. Replacing Radix dependencies
+alone is insufficient: Base UI uses `render` composition instead of Radix `asChild`, and wrappers
+have different trigger, positioning, event and state APIs. Compare complete components and call
+sites. Re-test dialog focus return/Escape, tooltips, popovers, sidebar controls and calendars.
+Button and sidebar are directories with barrel exports, so `~/components/ui/button` imports remain valid.
+
+The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and reactive data model.
+Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
+for existing `useReactTable` apps. The `q` filter is nuqs URL state; query data stays in Query.
+Avoid copying domain-specific state stores or rich-text/payment/media integrations into the baseline.
+
+## 7. Verify and keep an upgrade record
+
+Run install, codegen against the real schema, lint, format-check, tests, typecheck and production
+build. Exercise representative routes, form validation, dialogs, tables, auth transitions and uploads.
+For SSR, check hydration and request isolation; for SPA deployment, configure fallback to index.html.
+Record package versions, any compatibility aliases, changed APIs and the commands that passed.
+Use this reference's matrix and shipped regressions again on the next upgrade.

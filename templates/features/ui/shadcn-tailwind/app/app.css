@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -132,14 +132,14 @@
   }
 }
 
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
   filter: invert(1);
 }
 
-input[type="password"]::-ms-reveal {
+input[type='password']::-ms-reveal {
   filter: invert(1);
 }
 
-input[type="password"]::-webkit-contacts-auto-fill-button {
+input[type='password']::-webkit-contacts-auto-fill-button {
   filter: invert(1);
 }

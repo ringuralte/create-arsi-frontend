@@ -2,58 +2,75 @@
   "name": "create-arsi-frontend",
   "version": "2.0.4",
   "description": "A flexible React starter template CLI for creating modern React applications with pre-configured setups including React Router, shadcn/ui, GraphQL, and more",
-  "main": "bin/cli.js",
-  "type": "module",
-  "bin": {
-    "create-arsi-app": "bin/cli.js"
+  "keywords": [
+    "cli",
+    "mantine",
+    "react",
+    "react-router",
+    "redux",
+    "starter",
+    "tailwind",
+    "tanstack",
+    "template",
+    "typescript",
+    "vite",
+    "zustand"
+  ],
+  "homepage": "https://github.com/ringuralte/create-arsi-frontend#readme",
+  "bugs": {
+    "url": "https://github.com/ringuralte/create-arsi-frontend/issues"
   },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "prepublishOnly": "echo 'Ready to publish'"
-  },
+  "license": "ISC",
+  "author": "ringuralte",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ringuralte/create-arsi-frontend.git"
   },
-  "bugs": {
-    "url": "https://github.com/ringuralte/create-arsi-frontend/issues"
-  },
-  "homepage": "https://github.com/ringuralte/create-arsi-frontend#readme",
-  "engines": {
-    "node": ">=20.0.0"
+  "bin": {
+    "create-arsi-app": "bin/cli.js"
   },
   "files": [
     "bin",
     "templates",
-    "README.md"
+    "README.md",
+    "docs/stack.md",
+    "docs/upgrade-guide.md"
   ],
-  "keywords": [
-    "react",
-    "starter",
-    "template",
-    "cli",
-    "vite",
-    "typescript",
-    "react-router",
-    "tanstack",
-    "tailwind",
-    "mantine",
-    "zustand",
-    "redux"
-  ],
-  "author": "ringuralte",
-  "license": "ISC",
-  "packageManager": "pnpm@10.29.3",
+  "type": "module",
+  "main": "bin/cli.js",
+  "scripts": {
+    "lint": "oxlint bin tests scripts",
+    "lint:fix": "oxlint --fix bin tests scripts",
+    "format": "oxfmt --disable-nested-config",
+    "format:check": "oxfmt --disable-nested-config --check",
+    "test": "vitest run",
+    "test:types": "tsc --project tests/tsconfig.json",
+    "verify:templates": "node scripts/verify-templates.js",
+    "prepublishOnly": "pnpm lint && pnpm test && pnpm test:types"
+  },
   "dependencies": {
-    "chalk": "^5.6.2",
-    "commander": "^14.0.3",
-    "execa": "^9.6.1",
-    "fs-extra": "^11.3.3",
-    "inquirer": "^12.11.1",
-    "ora": "^9.3.0"
+    "chalk": "^6.0.0",
+    "commander": "^15.0.0",
+    "execa": "^10.0.1",
+    "fs-extra": "^11.4.0",
+    "inquirer": "^14.2.2",
+    "ora": "^9.4.1"
   },
   "devDependencies": {
+    "@graphql-typed-document-node/core": "^3.2.0",
+    "@playwright/test": "^1.63.0",
     "@types/fs-extra": "^11.0.4",
-    "@types/node": "^25.2.3"
-  }
+    "@types/node": "^24.13.3",
+    "graphql": "^16.14.2",
+    "graphql-request": "^7.4.0",
+    "oxfmt": "^0.67.0",
+    "oxlint": "^1.82.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "packageManager": "pnpm@10.29.3"
 }

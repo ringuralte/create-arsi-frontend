@@ -1,44 +1,12 @@
 {
-  "name": "basic-spa",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "eslint . --fix",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "dev": "vite --port 3000",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm run typecheck && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.90.21",
-    "graphql": "^16.12.0",
-    "graphql-request": "^7.4.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router": "^7.13.0"
+    "react-router": "^8.3.1"
   },
-  "devDependencies": {
-    "@0no-co/graphqlsp": "^1.15.2",
-    "@antfu/eslint-config": "^8.2.0",
-    "@eslint-react/eslint-plugin": "^3.0.0",
-    "@graphql-codegen/cli": "^6.1.1",
-    "@graphql-codegen/client-preset": "^5.2.2",
-    "@graphql-codegen/schema-ast": "^5.0.0",
-    "@graphql-typed-document-node/core": "^3.2.0",
-    "@tanstack/eslint-plugin-query": "^5.91.4",
-    "@types/node": "^25.2.3",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.4",
-    "babel-plugin-react-compiler": "^1.0.0",
-    "eslint": "^10.0.0",
-    "eslint-plugin-format": "^2.0.1",
-    "eslint-plugin-react-hooks": "7.1.0-canary-00f063c3-20260415",
-    "eslint-plugin-react-refresh": "^0.5.0",
-    "typescript": "^6.0.2",
-    "vite": "^8.0.8"
-  }
+  "devDependencies": {}
 }

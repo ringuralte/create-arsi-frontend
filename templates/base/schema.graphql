@@ -1,0 +1,17 @@
+# Example only: set GRAPHQL_SCHEMA to your backend schema before adding real operations.
+scalar DateTime
+scalar Upload
+
+type Viewer {
+  id: ID!
+  name: String!
+  email: String!
+}
+
+type Query {
+  viewer: Viewer
+}
+
+type Mutation {
+  updateProfile(name: String!, avatar: Upload): Viewer!
+}

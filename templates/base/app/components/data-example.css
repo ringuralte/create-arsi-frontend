@@ -1,0 +1,90 @@
+.data-example {
+  box-sizing: border-box;
+  max-width: 960px;
+  margin: 0 auto 4rem;
+  padding: 1.5rem;
+  color: inherit;
+}
+
+.data-example h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.data-example p,
+.data-example output {
+  display: block;
+  margin: 0.75rem 0;
+  line-height: 1.6;
+}
+
+.data-example-search {
+  margin: 1.5rem 0;
+}
+
+.data-example-search label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.data-example-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.data-example input,
+.data-example button {
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.data-example input {
+  flex: 1;
+  min-width: 0;
+}
+
+.data-example button {
+  cursor: pointer;
+}
+
+.data-example button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.data-example input:focus-visible,
+.data-example button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.data-example-table {
+  overflow-x: auto;
+}
+
+.data-example table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.data-example caption {
+  padding-bottom: 0.75rem;
+  text-align: start;
+  font-weight: 500;
+}
+
+.data-example th,
+.data-example td {
+  border-bottom: 1px solid currentColor;
+  padding: 0.75rem;
+  text-align: start;
+}

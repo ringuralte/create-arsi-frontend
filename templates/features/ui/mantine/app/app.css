@@ -1,0 +1,8 @@
+@import '@mantine/core/styles.css';
+@import '@mantine/dates/styles.css';
+@import '@mantine/notifications/styles.css';
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}

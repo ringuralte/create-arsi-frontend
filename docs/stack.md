@@ -1,0 +1,78 @@
+# Maintained frontend stack
+
+Version baseline checked against npm on 2026-09-09. Template manifests are the source of truth;
+generated lockfiles record each application's exact dependency resolution.
+
+| Area                 | Baseline                                                         | Reference location                                                      |
+| -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Runtime              | Node 24.12+, React / React DOM 19.2.8                            | `templates/base/package.json`                                           |
+| Compiler/build       | TypeScript 7.0.2, Vite 8.2.2                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
+| React Compiler       | 1.0.0, plugin-react 6.1.1, Rolldown Babel plugin 0.2.4           | Routing Vite configs                                                    |
+| React Router         | 8.3.1, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
+| TanStack Router      | 1.170.33, file-based SPA                                         | `templates/features/routing/tanstack-router`                            |
+| Query                | TanStack Query 5.102.8                                           | `templates/base/app/lib/query-client.ts`                                |
+| GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0    | `templates/base/app/lib/graphql-client.ts`                              |
+| Code generation      | CLI 7.4.0, client preset 6.1.3                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
+| URL state            | nuqs 2.10.1                                                      | Routing adapters and `app/components/data-example.tsx`                  |
+| Tables               | TanStack Table 9.2.4                                             | `app/components/data-example.tsx`                                       |
+| Validation           | Zod 4.5.4                                                        | UI `app/components/starter-screen.tsx`                                  |
+| Mantine              | 9.6.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
+| shadcn               | Base UI 1.8.0, shadcn CLI 4.21.0, Tailwind 4.3.3                 | `templates/features/ui/shadcn-tailwind`                                 |
+| shadcn forms         | TanStack Form 1.33.5                                             | shadcn starter screen                                                   |
+| shadcn dates         | React DayPicker 10.0.1, date-fns 4.4.0                           | Calendar components                                                     |
+| shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                  | shadcn AppProviders                                                     |
+| Lint/format          | Oxlint 1.82.0, tsgolint 7.0.2001, Oxfmt 0.67.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
+| Tests/hooks          | Vitest 5.0.0, Husky 9.1.7, lint-staged 17.5.0, commitlint 21.2.2 | Base package and shipped tests                                          |
+
+All routing choices compose with Mantine, shadcn/Base UI, or plain Tailwind. The two framework
+choices each support SSR and SPA; this produces 18 verified combinations. UI layers never replace
+the routing layer's compiler configuration or typecheck script.
+
+## Compatibility decisions
+
+- TypeScript 7 is the stable `typescript` package and provides `tsc`. Remove old `tsgo` preview
+  pins, `baseUrl`, `ignoreDeprecations`, and compiler language-service `plugins`. The current
+  codegen, router generation and Oxc setup are checked with TypeScript 7. Microsoft documents
+  [stable installation and the separate TypeScript 6 API package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
+- GraphQL stays on the latest 16.x because graphql-request 7.4.0 does not declare GraphQL 17
+  support. Do not change this to `latest` without verifying the transport and codegen peers.
+- React Compiler uses its stable Babel implementation with Babel 7.29.7. Vite's native Rust
+  compiler option is experimental; the official
+  [Babel setup](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#babel-react-compiler)
+  is the baseline here. Vite and React Refresh still use Vite 8's native tooling.
+- Node types stay on 24.x to match the runtime baseline, instead of introducing Node 26-only APIs.
+- Mantine package versions must move together; core has an exact hooks peer dependency.
+- TanStack Router plugin/CLI/core release versions differ. Their independently current versions
+  are installed and verified together; do not force identical numbers across those packages.
+- TanStack Table 9 uses the new reactive table API. Its
+  [migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
+  explains how older `useReactTable` consumers can transition.
+
+## What belongs in the common baseline
+
+The form demonstrates local validation, field errors, success notification, a confirmation dialog,
+and theme selection. The table demonstrates Query state, React Compiler-compatible Table 9
+rendering, and a filter that survives reload through nuqs. The typed GraphQL query example is
+separate, so booting a scaffold never calls a production backend.
+
+The transport and query cache do not import a UI library or hardcode `/login` redirects. Route
+guards, roles and authentication error handling belong to each application. Scope cache/client
+instances per browser application or server request, and clear authenticated caches when the
+identity changes.
+
+Portfolio-specific libraries remain opt-in: rich text editors, DOM sanitization, charts, upload
+croppers, payments, Reverb/WebSockets, media players, Electron/Tauri and service workers. Add these
+when the application needs them, then record the integration and its verification. Apollo Client
+is intentionally absent from new-project paths; existing Apollo apps can migrate separately.
+
+## Keeping this reference current
+
+1. Check the current manifest versions and peer requirements; update base once, then router/UI-specific packages.
+2. Read major-version migration notes before changing APIs or configuration.
+3. Run root lint, tests and type fixtures, then the entire generated-app matrix.
+4. Exercise forms, dialogs, themes, URL filters and error screens in a browser.
+5. Update this table and `docs/upgrade-guide.md` when a migration requires code changes.
+6. Inspect `npm pack --dry-run` so transport tests, generated types, dotfiles and upgrade docs ship.
+
+Do not use a green repository lint result as evidence that every generated combination builds.
+`scripts/verify-templates.js` records the checks against actual generated applications.

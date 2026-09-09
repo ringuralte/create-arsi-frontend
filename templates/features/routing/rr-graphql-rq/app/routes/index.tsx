@@ -1,7 +1,5 @@
-export default function Index() {
-  return (
-    <div>
-      <h1>Welcome to the Home Page!</h1>
-    </div>
-  )
+import { ReferenceScreen } from '~/components/reference-screen'
+
+export default function Home() {
+  return <ReferenceScreen />
 }

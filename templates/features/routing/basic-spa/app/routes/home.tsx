@@ -1,7 +1,5 @@
+import { ReferenceScreen } from '~/components/reference-screen'
+
 export default function Home() {
-  return (
-    <div>
-      Home
-    </div>
-  )
+  return <ReferenceScreen />
 }
