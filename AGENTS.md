@@ -40,8 +40,9 @@ Generated apps expose `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`,
 ## Composition boundaries
 
 ```text
-bin/cli.js                       prompts, flags, install/git/Volta lifecycle
+bin/cli.js                       prompts, flags, install/git/Volta/skills lifecycle
 bin/scaffold.js                  validation and deterministic filesystem composition
+bin/agent-skills.js              skill sources per routing/UI choice and the `skills` CLI runner
  templates/base/                common dependencies/config, transport, Query, table example
  templates/features/routing/    entry points, routes, Vite/TS config, build/typecheck commands
  templates/features/ui/         UI providers, styles, examples, UI-specific dependencies
@@ -58,6 +59,17 @@ bin/scaffold.js                  validation and deterministic filesystem composi
 - One shared GraphQL client and colocated regression suite ship in base; do not recreate copies.
 - Include generated example operation types so a fresh scaffold builds without a backend.
 - Never overwrite an existing target directory. Git initializes on `dev`.
+- Base owns `AGENTS.md`, `CLAUDE.md` and `.claude/settings.json`; UI layers own `.mcp.json` and
+  `.codex/config.toml`. Skills are downloaded by the CLI, never vendored into templates.
+  Generated apps target Claude Code and Codex only.
+
+## Agent tooling in this repository
+
+Project skills live in `.agents/skills/` (Codex) with symlinks in `.claude/skills/` (Claude Code):
+`shadcn`, `react-router`, the three Mantine skills and oxc's `migrate-oxlint`/`migrate-oxfmt` for
+the upgrade-reference workflow. `.mcp.json` declares the shadcn and Playwright MCP servers. The
+hook in `.claude/settings.json` runs `oxlint --fix` and `oxfmt` on edited files. See
+`docs/stack.md#agent-tooling` for sources.
 
 ## Code conventions
 

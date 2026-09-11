@@ -9,6 +9,7 @@ import fs from 'fs-extra'
 import inquirer from 'inquirer'
 import ora from 'ora'
 
+import { defaultAgents, installAgentSkills } from './agent-skills.js'
 import { routingOptions, scaffoldProject, uiOptions, validProjectName } from './scaffold.js'
 
 const manifest = await fs.readJson(new URL('../package.json', import.meta.url))
@@ -33,6 +34,11 @@ program
   .option('--skip-install', 'Skip dependency installation')
   .option('--skip-git', 'Skip git initialization')
   .option('--skip-volta', 'Skip Volta version pinning')
+  .option('--skip-skills', 'Skip installing agent skills for the chosen libraries')
+  .option(
+    '--agents <agents>',
+    `Comma-separated agents to install skills for (default: ${defaultAgents.join(',')})`
+  )
   .option('-y, --yes', 'Use defaults for unanswered prompts')
   .action(async (projectName, options) => {
     let spinner
@@ -150,6 +156,31 @@ program
           throw error
         }
       }
+      // Skills need network and git like `install` does; keep them out of --skip-install runs
+      // unless the caller asked for agents explicitly. Installed before the initial commit so
+      // .agents/skills and skills-lock.json ship with every clone.
+      let installedSkills = []
+      if (!options.skipSkills && (!options.skipInstall || options.agents)) {
+        const agents = options.agents
+          ? options.agents
+              .split(',')
+              .map((agent) => agent.trim())
+              .filter(Boolean)
+          : defaultAgents
+        try {
+          installedSkills = await installAgentSkills({
+            targetDir,
+            routing,
+            ui,
+            packageManager,
+            agents,
+          })
+        } catch (error) {
+          console.warn(
+            `Agent skills were not installed: ${error.message}. Run the scaffolder again with network access or add them later with npx skills add.`
+          )
+        }
+      }
       if (initGit) {
         try {
           await execa('git', ['add', '.'], { cwd: targetDir })
@@ -159,6 +190,14 @@ program
         }
       }
       console.log(chalk.green(`\nCreated ${name}: ${routing} + ${ui}, TypeScript 7 and Oxc.`))
+      if (installedSkills.length) {
+        console.log(
+          `Agent skills in .agents/skills: ${installedSkills.join(', ')} (update with npx skills update -y).`
+        )
+      }
+      console.log(
+        'Agent instructions: AGENTS.md (fill in the Project section once requirements are known).'
+      )
       console.log(
         `\n  cd ${name}\n${options.skipInstall ? `  ${packageManager} install\n` : ''}  ${packageManager} run dev\n`
       )

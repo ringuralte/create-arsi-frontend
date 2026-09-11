@@ -29,9 +29,27 @@ node bin/cli.js my-web --routing rr-fs-graphql-rq --render-mode ssr --ui shadcn-
 | `tailwind`        | Plain Tailwind utilities and a minimal screen            |
 
 Every choice includes Oxc tooling and the shared GraphQL/cache/table reference. Additional
-flags: `--skip-install`, `--skip-git`, `--skip-volta`, `--package-manager pnpm|npm|yarn`.
-`--yes` uses defaults and skips the optional Volta prompt. Existing directories are never overwritten.
-Git initializes on `dev`; staged files use Oxfmt/Oxlint and commits use commitlint.
+flags: `--skip-install`, `--skip-git`, `--skip-volta`, `--skip-skills`, `--agents claude-code,codex`,
+`--package-manager pnpm|npm|yarn`. `--yes` uses defaults and skips the optional Volta prompt.
+Existing directories are never overwritten. Git initializes on `dev`; staged files use
+Oxfmt/Oxlint and commits use commitlint.
+
+## Agent tooling
+
+Generated apps are ready for Claude Code and Codex without further setup:
+
+- `AGENTS.md` (imported by `CLAUDE.md`) carries the stack, commands and conventions, plus a
+  `Project` section to fill in once the requirements are known.
+- Official skills for the chosen libraries are installed into `.agents/skills/` at scaffold time
+  (Mantine: `mantine-form`, `mantine-combobox`, `mantine-custom-components`; shadcn: `shadcn`;
+  React Router: `react-router`) and committed with `skills-lock.json`. TanStack Router and Table
+  ship their skills inside `node_modules`; `AGENTS.md` tells agents to load them with
+  `npx @tanstack/intent@latest`.
+- `.mcp.json` and `.codex/config.toml` declare the shadcn or Mantine MCP server for the chosen UI.
+- `.claude/settings.json` formats and lint-fixes every file Claude Code edits (needs `jq`).
+
+Pass `--skip-skills` for offline or CI scaffolds and `--agents` to target other agents supported by
+`npx skills`. See [the stack matrix](docs/stack.md#agent-tooling) for sources and versions.
 
 Generated apps boot without a backend. They include a local table demo (plus form demos for Mantine/shadcn), an example schema,
 generated operation types, and 40+ transport regressions. Configure the backend URLs and schema

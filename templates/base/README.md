@@ -31,6 +31,21 @@ are included so the app typechecks before backend setup; do not edit them by han
 `app/lib/graphql-client.ts` supports JSON, nested uploads and one CSRF refresh/retry.
 Its regression tests ship alongside it for reuse during upgrades.
 
+## Agent tooling
+
+`AGENTS.md` is the single instruction file for coding agents; `CLAUDE.md` imports it. Replace its
+`Project` section once the requirements are known. Skills for the selected libraries live in
+`.agents/skills/` (Codex) with symlinks in `.claude/skills/` (Claude Code); they are committed, so a
+fresh clone needs nothing extra. TanStack skills come with `node_modules` and are loaded through
+`npx @tanstack/intent@latest list` / `load`.
+
+- Claude Code asks once to approve the project MCP server in `.mcp.json`; Codex loads
+  `.codex/config.toml` after you trust the project folder.
+- `npx skills update -y` refreshes the skills; `npx skills experimental_install` restores them
+  from `skills-lock.json`.
+- The Claude Code hook in `.claude/settings.json` runs `oxlint --fix` and `oxfmt` on edited files
+  and needs `jq` installed.
+
 ## Reference examples
 
 - `app/components/starter-screen.tsx`: UI starter; Mantine/shadcn include form validation,

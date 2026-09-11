@@ -7,6 +7,11 @@
     "node": ">=24.12.0"
   },
   "packageManager": "pnpm@10.29.3",
+  "intent": {
+    "skills": [
+      "@tanstack/*"
+    ]
+  },
   "scripts": {
     "prepare": "husky",
     "lint": "oxlint",

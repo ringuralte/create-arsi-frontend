@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -54,6 +54,34 @@ describe('generated applications', () => {
         expect(files).toContain('.oxlintrc.json')
         expect(files).not.toContain('eslint.config.js')
         expect(files).not.toContain('.env.development')
+        // Agent tooling: one AGENTS.md for every agent, Claude importing it, the oxc hook,
+        // the TanStack Intent allowlist, and MCP servers only for the UI that provides one.
+        expect(files).toEqual(expect.arrayContaining(['AGENTS.md', 'CLAUDE.md', '.claude']))
+        expect(await readFile(path.join(targetDir, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
+        const agents = await readFile(path.join(targetDir, 'AGENTS.md'), 'utf8')
+        expect(agents).toContain('## Project')
+        expect(agents).toContain('replace this section')
+        expect(agents).toContain('<!-- intent-skills:start -->')
+        expect(agents).toContain('oxlint --deny-warnings --format=agent')
+        expect(pkg.intent).toEqual({ skills: ['@tanstack/*'] })
+        const hook = JSON.parse(
+          await readFile(path.join(targetDir, '.claude/settings.json'), 'utf8')
+        )
+        expect(JSON.stringify(hook.hooks.PostToolUse)).toContain('oxfmt')
+        const mcpServer = { mantine: 'mantine', 'shadcn-tailwind': 'shadcn' }[ui]
+        expect(files.includes('.mcp.json')).toBe(Boolean(mcpServer))
+        expect(files.includes('.codex')).toBe(Boolean(mcpServer))
+        if (mcpServer) {
+          const mcp = JSON.parse(await readFile(path.join(targetDir, '.mcp.json'), 'utf8'))
+          expect(Object.keys(mcp.mcpServers)).toEqual([mcpServer])
+          expect(await readFile(path.join(targetDir, '.codex/config.toml'), 'utf8')).toContain(
+            `[mcp_servers.${mcpServer}]`
+          )
+        }
+        const gitignore = await readFile(path.join(targetDir, '.gitignore'), 'utf8')
+        expect(gitignore).not.toMatch(/kilocode|aider/)
+        expect(gitignore).toContain('.claude/settings.local.json')
+        await expect(access(path.join(targetDir, '.agents'))).rejects.toThrow()
         // The editor must be wired to oxc, never to the ESLint extension: a stale
         // eslint.validate block makes the extension warn on every file it opens.
         expect(await readdir(path.join(targetDir, '.vscode'))).toEqual(

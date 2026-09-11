@@ -4,7 +4,4 @@
 # React Router
 /.react-router/
 /build/
-.aider*
 .env
-
-.kilocode

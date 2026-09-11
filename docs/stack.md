@@ -65,6 +65,27 @@ croppers, payments, Reverb/WebSockets, media players, Electron/Tauri and service
 when the application needs them, then record the integration and its verification. Apollo Client
 is intentionally absent from new-project paths; existing Apollo apps can migrate separately.
 
+## Agent tooling
+
+Generated apps target Claude Code and Codex. Sources verified 2026-09-11; re-check them when the
+matching library moves, because each skill is versioned with its library.
+
+| Library            | Delivery                                                                                                                                                                        | Source                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Mantine 9          | Skills `mantine-form`, `mantine-combobox`, `mantine-custom-components` via `npx skills add mantinedev/skills`; MCP `@mantine/mcp-server` (experimental, tracks `@mantine/core`) | https://mantine.dev/guides/llms/                                   |
+| shadcn 4 / Base UI | Skill `shadcn` via `npx skills add shadcn-ui/ui`; MCP built into the CLI (`shadcn mcp`)                                                                                         | https://ui.shadcn.com/docs/skills · https://ui.shadcn.com/docs/mcp |
+| React Router 8     | Skill `react-router` via `npx skills add remix-run/react-router` (covers framework, data and declarative modes; `remix-run/agent-skills` is archived)                           | https://github.com/remix-run/react-router/tree/main/.agents/skills |
+| TanStack Table 9   | Skills inside `@tanstack/react-table` and `@tanstack/table-core` (TanStack Intent)                                                                                              | https://tanstack.com/table/latest/docs/agent-skills                |
+| TanStack Router    | Skills inside `@tanstack/router-core` ≥ 1.171 and `@tanstack/router-plugin` (TanStack Intent)                                                                                   | https://tanstack.com/intent/latest/docs/overview                   |
+| Oxlint / Oxfmt     | Claude Code `PostToolUse` hook and Codex instructions from the official guide                                                                                                   | https://oxc.rs/docs/guide/usage/coding-agents.html                 |
+
+GitHub-hosted skills are installed by `bin/agent-skills.js` after dependency installation and
+committed with `skills-lock.json`. TanStack skills need no download: `package.json#intent.skills`
+allows `@tanstack/*` and the managed `intent-skills` block in `AGENTS.md` tells agents to run
+`npx @tanstack/intent@latest list` / `load`. No official skills or MCP servers exist yet for
+Tailwind, Base UI, TanStack Query/Form, nuqs, Zod, Vite or Vitest; do not vendor community
+substitutes into the templates.
+
 ## Keeping this reference current
 
 1. Check the current manifest versions and peer requirements; update base once, then router/UI-specific packages.

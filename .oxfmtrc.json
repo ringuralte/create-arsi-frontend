@@ -5,5 +5,5 @@
   "trailingComma": "es5",
   "printWidth": 100,
   "sortImports": true,
-  "ignorePatterns": ["templates/**", "pnpm-lock.yaml"]
+  "ignorePatterns": ["templates/**", "pnpm-lock.yaml", ".agents/**"]
 }
