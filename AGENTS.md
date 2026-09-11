@@ -26,6 +26,8 @@ pnpm test:types           # Compile-time GraphQL operation contracts
 pnpm verify:templates     # Fresh install/codegen/lint/tests/typecheck/build for all 18 combinations
 pnpm verify:templates --routing tanstack-router --ui mantine
 pnpm verify:templates --offline  # Dependencies must already be cached
+pnpm verify:browser /tmp/arsi-ci # Browser checks against a verified matrix directory
+pnpm verify:package             # Install and exercise the packed CLI
 npm pack --dry-run        # Inspect actual package contents
 ```
 
@@ -34,7 +36,7 @@ as well. `scripts/ui-smoke.mjs` checks running Mantine/shadcn app URLs with Play
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` only if using an existing browser executable.
 
 Generated apps expose `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`,
-`test` and `codegen`. Framework apps also expose `build:production`, `build:staging`, and `start`.
+`test` and `codegen`. Framework apps also expose `build:production` and `build:staging`; SSR exposes `start`.
 `build` includes route type generation and TypeScript 7 checks.
 
 ## Composition boundaries

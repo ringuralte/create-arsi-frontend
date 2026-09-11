@@ -186,6 +186,56 @@ Avoid copying domain-specific state stores or rich-text/payment/media integratio
 
 ## 7. Verify and keep an upgrade record
 
+### Portfolio compatibility checklist
+
+- **Source layout:** new scaffolds use `app/` and `~/`; existing Mantine apps often use `src/`
+  with `#/` or `@lib/` aliases. Map imports and codegen/router globs deliberately; moving an
+  existing application's entire source tree is not required to adopt the transport.
+- **GraphQL authoring:** both `.graphql` and tagged `.ts`/`.tsx` operations are discovered,
+  excluding `app/gql/`. Preserve Oxfmt `embeddedLanguageFormatting: 'off'` and regenerate
+  after operation edits. The new-project local schema is a fixture; configure your real schema.
+- **Codegen contracts:** retain each app's scalar mappings (including `Date`), fragment masking
+  and unmask helper name. Apps using runtime enum members may require `enumType: 'native'`.
+  Apps importing raw schema object types may need a separate `typescript` plugin output,
+  as in AICS Library; operation types are not interchangeable with full schema types.
+- **Apollo/RHF:** Query and Mantine/TanStack Form are new-project defaults. Existing Apollo
+  normalized-cache updates and React Hook Form controllers require deliberate migrations;
+  changing dependency names or copying the starter form is not an equivalent implementation.
+- **Transport extensions:** Bumro's client accepts `onUploadProgress`; this base fetch transport
+  does not. Keep or port its browser upload adapter, with cancellation and retry regressions,
+  before replacing it. Also preserve custom headers, endpoint paths (`/arsi` versus `/graphql`),
+  and any backend-specific error extensions your application consumes.
+- **UI wrappers:** empty dates now remain empty. `AppCalendar` accepts optional inclusive
+  `minDate`/`maxDate`; specify historical bounds explicitly where needed. Navigation pagination
+  uses anchors; callback pagination uses buttons. Currency precision now rounds to exactly the
+  requested number of decimals, so recheck displays that previously passed zero.
+
+### Application error policy
+
+Keep route guards and user-facing behavior at the application boundary. Classify authentication
+separately from authorization: an expired session can require sign-in, while missing permission
+must not cause a login loop. Lighthouse may encode both in HTTP-200 GraphQL errors, and a
+current-user query may instead return null. QueryCache/MutationCache callbacks can report
+maintenance or delegate to a session handler; feature mutation hooks own inline validation and
+notifications. Preserve each application's opt-out policy for background requests.
+
+Use a route loader/`beforeLoad` to establish authenticated user context before protected content
+renders. Clear identity-specific caches on successful identity changes. For cookie-based SSR,
+implement the request-scoped forwarding/refresh adapter described above; a browser fetch helper
+alone cannot supply it. Do not copy production roles or redirect paths into the shared transport.
+
+### Deployment and provenance
+
+Framework SPA no longer aliases `start` to Vite preview. Keep local `preview`; deploy its
+`build/client/` directory with an index fallback. Other SPA templates emit `dist/`. Framework
+SSR retains `start` and needs both client/server build output plus production dependencies.
+Port your existing PM2/Supervisor/reverse-proxy setup with runtime server environment values;
+the generated CI workflow is a quality gate and does not deploy or contain host credentials.
+
+New scaffolds record version/options in `package.json#arsiStarter` and include a package-manager
+specific quality workflow. Preserve the original provenance and record the target starter
+version, application changes and verification evidence in the application's migration notes.
+
 Run install, codegen against the real schema, lint, format-check, tests, typecheck and production
 build. Exercise representative routes, form validation, dialogs, tables, auth transitions and uploads.
 For SSR, check hydration and request isolation; for SPA deployment, configure fallback to index.html.

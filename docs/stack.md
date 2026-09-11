@@ -55,6 +55,22 @@ and theme selection. The table demonstrates Query state, React Compiler-compatib
 rendering, and a filter that survives reload through nuqs. The typed GraphQL query example is
 separate, so booting a scaffold never calls a production backend.
 
+The common data reference now includes a paginated in-memory project API, create/edit/delete,
+typed filter-aware query keys, AbortSignal propagation, previous-page data and targeted list
+invalidation. Data is isolated per app QueryClient and resets on reload. Feature support code
+lives outside route discovery in `app/features/projects/`.
+
+Codegen discovers `.graphql` and tagged TypeScript operations throughout `app/`, excludes
+generated files, and maps Date/DateTime/Upload explicitly. Embedded GraphQL formatting is
+disabled to preserve exact tagged-document lookup strings. Both authoring formats ship with
+generated types and a runtime document regression.
+
+Two team paths remain supported: React Router framework + shadcn for business/web applications,
+and TanStack Router SPA + Mantine for CMS/admin applications. SPA versus SSR remains explicit;
+the existing CLI default is unchanged. Generated applications include a package-manager-specific
+GitHub Actions quality gate and `package.json#arsiStarter` provenance. pnpm is the team default;
+npm and modern Yarn 4 (node-modules linker) are additional supported install choices.
+
 The transport and query cache do not import a UI library or hardcode `/login` redirects. Route
 guards, roles and authentication error handling belong to each application. Scope cache/client
 instances per browser application or server request, and clear authenticated caches when the

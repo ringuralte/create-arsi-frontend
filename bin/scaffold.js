@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import fs from 'fs-extra'
 
 const templatesDir = fileURLToPath(new URL('../templates/', import.meta.url))
+const starterManifest = await fs.readJson(new URL('../package.json', import.meta.url))
 export const routingOptions = [
   { value: 'tanstack-router', name: 'TanStack Router · file-based SPA' },
   { value: 'rr-fs-graphql-rq', name: 'React Router · file-based framework routes' },
@@ -77,6 +78,14 @@ export async function scaffoldProject({
     manifest.name = projectName
     manifest.version = '0.0.1'
     manifest.private = true
+    manifest.arsiStarter = {
+      name: starterManifest.name,
+      version: starterManifest.version,
+      routing,
+      ui,
+      renderMode,
+      packageManager,
+    }
     manifest.scripts = Object.fromEntries(
       Object.entries(manifest.scripts).map(([name, command]) => [
         name,
@@ -85,10 +94,50 @@ export async function scaffoldProject({
     )
     if (routing.startsWith('rr-')) {
       manifest.scripts.preview = 'vite preview --outDir build/client'
-      if (renderMode === 'spa') manifest.scripts.start = manifest.scripts.preview
+      if (renderMode === 'spa') delete manifest.scripts.start
     }
-    if (packageManager !== 'pnpm') delete manifest.packageManager
+    if (packageManager === 'npm') delete manifest.packageManager
+    if (packageManager === 'yarn') {
+      manifest.packageManager = 'yarn@4.18.0'
+      delete manifest.scripts.prepare
+      manifest.scripts.postinstall = 'husky'
+      await fs.writeFile(path.join(targetDir, '.yarnrc.yml'), 'nodeLinker: node-modules\n')
+    }
     await fs.writeJson(path.join(targetDir, 'package.json'), manifest, { spaces: 2 })
+
+    if (packageManager !== 'pnpm') {
+      const workflowPath = path.join(targetDir, '.github/workflows/ci.yml')
+      let workflow = await fs.readFile(workflowPath, 'utf8')
+      workflow = workflow.replace('      - uses: pnpm/action-setup@v4\n', '')
+      workflow = workflow.replaceAll('pnpm run ', `${packageManager} run `)
+      workflow = workflow.replace('cache: pnpm', `cache: ${packageManager}`)
+      workflow = workflow.replace(
+        'pnpm install --frozen-lockfile',
+        packageManager === 'npm' ? 'npm ci' : 'yarn install --immutable'
+      )
+      if (packageManager === 'yarn') {
+        workflow = workflow.replace('          cache: yarn\n', '')
+        workflow = workflow.replace(
+          '      - run: yarn install',
+          '      - run: corepack enable\n      - run: yarn install'
+        )
+      }
+      await fs.writeFile(workflowPath, workflow)
+      for (const file of ['README.md', 'AGENTS.md']) {
+        const documentPath = path.join(targetDir, file)
+        const document = await fs.readFile(documentPath, 'utf8')
+        await fs.writeFile(
+          documentPath,
+          document
+            .replaceAll('pnpm install', `${packageManager} install`)
+            .replaceAll('pnpm run ', `${packageManager} run `)
+            .replace(
+              /\bpnpm (?=(?:dev|build|typecheck|lint|format|test|codegen|check|preview|start)\b)/g,
+              `${packageManager} run `
+            )
+        )
+      }
+    }
 
     if (routing.startsWith('rr-')) {
       await fs.writeFile(

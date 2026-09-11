@@ -8,6 +8,11 @@ import { scaffoldProject, routingOptions, uiOptions } from '../bin/scaffold.js'
 
 const args = process.argv.slice(2)
 const value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined)
+const packageManager = value('--package-manager') || 'pnpm'
+if (!['pnpm', 'npm', 'yarn'].includes(packageManager)) throw new Error('Unknown package manager')
+if (args.includes('--offline') && packageManager !== 'pnpm') {
+  throw new Error('--offline is supported only with pnpm')
+}
 const root = value('--output') || (await fs.mkdtemp(path.join(os.tmpdir(), 'arsi-matrix-')))
 await fs.ensureDir(root)
 const results = []
@@ -22,19 +27,35 @@ for (const { value: routing } of routingOptions) {
       const targetDir = path.join(root, name)
       const logPath = path.join(root, `${name}.log`)
       try {
-        await scaffoldProject({ targetDir, projectName: name, routing, ui, renderMode })
+        await scaffoldProject({
+          targetDir,
+          projectName: name,
+          routing,
+          ui,
+          renderMode,
+          packageManager,
+        })
         const commands = [
           ['install', ...(args.includes('--offline') ? ['--offline'] : [])],
+          // Check the committed operation artifacts before codegen can repair them.
+          ['run', 'build'],
           ['run', 'codegen'],
           ['run', 'format'],
+          packageManager === 'npm'
+            ? ['ci']
+            : [
+                'install',
+                packageManager === 'yarn' ? '--immutable' : '--frozen-lockfile',
+                ...(args.includes('--offline') ? ['--offline'] : []),
+              ],
           ['run', 'format:check'],
           ['run', 'lint'],
           ['run', 'test'],
           ['run', 'build'],
         ]
         for (const command of commands) {
-          await fs.appendFile(logPath, `\n$ pnpm ${command.join(' ')}\n`)
-          const output = await execa('pnpm', command, {
+          await fs.appendFile(logPath, `\n$ ${packageManager} ${command.join(' ')}\n`)
+          const output = await execa(packageManager, command, {
             cwd: targetDir,
             env: { HUSKY: '0' },
             all: true,

@@ -29,7 +29,7 @@ pnpm lint:fix
 pnpm format         # Oxfmt write
 pnpm format:check
 pnpm test           # Vitest
-pnpm codegen        # Regenerate typed operations from app/graphql/*.graphql
+pnpm codegen        # Regenerate .graphql and tagged TypeScript operations in app/
 ```
 
 After making code changes, run `npx oxlint --fix`, then run `npx oxfmt`. Before finishing,
@@ -44,7 +44,11 @@ routes or GraphQL operations.
 - Function declarations for components; destructure props.
 - Tailwind: use `cn` and CVA where appropriate. Mantine: keep core styles before package styles.
 - shadcn primitives are Base UI. Use `render` composition, not Radix `asChild`.
-- Files in `app/gql/` are generated; edit `app/graphql/*.graphql` and run `pnpm codegen`.
+- Files in `app/gql/` are generated; edit `.graphql` files or `graphql(...)` operations in `app/`, then run `pnpm codegen`.
+- Keep Oxfmt `embeddedLanguageFormatting` off; tagged GraphQL strings must match the generated document lookup exactly.
+- Colocate feature operations (`graphql.*.ts`), schemas (`schema.*.ts`), hooks and forms. Put cross-route features in `app/features/`; shared hooks go in `app/hooks/`.
+- TanStack Router support files inside `app/routes/` need a `-` prefix; React Router file-route folders use `route.tsx` with colocated support files.
+- Typed query keys include all API filters; reset page on filter changes, forward cancellation, and invalidate the affected list/detail keys after mutations.
 
 ## Data and errors
 
@@ -53,6 +57,7 @@ routes or GraphQL operations.
   transport tests in `app/lib/` rely on.
 - Never put server secrets in `VITE_*` variables. Sessions stay in `.server.ts` modules.
 - Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
+- The project CRUD example uses an in-memory API scoped to the app QueryClient. Replace it with typed GraphQL calls for real data; do not promote its data store to a server singleton.
 - Keep redirects, business roles and UI notifications out of the transport.
 - Use try/catch where recovery or reporting is needed; otherwise propagate. Never silently
   swallow transport errors.

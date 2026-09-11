@@ -5,14 +5,14 @@ const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '')
 
 export default {
   schema: process.env.GRAPHQL_SCHEMA || env.GRAPHQL_SCHEMA || './schema.graphql',
-  documents: ['app/graphql/**/*.graphql'],
+  documents: ['app/**/*.{graphql,ts,tsx}', '!app/gql/**'],
   generates: {
     'app/gql/': {
       preset: 'client',
       config: {
         useTypeImports: true,
         strictScalars: true,
-        scalars: { DateTime: 'string', Upload: 'File | Blob' },
+        scalars: { Date: 'string', DateTime: 'string', Upload: 'File | Blob' },
       },
     },
   },

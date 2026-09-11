@@ -5,6 +5,7 @@
   "trailingComma": "es5",
   "printWidth": 100,
   "sortImports": true,
+  "embeddedLanguageFormatting": "off",
   "ignorePatterns": [
     "app/gql/**",
     "app/routeTree.gen.ts",

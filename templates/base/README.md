@@ -3,7 +3,7 @@
 A working reference for React, typed GraphQL requests, Query caching, URL state, tables,
 forms and validation. Your selected UI and routing layers are already connected.
 
-Use Node 24.12 or newer and pnpm. Install dependencies with `pnpm install`, then run
+Use Node 24.12 or newer and the selected package manager. Install dependencies with `pnpm install`, then run
 `pnpm dev`. The project table and Mantine/shadcn form examples use local demo data;
 a backend is not needed.
 
@@ -24,7 +24,8 @@ Copy `.env.example` to `.env`. Set `VITE_BASE_URL` to the Laravel backend root a
 `VITE_BASE_GRAPHQL_URL` to the full GraphQL endpoint. Set `GRAPHQL_SCHEMA` to your actual
 schema path or URL before adding real operations; the included schema is only an example.
 
-Run `pnpm codegen` after changing `app/graphql/*.graphql`. Generated files in `app/gql/`
+Run `pnpm codegen` after changing any `.graphql` file or `graphql(...)` operation in `app/`.
+TypeScript operations can be colocated beside a feature or route. Generated files in `app/gql/`
 are included so the app typechecks before backend setup; do not edit them by hand.
 
 `app/lib/viewer-query.ts` demonstrates typed operations and forwarding the query signal.
@@ -50,7 +51,9 @@ fresh clone needs nothing extra. TanStack skills come with `node_modules` and ar
 
 - `app/components/starter-screen.tsx`: UI starter; Mantine/shadcn include form validation,
   a confirmation modal and notifications.
-- `app/components/data-example.tsx`: TanStack Table 9, Query and shareable `?q=` state.
+- `app/components/data-example.tsx`: paginated project CRUD with shareable `?q=` / `?page=` state.
+- `app/features/projects/`: isolated local API, typed query keys/options, editor, and regressions.
+- `app/graphql/update-profile.ts`: tagged TypeScript operation; `viewer.graphql` shows the other supported format.
 - `app/components/app-providers.tsx`: theme and UI providers.
 - `app/lib/query-client.ts`: retry policy and isolated QueryClient factory.
 - `app/lib/parse-graphql-errors.ts`: Laravel validation messages and GraphQL errors.
@@ -66,3 +69,39 @@ server request. Browser cookies are not automatically forwarded by Node fetch.
 
 For migration instructions and the maintained stack matrix, see the scaffolder's
 `docs/upgrade-guide.md` and `docs/stack.md`.
+
+## Feature conventions
+
+Keep a screen's GraphQL operations, schema, mutation hooks, filters and editor close to that
+feature. Use shared `app/hooks/` and `app/lib/` when multiple features consume them. React Router
+file routes can use a folder containing `route.tsx` and support files; TanStack Router helper files
+under `app/routes/` must use a `-` prefix so they are not discovered as routes. Cross-router
+examples live in `app/features/` outside route discovery.
+
+The project demo reads filtered pages through `projectListOptions`, passes the AbortSignal,
+keeps previous data while paging, and invalidates only `projectKeys.lists()` after writes.
+Replace `createProjectStore` calls with typed GraphQL requests when connecting your backend;
+the local demonstration changes reset on reload. Match your API pagination shape explicitly
+(`items/total` and Lighthouse `data/paginator_info` both exist in the team's projects).
+
+Do not edit generated documents or enable Oxfmt embedded-language formatting: changing a tagged
+operation's string without regenerating its lookup map breaks document inference. Codegen maps
+`Date` and `DateTime` to strings and `Upload` to `File | Blob`; declare other custom scalars
+explicitly. Check enum, fragment-masking and schema-type requirements when migrating an app.
+
+## Quality and deployment
+
+The generated GitHub Actions workflow installs with a frozen lockfile, checks lint/formatting,
+runs the shipped tests and builds (including typecheck). Commit the initial lockfile before
+running CI. It consumes committed operation types and does not require a live schema server.
+
+For SPA deployment, publish `dist/` (Vite routers) or `build/client/` (React Router framework SPA)
+through your static host/reverse proxy. Serve existing assets normally and fall back to
+`index.html` for application routes. `pnpm preview` is for local verification, not production.
+For framework SSR, deploy `build/client/`, `build/server/`, package metadata and runtime
+dependencies, then run `pnpm start` behind your reverse proxy/process supervisor. Set server
+environment variables at runtime and browser-visible `VITE_*` values at build time.
+
+`package.json#arsiStarter` records the scaffold version and selected options. Preserve it when
+upgrading and keep an application-specific migration record; it does not automatically update
+your app or claim that local modifications still match that version.

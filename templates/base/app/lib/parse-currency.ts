@@ -7,16 +7,17 @@
  *
  * @example
  * parseCurrency(1234.56) // Returns "₹1,234.56"
- * parseCurrency(1234.567, 0) // Returns "₹1,234"
+ * parseCurrency(1234.567, 0) // Returns "₹1,235"
  */
 export function parseCurrency(value: number, numberOfFractionDigits?: number) {
   const format = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     minimumFractionDigits: numberOfFractionDigits ?? 2,
+    maximumFractionDigits: numberOfFractionDigits ?? 2,
   })
 
-  return format.format((value))
+  return format.format(value)
 }
 
 /**

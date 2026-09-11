@@ -46,6 +46,8 @@
     "test": "vitest run",
     "test:types": "tsc --project tests/tsconfig.json",
     "verify:templates": "node scripts/verify-templates.js",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm test:types"
   },
   "dependencies": {

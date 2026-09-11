@@ -1,99 +1,123 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { tableFeatures, useTable } from '@tanstack/react-table'
-import { parseAsString, useQueryState } from 'nuqs'
-import { useId, useMemo } from 'react'
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
+import { useEffect, useId, useState } from 'react'
+
+import { ProjectForm } from '../features/projects/project-form'
+import {
+  getProjectStore,
+  projectKeys,
+  projectListOptions,
+} from '../features/projects/project-queries'
+import type { Project, ProjectInput } from '../features/projects/project-store'
 
 import './data-example.css'
 
-interface DemoProject {
-  id: string
-  name: string
-  status: 'Planning' | 'In progress' | 'Complete'
-}
-
-const DEMO_PROJECTS: DemoProject[] = [
-  { id: 'website', name: 'Marketing website', status: 'In progress' },
-  { id: 'dashboard', name: 'Customer dashboard', status: 'Planning' },
-  { id: 'inventory', name: 'Inventory manager', status: 'Complete' },
-  { id: 'booking', name: 'Booking portal', status: 'In progress' },
-]
-const EMPTY_PROJECTS: DemoProject[] = []
+const EMPTY_PROJECTS: Project[] = []
 const features = tableFeatures({})
-const columns: ColumnDef<typeof features, DemoProject>[] = [
+const columns: ColumnDef<typeof features, Project>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'status', header: 'Status' },
 ]
-
-// An asynchronous local fixture: replace this with your API call when ready.
-function loadDemoProjects(): Promise<DemoProject[]> {
-  return Promise.resolve(DEMO_PROJECTS)
-}
+type ProjectChange =
+  | { type: 'save'; input: ProjectInput & { id?: string } }
+  | { type: 'delete'; id: string }
 
 export function DataExample() {
   const id = useId()
-  const [search, setSearch] = useQueryState('q', parseAsString.withDefault(''))
-  const {
-    data = EMPTY_PROJECTS,
-    isPending,
-    isError,
-    refetch,
-  } = useQuery({
-    queryKey: ['demo-projects'],
-    queryFn: loadDemoProjects,
+  const queryClient = useQueryClient()
+  const store = getProjectStore(queryClient)
+  const [editing, setEditing] = useState<Project | null>(null)
+  const [revision, setRevision] = useState(0)
+  const [message, setMessage] = useState('')
+  const [{ q, page }, setFilters] = useQueryStates({
+    q: parseAsString.withDefault(''),
+    page: parseAsInteger.withDefault(1),
   })
-  const filteredProjects = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    return data.filter((project) =>
-      `${project.name} ${project.status}`.toLowerCase().includes(term)
-    )
-  }, [data, search])
+  const query = useQuery(projectListOptions(store, { q, page }))
+  const mutation = useMutation({
+    mutationFn: async (change: ProjectChange) => {
+      if (change.type === 'delete') await store.remove(change.id)
+      else await store.save(change.input)
+    },
+    onSuccess: async (_result, change) => {
+      setEditing(null)
+      setRevision((value) => value + 1)
+      setMessage(change.type === 'delete' ? 'Project deleted.' : 'Project saved.')
+      await queryClient.invalidateQueries({ queryKey: projectKeys.lists() })
+    },
+  })
+  useEffect(() => {
+    if (query.data && !query.isPlaceholderData && query.data.page !== page) {
+      void setFilters({ page: query.data.page }, { history: 'replace' })
+    }
+  }, [query.data, query.isPlaceholderData, page, setFilters])
   const table = useTable({
     features,
     columns,
-    data: filteredProjects,
+    data: query.data?.items ?? EMPTY_PROJECTS,
     getRowId: (project) => project.id,
   })
-  const rows = table.getRowModel().rows
+  const busy = mutation.isPending || query.isPlaceholderData
+
+  function changeSearch(value: string) {
+    void setFilters({ q: value || null, page: 1 }, { history: 'replace' })
+  }
 
   return (
     <section className="data-example" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Explore sample projects</h2>
-      <p id={`${id}-description`}>
-        These projects are local demo data. Search by name or status, then reload or share the URL
-        to keep your filter.
+      <p>
+        Try adding, editing, and deleting projects. Changes stay in this demo and reset on reload.
+        Search and page are saved in the URL.
       </p>
+      <ProjectForm
+        key={`${editing?.id ?? 'new'}-${revision}`}
+        project={editing}
+        pending={mutation.isPending}
+        onSave={(input) => {
+          setMessage('')
+          mutation.mutate({ type: 'save', input })
+        }}
+        onCancel={() => {
+          setEditing(null)
+          mutation.reset()
+        }}
+      />
+      <output>{message}</output>
+      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
       <div className="data-example-search">
         <label htmlFor={`${id}-search`}>Search projects</label>
         <div className="data-example-controls">
           <input
             id={`${id}-search`}
             type="search"
-            value={search}
+            value={q}
             placeholder="Try website or complete"
-            aria-describedby={`${id}-description`}
-            onChange={(event) => void setSearch(event.target.value)}
+            onChange={(event) => changeSearch(event.target.value)}
           />
-          <button type="button" disabled={!search} onClick={() => void setSearch(null)}>
+          <button type="button" disabled={!q} onClick={() => changeSearch('')}>
             Clear search
           </button>
         </div>
       </div>
-      {isPending ? (
+      {query.isPending ? (
         <output>Loading sample projects…</output>
-      ) : isError ? (
+      ) : query.isError ? (
         <div role="alert">
           <p>Sample projects could not be loaded.</p>
-          <button type="button" onClick={() => void refetch()}>
+          <button type="button" onClick={() => void query.refetch()}>
             Try again
           </button>
         </div>
       ) : (
         <>
           <output>
-            {rows.length} of {data.length} projects
+            {query.data.total} projects · Page {query.data.page} of {query.data.lastPage}
+            {query.isFetching ? ' · Updating…' : ''}
           </output>
-          <div className="data-example-table">
+          <div className="data-example-table" aria-busy={query.isFetching}>
             <table>
               <caption>Sample projects</caption>
               <thead>
@@ -105,11 +129,12 @@ export function DataExample() {
                         <table.FlexRender header={header} />
                       </th>
                     ))}
+                    <th scope="col">Actions</th>
                   </tr>
                 ))}
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {table.getRowModel().rows.map((row) => (
                   <tr key={row.id}>
                     {row.getAllCells().map((cell) => (
                       // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- FlexRender renders the cell's text value.
@@ -117,16 +142,61 @@ export function DataExample() {
                         <table.FlexRender cell={cell} />
                       </td>
                     ))}
+                    <td>
+                      <div className="data-example-controls">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          aria-label={`Edit ${row.original.name}`}
+                          onClick={() => {
+                            setEditing(row.original)
+                            mutation.reset()
+                            setMessage('')
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          aria-label={`Delete ${row.original.name}`}
+                          onClick={() => {
+                            if (window.confirm(`Delete ${row.original.name}?`)) {
+                              setMessage('')
+                              mutation.mutate({ type: 'delete', id: row.original.id })
+                            }
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
-                {rows.length === 0 && (
+                {query.data.items.length === 0 && (
                   <tr>
-                    <td colSpan={columns.length}>No projects match your search.</td>
+                    <td colSpan={3}>No projects match your search.</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          <nav aria-label="Project pages" className="data-example-controls">
+            <button
+              type="button"
+              disabled={busy || query.data.page <= 1}
+              onClick={() => void setFilters({ page: query.data.page - 1 }, { history: 'push' })}
+            >
+              Previous page
+            </button>
+            <button
+              type="button"
+              disabled={busy || query.data.page >= query.data.lastPage}
+              onClick={() => void setFilters({ page: query.data.page + 1 }, { history: 'push' })}
+            >
+              Next page
+            </button>
+          </nav>
         </>
       )}
     </section>

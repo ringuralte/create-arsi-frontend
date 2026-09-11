@@ -5,11 +5,3 @@ query Viewer {
     email
   }
 }
-
-mutation UpdateProfile($name: String!, $avatar: Upload) {
-  updateProfile(name: $name, avatar: $avatar) {
-    id
-    name
-    email
-  }
-}

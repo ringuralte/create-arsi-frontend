@@ -129,6 +129,19 @@ describe('generated applications', () => {
       })
       const config = await readFile(path.join(targetDir, 'react-router.config.ts'), 'utf8')
       expect(config).toContain(`ssr: ${renderMode === 'ssr'}`)
+      const pkg = JSON.parse(await readFile(path.join(targetDir, 'package.json'), 'utf8'))
+      expect(pkg.arsiStarter).toMatchObject({
+        name: 'create-arsi-frontend',
+        routing: 'rr-graphql-rq',
+        ui: 'mantine',
+        renderMode,
+        packageManager: 'pnpm',
+      })
+      if (renderMode === 'spa') expect(pkg.scripts.start).toBeUndefined()
+      else expect(pkg.scripts.start).toBe('react-router-serve ./build/server/index.js')
+      expect(await readFile(path.join(targetDir, '.github/workflows/ci.yml'), 'utf8')).toContain(
+        'pnpm install --frozen-lockfile'
+      )
     }
   })
 
@@ -146,7 +159,8 @@ describe('generated applications', () => {
       expect(pkg.scripts.build).toContain(`${packageManager} run typecheck`)
       expect(pkg.scripts.check).toContain(`${packageManager} run lint`)
       expect(Object.values(pkg.scripts).some((command) => command.includes('pnpm '))).toBe(false)
-      expect(pkg.packageManager).toBeUndefined()
+      if (packageManager === 'npm') expect(pkg.packageManager).toBeUndefined()
+      else expect(pkg.packageManager).toMatch(/^yarn@4\./)
     }
   )
 })

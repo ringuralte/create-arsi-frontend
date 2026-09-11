@@ -14,7 +14,12 @@ type DayPickerComponents = NonNullable<React.ComponentProps<typeof DayPicker>['c
 type MonthCaptionProps = React.ComponentProps<NonNullable<DayPickerComponents['MonthCaption']>>
 type MonthButtonProps = React.ComponentProps<NonNullable<DayPickerComponents['NextMonthButton']>>
 
-const MIN_CALENDAR_DATE = new Date('2015-01-01')
+function getCalendarViewMonth(month: Date, minDate?: Date, maxDate?: Date) {
+  if (minDate && month < minDate) return minDate
+  if (maxDate && month > maxDate) return maxDate
+
+  return month
+}
 
 const AppCalendarContext = React.createContext<{
   openMonthPicker: () => void
@@ -35,10 +40,7 @@ function AppCalendarMonthCaption({ calendarMonth, ...props }: MonthCaptionProps)
     <div
       {...props}
       className={cn(
-        `
-          flex h-7 w-full cursor-pointer items-center justify-center rounded-md
-          px-7
-        `,
+        `flex h-7 w-full cursor-pointer items-center justify-center rounded-md px-7`,
         defaultClassNames.month_caption
       )}
     >
@@ -57,7 +59,7 @@ function AppCalendarMonthCaption({ calendarMonth, ...props }: MonthCaptionProps)
 function AppCalendarNextMonthButton(props: MonthButtonProps) {
   return (
     <Button {...props}>
-      <ChevronRight className="size-4" />
+      <ChevronRight aria-hidden="true" />
     </Button>
   )
 }
@@ -65,7 +67,7 @@ function AppCalendarNextMonthButton(props: MonthButtonProps) {
 function AppCalendarPreviousMonthButton(props: MonthButtonProps) {
   return (
     <Button {...props}>
-      <ChevronLeft className="size-4" />
+      <ChevronLeft aria-hidden="true" />
     </Button>
   )
 }
@@ -77,6 +79,8 @@ interface Props {
   className?: string
   variant?: 'link'
   closeSheet?: () => void
+  minDate?: Date
+  maxDate?: Date
 }
 
 export default function AppCalendar({
@@ -86,17 +90,19 @@ export default function AppCalendar({
   buttonClassName,
   variant,
   closeSheet,
+  minDate,
+  maxDate,
 }: Props) {
   const [today] = React.useState(() => {
     return new Date()
   })
+  const calendarDate = date ? parseISO(date) : undefined
   const [openCalendar, setOpenCalendar] = React.useState(false)
   const [month, setMonth] = React.useState<Date>(() => {
-    return date ? parseISO(date) : new Date()
+    return getCalendarViewMonth(calendarDate ?? today, minDate, maxDate)
   })
   const [mode, setMode] = React.useState<'month' | 'date'>('date')
-
-  const calendarDate = date ? parseISO(date) : today
+  const displayedMonth = getCalendarViewMonth(month, minDate, maxDate)
 
   const defaultClassNames = getDefaultClassNames()
   const contextValue = React.useMemo(() => {
@@ -128,7 +134,8 @@ export default function AppCalendar({
   const handleOpenChange = (open: boolean) => {
     setOpenCalendar(open)
     if (open) {
-      setMonth(calendarDate)
+      setMonth(getCalendarViewMonth(calendarDate ?? today, minDate, maxDate))
+      setMode('date')
     }
   }
 
@@ -140,24 +147,14 @@ export default function AppCalendar({
             <Button
               variant={variant ? 'link' : 'outline'}
               className={cn(
-                `
-                  h-5/6 w-full justify-center text-left text-xs font-normal
-                  text-black
-                `,
+                `text-foreground h-5/6 w-full justify-center text-left text-xs font-normal`,
                 !date && 'text-muted-foreground',
                 buttonClassName
               )}
             >
               {calendarDate ? (
                 <>
-                  <span
-                    className={`
-                          hidden
-                          lg:block
-                        `}
-                  >
-                    {format(calendarDate, 'do MMMM yyyy')}
-                  </span>
+                  <span className={`hidden lg:block`}>{format(calendarDate, 'do MMMM yyyy')}</span>
                   <span className="lg:hidden">{format(calendarDate, 'do MMM yyyy')}</span>
                 </>
               ) : (
@@ -174,59 +171,45 @@ export default function AppCalendar({
               mode="single"
               selected={calendarDate}
               onSelect={handleDateSelect}
-              month={month}
-              modifiers={{
-                disabled: [{ before: MIN_CALENDAR_DATE }, { after: today }],
-              }}
+              month={displayedMonth}
+              startMonth={minDate}
+              endMonth={maxDate}
+              disabled={[
+                ...(minDate ? [{ before: minDate }] : []),
+                ...(maxDate ? [{ after: maxDate }] : []),
+              ]}
               onMonthChange={handleMonthChange}
               className={cn('p-1', className)}
               classNames={{
-                months: 'flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0',
-                month: 'space-y-4 flex flex-col w-full',
+                months: 'flex flex-col gap-4 sm:flex-row',
+                month: 'flex w-full flex-col gap-4',
                 caption_label: 'text-sm font-medium',
                 nav: cn(
-                  `
-                        pointer-events-none absolute inset-x-0 top-0 flex w-full
-                        items-center justify-between gap-1
-                      `,
+                  `pointer-events-none absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1`,
                   defaultClassNames.nav
                 ),
                 button_previous: cn(
                   buttonVariants({ variant: 'outline' }),
-                  `
-                        pointer-events-auto m-1 size-7 bg-transparent p-0
-                        text-black select-none
-                        aria-disabled:opacity-50
-                      `,
+                  `text-foreground pointer-events-auto m-1 size-7 bg-transparent p-0 select-none aria-disabled:opacity-50`,
                   defaultClassNames.button_previous
                 ),
                 button_next: cn(
                   buttonVariants({ variant: 'outline' }),
-                  `
-                        pointer-events-auto m-1 size-7 bg-transparent p-0
-                        text-black select-none
-                        aria-disabled:opacity-50
-                      `,
+                  `text-foreground pointer-events-auto m-1 size-7 bg-transparent p-0 select-none aria-disabled:opacity-50`,
                   defaultClassNames.button_next
                 ),
                 month_caption: cn(
-                  `
-                        flex h-[--cell-size] w-full items-center justify-center
-                        px-[--cell-size]
-                      `,
+                  `flex h-[--cell-size] w-full items-center justify-center px-[--cell-size]`,
                   defaultClassNames.month_caption
                 ),
-                month_grid: 'w-full border-collapse space-y-1',
+                month_grid: 'w-full border-collapse',
                 weekdays: 'flex',
                 weekday: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]',
                 week: 'flex w-full mt-2',
                 day: 'h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20',
                 day_button: cn(
                   buttonVariants({ variant: 'ghost' }),
-                  `
-                        size-9 p-0 font-normal
-                        aria-selected:opacity-100
-                      `
+                  `size-9 p-0 font-normal aria-selected:opacity-100`
                 ),
                 range_end: 'day-range-end',
                 selected:
@@ -245,10 +228,17 @@ export default function AppCalendar({
               }}
             />
           ) : (
-            <MonthPicker selectedMonth={month} onMonthSelect={handleMonthChange} />
+            <MonthPicker
+              selectedMonth={displayedMonth}
+              minDate={minDate}
+              maxDate={maxDate}
+              onMonthSelect={handleMonthChange}
+            />
           )}
         </PopoverContent>
       </Popover>
     </AppCalendarContext>
   )
 }
+
+export { getCalendarViewMonth }

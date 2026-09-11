@@ -16,6 +16,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm test && pnpm test:types && pnpm format:check
       - run: pnpm verify:templates --output /tmp/arsi-ci
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:browser /tmp/arsi-ci
+      - run: pnpm verify:package
+      - run: pnpm verify:templates --package-manager npm --routing basic-spa --ui tailwind
+      - run: corepack enable
+      - run: pnpm verify:templates --package-manager yarn --routing tanstack-router --ui mantine
       - run: npm pack --dry-run
       - uses: actions/upload-artifact@v4
         if: always()
