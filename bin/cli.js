@@ -9,7 +9,7 @@ import fs from 'fs-extra'
 import inquirer from 'inquirer'
 import ora from 'ora'
 
-import { defaultAgents, installAgentSkills } from './agent-skills.js'
+import { defaultAgents, installAgentSkills, skillSourcesFor } from './agent-skills.js'
 import { routingOptions, scaffoldProject, uiOptions, validProjectName } from './scaffold.js'
 
 const manifest = await fs.readJson(new URL('../package.json', import.meta.url))
@@ -18,7 +18,7 @@ const program = new Command()
 async function choose(name, message, choices, value, nonInteractive) {
   if (value !== undefined) return value
   if (nonInteractive) return choices[0].value ?? choices[0]
-  const answers = await inquirer.prompt([{ type: 'list', name, message, choices }])
+  const answers = await inquirer.prompt([{ type: 'select', name, message, choices }])
   return answers[name]
 }
 
@@ -119,6 +119,29 @@ program
           /* Volta is optional. */
         }
       }
+      // Skills need network and git like `install` does; keep them out of --skip-install runs
+      // unless the caller asked for agents explicitly.
+      const agents = options.agents
+        ? options.agents
+            .split(',')
+            .map((agent) => agent.trim())
+            .filter(Boolean)
+        : defaultAgents
+      const skillNames = skillSourcesFor({ routing, ui }).flatMap((entry) => entry.skills)
+      let installSkills =
+        skillNames.length > 0 && !options.skipSkills && (!options.skipInstall || options.agents)
+      if (installSkills && !options.yes) {
+        installSkills = (
+          await inquirer.prompt([
+            {
+              type: 'confirm',
+              name: 'skills',
+              message: `Install agent skills for ${agents.join(', ')} (${skillNames.join(', ')})?`,
+              default: true,
+            },
+          ])
+        ).skills
+      }
       const targetDir = path.resolve(name)
       spinner = ora('Creating project…').start()
       await scaffoldProject({
@@ -156,17 +179,10 @@ program
           throw error
         }
       }
-      // Skills need network and git like `install` does; keep them out of --skip-install runs
-      // unless the caller asked for agents explicitly. Installed before the initial commit so
-      // .agents/skills and skills-lock.json ship with every clone.
+      // Installed before the initial commit so .agents/skills and skills-lock.json ship with
+      // every clone.
       let installedSkills = []
-      if (!options.skipSkills && (!options.skipInstall || options.agents)) {
-        const agents = options.agents
-          ? options.agents
-              .split(',')
-              .map((agent) => agent.trim())
-              .filter(Boolean)
-          : defaultAgents
+      if (installSkills) {
         try {
           installedSkills = await installAgentSkills({
             targetDir,

@@ -48,7 +48,8 @@ Generated apps are ready for Claude Code and Codex without further setup:
 - `.mcp.json` and `.codex/config.toml` declare the shadcn or Mantine MCP server for the chosen UI.
 - `.claude/settings.json` formats and lint-fixes every file Claude Code edits (needs `jq`).
 
-Pass `--skip-skills` for offline or CI scaffolds and `--agents` to target other agents supported by
+The CLI asks once before installing skills (`--yes` accepts). Pass `--skip-skills` for offline or
+CI scaffolds and `--agents` to target other agents supported by
 `npx skills`. See [the stack matrix](docs/stack.md#agent-tooling) for sources and versions.
 
 Generated apps boot without a backend. They include a local table demo (plus form demos for Mantine/shadcn), an example schema,
