@@ -54,6 +54,17 @@ describe('generated applications', () => {
         expect(files).toContain('.oxlintrc.json')
         expect(files).not.toContain('eslint.config.js')
         expect(files).not.toContain('.env.development')
+        // The editor must be wired to oxc, never to the ESLint extension: a stale
+        // eslint.validate block makes the extension warn on every file it opens.
+        expect(await readdir(path.join(targetDir, '.vscode'))).toEqual(
+          expect.arrayContaining(['extensions.json', 'settings.json'])
+        )
+        const settings = await readFile(path.join(targetDir, '.vscode/settings.json'), 'utf8')
+        expect(settings).not.toContain('eslint.validate')
+        expect(settings).not.toContain('source.fixAll.eslint')
+        expect(settings).toContain('"eslint.enable": false')
+        expect(settings).toContain('source.fixAll.oxc')
+        expect(settings).toContain('oxc.oxc-vscode')
       })
     }
   }
