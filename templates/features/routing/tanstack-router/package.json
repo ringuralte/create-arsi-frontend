@@ -7,10 +7,10 @@
     "generate-routes": "tsr generate"
   },
   "dependencies": {
-    "@tanstack/react-router": "^1.170.33"
+    "@tanstack/react-router": "^1.170.46"
   },
   "devDependencies": {
-    "@tanstack/router-plugin": "^1.168.36",
-    "@tanstack/router-cli": "^1.167.34"
+    "@tanstack/router-plugin": "^1.168.48",
+    "@tanstack/router-cli": "^1.167.46"
   }
 }

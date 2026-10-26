@@ -151,7 +151,6 @@ when server sessions are used. The helper export also changes. Replace old direc
 ```ts
 // Before
 import { getSession, commitSession, destroySession } from '~/sessions'
-
 // After: inside a server loader/action or other server-only module
 import { createSessionStorage } from '~/sessions.server'
 const { getSession, commitSession, destroySession } = createSessionStorage()

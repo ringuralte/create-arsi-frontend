@@ -1,28 +1,28 @@
 # Maintained frontend stack
 
-Version baseline checked against npm on 2026-09-09. Template manifests are the source of truth;
+Version baseline checked against npm on 2026-10-26. Template manifests are the source of truth;
 generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                         | Reference location                                                      |
 | -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Runtime              | Node 24.12+, React / React DOM 19.2.8                            | `templates/base/package.json`                                           |
-| Compiler/build       | TypeScript 7.0.2, Vite 8.2.2                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
-| React Compiler       | 1.0.0, plugin-react 6.1.1, Rolldown Babel plugin 0.2.4           | Routing Vite configs                                                    |
-| React Router         | 8.3.1, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
-| TanStack Router      | 1.170.33, file-based SPA                                         | `templates/features/routing/tanstack-router`                            |
-| Query                | TanStack Query 5.102.8                                           | `templates/base/app/lib/query-client.ts`                                |
+| Runtime              | Node 24.12+, React / React DOM 19.3.1                            | `templates/base/package.json`                                           |
+| Compiler/build       | TypeScript 7.0.2, Vite 8.3.5                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
+| React Compiler       | 1.0.0, plugin-react 6.1.2, Rolldown Babel plugin 0.2.4           | Routing Vite configs                                                    |
+| React Router         | 8.5.0, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
+| TanStack Router      | 1.170.46, file-based SPA                                         | `templates/features/routing/tanstack-router`                            |
+| Query                | TanStack Query 5.104.5                                           | `templates/base/app/lib/query-client.ts`                                |
 | GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0    | `templates/base/app/lib/graphql-client.ts`                              |
-| Code generation      | CLI 7.4.0, client preset 6.1.3                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
-| URL state            | nuqs 2.10.1                                                      | Routing adapters and `app/components/data-example.tsx`                  |
-| Tables               | TanStack Table 9.2.4                                             | `app/components/data-example.tsx`                                       |
-| Validation           | Zod 4.5.4                                                        | UI `app/components/starter-screen.tsx`                                  |
-| Mantine              | 9.6.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
-| shadcn               | Base UI 1.8.0, shadcn CLI 4.21.0, Tailwind 4.3.3                 | `templates/features/ui/shadcn-tailwind`                                 |
+| Code generation      | CLI 7.4.6, client preset 6.2.3                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
+| URL state            | nuqs 2.10.2                                                      | Routing adapters and `app/components/data-example.tsx`                  |
+| Tables               | TanStack Table 9.3.1                                             | `app/components/data-example.tsx`                                       |
+| Validation           | Zod 4.6.7                                                        | UI `app/components/starter-screen.tsx`                                  |
+| Mantine              | 9.7.4 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
+| shadcn               | Base UI 1.9.0, shadcn CLI 4.22.1, Tailwind 4.3.3                 | `templates/features/ui/shadcn-tailwind`                                 |
 | shadcn forms         | React Hook Form 7.91.0, @hookform/resolvers 6.0.0                | shadcn starter screen                                                   |
-| shadcn dates         | React DayPicker 10.0.1, date-fns 4.4.0                           | Calendar components                                                     |
+| shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                           | Calendar components                                                     |
 | shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                  | shadcn AppProviders                                                     |
-| Lint/format          | Oxlint 1.82.0, tsgolint 7.0.2001, Oxfmt 0.67.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
-| Tests/hooks          | Vitest 5.0.0, Husky 9.1.7, lint-staged 17.5.0, commitlint 21.2.2 | Base package and shipped tests                                          |
+| Lint/format          | Oxlint 1.89.0, tsgolint 7.0.2005, Oxfmt 0.74.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
+| Tests/hooks          | Vitest 5.0.5, Husky 9.1.7, lint-staged 17.6.0, commitlint 21.2.4 | Base package and shipped tests                                          |
 
 All routing choices compose with Mantine, shadcn/Base UI, or plain Tailwind. The two framework
 choices each support SSR and SPA; this produces 18 verified combinations. UI layers never replace
@@ -39,7 +39,8 @@ the routing layer's compiler configuration or typecheck script.
 - React Compiler uses its stable Babel implementation with Babel 7.29.7. Vite's native Rust
   compiler option is experimental; the official
   [Babel setup](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#babel-react-compiler)
-  is the baseline here. Vite and React Refresh still use Vite 8's native tooling.
+  is the baseline here. Vite and React Refresh still use Vite 8's native tooling. Babel 8 is
+  held back: `babel-plugin-react-compiler` 1.0.0 still depends on Babel 7 types.
 - Node types stay on 24.x to match the runtime baseline, instead of introducing Node 26-only APIs.
 - Mantine package versions must move together; core has an exact hooks peer dependency.
 - TanStack Router plugin/CLI/core release versions differ. Their independently current versions
