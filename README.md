@@ -22,11 +22,11 @@ node bin/cli.js my-web --routing rr-fs-graphql-rq --render-mode ssr --ui shadcn-
 | `rr-graphql-rq`    | React Router explicit framework routes; SPA or SSR |
 | `basic-spa`        | React Router data-mode SPA                         |
 
-| UI flag           | Included setup                                           |
-| ----------------- | -------------------------------------------------------- |
-| `mantine`         | Mantine 9, Form, Dates, Modals, Notifications, theme     |
-| `shadcn-tailwind` | shadcn/Base UI, Tailwind 4, TanStack Form, Sonner, theme |
-| `tailwind`        | Plain Tailwind utilities and a minimal screen            |
+| UI flag           | Included setup                                               |
+| ----------------- | ------------------------------------------------------------ |
+| `mantine`         | Mantine 9, Mantine Form, Dates, Modals, Notifications, theme |
+| `shadcn-tailwind` | shadcn/Base UI, Tailwind 4, React Hook Form, Sonner, theme   |
+| `tailwind`        | Plain Tailwind utilities and a minimal screen                |
 
 Every choice includes Oxc tooling and the shared GraphQL/cache/table reference. Additional
 flags: `--skip-install`, `--skip-git`, `--skip-volta`, `--skip-skills`, `--agents claude-code,codex`,

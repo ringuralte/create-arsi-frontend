@@ -18,7 +18,7 @@ generated lockfiles record each application's exact dependency resolution.
 | Validation           | Zod 4.5.4                                                        | UI `app/components/starter-screen.tsx`                                  |
 | Mantine              | 9.6.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
 | shadcn               | Base UI 1.8.0, shadcn CLI 4.21.0, Tailwind 4.3.3                 | `templates/features/ui/shadcn-tailwind`                                 |
-| shadcn forms         | TanStack Form 1.33.5                                             | shadcn starter screen                                                   |
+| shadcn forms         | React Hook Form 7.91.0, @hookform/resolvers 6.0.0                | shadcn starter screen                                                   |
 | shadcn dates         | React DayPicker 10.0.1, date-fns 4.4.0                           | Calendar components                                                     |
 | shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                  | shadcn AppProviders                                                     |
 | Lint/format          | Oxlint 1.82.0, tsgolint 7.0.2001, Oxfmt 0.67.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |

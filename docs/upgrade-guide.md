@@ -198,9 +198,10 @@ Avoid copying domain-specific state stores or rich-text/payment/media integratio
   and unmask helper name. Apps using runtime enum members may require `enumType: 'native'`.
   Apps importing raw schema object types may need a separate `typescript` plugin output,
   as in AICS Library; operation types are not interchangeable with full schema types.
-- **Apollo/RHF:** Query and Mantine/TanStack Form are new-project defaults. Existing Apollo
-  normalized-cache updates and React Hook Form controllers require deliberate migrations;
-  changing dependency names or copying the starter form is not an equivalent implementation.
+- **Apollo/forms:** Query is the new-project data default. Forms use Mantine Form in Mantine apps
+  and React Hook Form with `zodResolver` in shadcn apps, so existing RHF code in shadcn apps carries
+  over. Existing Apollo normalized-cache updates, and RHF controllers in Mantine apps, need
+  deliberate migrations; changing dependency names is not an equivalent implementation.
 - **Transport extensions:** Bumro's client accepts `onUploadProgress`; this base fetch transport
   does not. Keep or port its browser upload adapter, with cancellation and retry regressions,
   before replacing it. Also preserve custom headers, endpoint paths (`/arsi` versus `/graphql`),

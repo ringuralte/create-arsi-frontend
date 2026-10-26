@@ -1,6 +1,7 @@
-import { useForm } from '@tanstack/react-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -26,15 +27,20 @@ const contactSchema = z.object({
 export function StarterScreen() {
   const { setTheme } = useTheme()
   const [resetOpen, setResetOpen] = useState(false)
-  const form = useForm({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(contactSchema),
     defaultValues: { name: '', email: '' },
-    validators: { onChange: contactSchema, onSubmit: contactSchema },
-    onSubmit({ value }) {
-      const contact = contactSchema.parse(value)
-      toast.success('Example submitted', {
-        description: `Thanks, ${contact.name}. Your details stayed in this browser.`,
-      })
-    },
+    mode: 'onTouched',
+  })
+  const onSubmit = handleSubmit((contact) => {
+    toast.success('Example submitted', {
+      description: `Thanks, ${contact.name}. Your details stayed in this browser.`,
+    })
   })
 
   return (
@@ -65,60 +71,34 @@ export function StarterScreen() {
           <p className={cn('mt-2 text-sm text-muted-foreground')}>
             Enter a name and email. This demo does not send or save your details.
           </p>
-          <form
-            className={cn('mt-6 space-y-5')}
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              void form.handleSubmit()
-            }}
-          >
-            {(['name', 'email'] as const).map((name) => (
-              <form.Field key={name} name={name}>
-                {(field) => {
-                  const invalid = field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <div className={cn('space-y-2')}>
-                      <Label htmlFor={field.name}>{name === 'name' ? 'Name' : 'Email'}</Label>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type={name === 'email' ? 'email' : 'text'}
-                        autoComplete={name}
-                        placeholder={name === 'name' ? 'Alex Morgan' : 'alex@example.com'}
-                        required
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={invalid}
-                        aria-describedby={invalid ? `${name}-error` : undefined}
-                      />
-                      {invalid && (
-                        <p
-                          id={`${name}-error`}
-                          role="alert"
-                          className={cn('text-sm text-destructive')}
-                        >
-                          {field.state.meta.errors
-                            .map((error) => error?.message)
-                            .filter(Boolean)
-                            .join('. ')}
-                        </p>
-                      )}
-                    </div>
-                  )
-                }}
-              </form.Field>
-            ))}
+          <form className={cn('mt-6 space-y-5')} noValidate onSubmit={onSubmit}>
+            {(['name', 'email'] as const).map((name) => {
+              const error = errors[name]?.message
+              return (
+                <div key={name} className={cn('space-y-2')}>
+                  <Label htmlFor={name}>{name === 'name' ? 'Name' : 'Email'}</Label>
+                  <Input
+                    id={name}
+                    type={name === 'email' ? 'email' : 'text'}
+                    autoComplete={name}
+                    placeholder={name === 'name' ? 'Alex Morgan' : 'alex@example.com'}
+                    required
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${name}-error` : undefined}
+                    {...register(name)}
+                  />
+                  {error && (
+                    <p id={`${name}-error`} role="alert" className={cn('text-sm text-destructive')}>
+                      {error}
+                    </p>
+                  )}
+                </div>
+              )
+            })}
             <div className={cn('flex flex-wrap gap-2')}>
-              <form.Subscribe selector={(state) => state.isSubmitting}>
-                {(isSubmitting) => (
-                  <Button type="submit" isLoading={isSubmitting}>
-                    Submit example
-                  </Button>
-                )}
-              </form.Subscribe>
+              <Button type="submit" isLoading={isSubmitting}>
+                Submit example
+              </Button>
               <Dialog open={resetOpen} onOpenChange={setResetOpen}>
                 <DialogTrigger render={<Button type="button" variant="outline" />}>
                   Reset form
@@ -134,7 +114,7 @@ export function StarterScreen() {
                     <DialogClose render={<Button variant="outline" />}>Keep editing</DialogClose>
                     <Button
                       onClick={() => {
-                        form.reset()
+                        reset()
                         setResetOpen(false)
                         toast.success('Form reset', {
                           description: 'The example is ready to try again.',
