@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "oxc",
-    "typescript",
-    "unicorn",
-    "react",
-    "jsx-a11y"
-  ],
+  "plugins": ["oxc", "typescript", "unicorn", "react", "jsx-a11y"],
   "categories": {
     "correctness": "error"
   },
@@ -24,6 +18,8 @@
     "dist/**",
     "build/**",
     ".react-router/**",
-    "coverage/**"
+    "coverage/**",
+    ".agents/**",
+    ".claude/**"
   ]
 }

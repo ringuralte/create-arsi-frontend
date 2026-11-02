@@ -52,6 +52,14 @@ describe('generated applications', () => {
         )
         const files = await readdir(targetDir)
         expect(files).toContain('.oxlintrc.json')
+        // Vendored agent skills ship example code that must not fail the app's lint or format
+        // checks; .claude/skills symlinks expose the same files under a second path.
+        for (const config of ['.oxlintrc.json', '.oxfmtrc.json']) {
+          const { ignorePatterns } = JSON.parse(
+            await readFile(path.join(targetDir, config), 'utf8')
+          )
+          expect(ignorePatterns).toEqual(expect.arrayContaining(['.agents/**', '.claude/**']))
+        }
         expect(files).not.toContain('eslint.config.js')
         expect(files).not.toContain('.env.development')
         // Agent tooling: one AGENTS.md for every agent, Claude importing it, the oxc hook,
