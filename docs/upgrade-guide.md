@@ -109,6 +109,36 @@ Update `.husky/pre-commit` to invoke the local lint-staged executable and `.husk
 invoke local commitlint. Do not run `husky init` afterward: it can overwrite the hook and prepare
 configuration. Existing hook policies can be retained while replacing their lint commands.
 
+### Move from pnpm 10 to pnpm 12
+
+Starter 3.0.0 pins pnpm 12. Existing projects pinned to `pnpm@10.x` keep working: pnpm 12 hands
+off to the version in `packageManager`. Move each project deliberately, as its own commit:
+
+1. **Upgrade the machine's pnpm once.** pnpm 12's binaries are published as
+   `@pnpm/exe.<platform>`, which pnpm 10's self-updater does not know about, so updating from
+   pnpm 10 fails with `ERR_PNPM_NO_MATCHING_VERSION`. Run
+   `npx -y pnpm@12.26.0 self-update 12.26.0`. Use the npm `latest` tag (`npm view pnpm
+   dist-tags`); new releases sit on `next-12` before they are promoted.
+2. **Pin the version.** Set `"packageManager": "pnpm@12.26.0"` (or the current `latest`).
+3. **Move settings.** pnpm 11+ reads `.npmrc` only for registry and auth, and ignores the
+   `"pnpm"` field in `package.json`. Move any other `.npmrc` keys (`node-linker`,
+   `shamefully-hoist`, ...) and every `package.json#pnpm` key into `pnpm-workspace.yaml`. Unknown
+   keys there fail the install while a version is pinned, so check spelling.
+4. **Replace build-script lists.** `onlyBuiltDependencies`, `neverBuiltDependencies` and
+   `ignoredBuiltDependencies` are gone. List packages in `allowBuilds` in `pnpm-workspace.yaml`
+   with `true` (run its install script) or `false` (skip it). Unlisted packages with install
+   scripts now fail the install instead of warning, so read the install output.
+5. **Expect the one-day release delay.** Installs skip versions published less than a day ago
+   (`minimumReleaseAge`). If a range can only be met by such a version, pnpm writes a
+   `minimumReleaseAgeExclude` list into `pnpm-workspace.yaml`. Don't commit that list: lower the
+   range or wait a day and reinstall.
+6. **Update CI and deploy scripts.** Use `pnpm/action-setup@v6` or newer. Replace
+   `--frozen-lockfile false` with `--no-frozen-lockfile`. pnpm needs Node 22+, and
+   `COREPACK_ENABLE_STRICT` is no longer honoured. Check Dockerfiles and server scripts that
+   install a pinned pnpm (`corepack prepare`, `npm i -g pnpm@10`).
+7. **Reinstall and verify.** Run `pnpm install` and commit `pnpm-lock.yaml`; the format stays v9,
+   but the first install may re-key some peer entries. Then run the usual checks from section 7.
+
 ## 4. Adopt stable TypeScript 7 and Vite 8
 
 Update Node first, then copy the matching routing config. Use stable `typescript@^7.0.2` and `tsc`.

@@ -108,7 +108,7 @@ export async function scaffoldProject({
     if (packageManager !== 'pnpm') {
       const workflowPath = path.join(targetDir, '.github/workflows/ci.yml')
       let workflow = await fs.readFile(workflowPath, 'utf8')
-      workflow = workflow.replace('      - uses: pnpm/action-setup@v4\n', '')
+      workflow = workflow.replace('      - uses: pnpm/action-setup@v6\n', '')
       workflow = workflow.replaceAll('pnpm run ', `${packageManager} run `)
       workflow = workflow.replace('cache: pnpm', `cache: ${packageManager}`)
       workflow = workflow.replace(

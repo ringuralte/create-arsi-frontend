@@ -169,6 +169,8 @@ describe('generated applications', () => {
       expect(Object.values(pkg.scripts).some((command) => command.includes('pnpm '))).toBe(false)
       if (packageManager === 'npm') expect(pkg.packageManager).toBeUndefined()
       else expect(pkg.packageManager).toMatch(/^yarn@4\./)
+      const workflow = await readFile(path.join(targetDir, '.github/workflows/ci.yml'), 'utf8')
+      expect(workflow).not.toContain('pnpm')
     }
   )
 })

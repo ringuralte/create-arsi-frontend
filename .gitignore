@@ -70,3 +70,6 @@ vite.config.ts.timestamp-*
 
 # TypeScript
 *.tsbuildinfo
+
+# Codex sandbox marker (empty, read-only)
+/.codex

@@ -1,28 +1,28 @@
 # Maintained frontend stack
 
-Version baseline checked against npm on 2026-10-26. Template manifests are the source of truth;
+Version baseline checked against npm on 2026-12-06. Template manifests are the source of truth;
 generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                         | Reference location                                                      |
 | -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Runtime              | Node 24.12+, React / React DOM 19.3.1                            | `templates/base/package.json`                                           |
-| Compiler/build       | TypeScript 7.0.2, Vite 8.3.5                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
-| React Compiler       | 1.0.0, plugin-react 6.1.2, Rolldown Babel plugin 0.2.4           | Routing Vite configs                                                    |
-| React Router         | 8.5.0, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
+| Compiler/build       | TypeScript 7.0.2, Vite 8.4.1                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
+| React Compiler       | 1.0.0, plugin-react 6.3.1, Rolldown Babel plugin 0.3.2           | Routing Vite configs                                                    |
+| React Router         | 8.5.3, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
 | TanStack Router      | 1.170.46, file-based SPA                                         | `templates/features/routing/tanstack-router`                            |
-| Query                | TanStack Query 5.104.5                                           | `templates/base/app/lib/query-client.ts`                                |
+| Query                | TanStack Query 5.108.4                                           | `templates/base/app/lib/query-client.ts`                                |
 | GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0    | `templates/base/app/lib/graphql-client.ts`                              |
-| Code generation      | CLI 7.4.6, client preset 6.2.3                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
-| URL state            | nuqs 2.10.2                                                      | Routing adapters and `app/components/data-example.tsx`                  |
+| Code generation      | CLI 8.0.0, client preset 7.0.1                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
+| URL state            | nuqs 2.10.3                                                      | Routing adapters and `app/components/data-example.tsx`                  |
 | Tables               | TanStack Table 9.3.1                                             | `app/components/data-example.tsx`                                       |
 | Validation           | Zod 4.6.7                                                        | UI `app/components/starter-screen.tsx`                                  |
-| Mantine              | 9.7.4 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
-| shadcn               | Base UI 1.9.0, shadcn CLI 4.22.1, Tailwind 4.3.3                 | `templates/features/ui/shadcn-tailwind`                                 |
-| shadcn forms         | React Hook Form 7.91.0, @hookform/resolvers 6.0.0                | shadcn starter screen                                                   |
+| Mantine              | 9.9.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23  | `templates/features/ui/mantine`                                         |
+| shadcn               | Base UI 1.9.0, shadcn CLI 4.24.0, Tailwind 4.3.5                 | `templates/features/ui/shadcn-tailwind`                                 |
+| shadcn forms         | React Hook Form 7.92.0, @hookform/resolvers 7.0.10               | shadcn starter screen                                                   |
 | shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                           | Calendar components                                                     |
 | shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                  | shadcn AppProviders                                                     |
-| Lint/format          | Oxlint 1.89.0, tsgolint 7.0.2005, Oxfmt 0.74.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
-| Tests/hooks          | Vitest 5.0.5, Husky 9.1.7, lint-staged 17.6.0, commitlint 21.2.4 | Base package and shipped tests                                          |
+| Lint/format          | Oxlint 1.96.0, tsgolint 7.0.2009, Oxfmt 0.81.0                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
+| Tests/hooks          | Vitest 5.1.2, Husky 9.1.7, lint-staged 17.6.3, commitlint 21.3.0 | Base package and shipped tests                                          |
 
 All routing choices compose with Mantine, shadcn/Base UI, or plain Tailwind. The two framework
 choices each support SSR and SPA; this produces 18 verified combinations. UI layers never replace
@@ -43,6 +43,12 @@ the routing layer's compiler configuration or typecheck script.
   held back: `babel-plugin-react-compiler` 1.0.0 still depends on Babel 7 types.
 - Node types stay on 24.x to match the runtime baseline, instead of introducing Node 26-only APIs.
 - Mantine package versions must move together; core has an exact hooks peer dependency.
+- pnpm 12 is pinned (3.0.0). Since pnpm 11, installs skip releases younger than one day
+  (`minimumReleaseAge`) and write a `minimumReleaseAgeExclude` list into `pnpm-workspace.yaml`
+  when a manifest range can only be met by such a release. Keep template ranges at versions that
+  are at least a day old so fresh scaffolds don't get that file. pnpm 12 hands off to the version
+  pinned in an existing project's `packageManager`, so older projects keep their pnpm.
+  `pnpm/action-setup` must be v6 or newer for pnpm 11+.
 - TanStack Router plugin/CLI/core release versions differ. Their independently current versions
   are installed and verified together; do not force identical numbers across those packages.
 - TanStack Table 9 uses the new reactive table API. Its
