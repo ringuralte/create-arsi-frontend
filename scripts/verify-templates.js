@@ -53,11 +53,13 @@ for (const { value: routing } of routingOptions) {
           ['run', 'test'],
           ['run', 'build'],
         ]
-        for (const command of commands) {
+        for (const [index, command] of commands.entries()) {
           await fs.appendFile(logPath, `\n$ ${packageManager} ${command.join(' ')}\n`)
           const output = await execa(packageManager, command, {
             cwd: targetDir,
-            env: { HUSKY: '0' },
+            // Yarn 4 makes every install immutable when CI is set, so the first install of a
+            // fresh app could not create its lockfile. The later `--immutable` install still checks it.
+            env: { HUSKY: '0', ...(index === 0 && { YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' }) },
             all: true,
           })
           await fs.appendFile(logPath, `${output.all}\n`)
