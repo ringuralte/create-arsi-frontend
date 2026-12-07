@@ -19,3 +19,7 @@
 
 # Per-user agent overrides; .claude/, .codex/, .agents/ and .mcp.json are committed
 .claude/settings.local.json
+
+# Playwright
+/playwright-report
+/test-results

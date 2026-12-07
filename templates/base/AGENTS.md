@@ -28,7 +28,8 @@ pnpm lint           # Oxlint with type-aware rules
 pnpm lint:fix
 pnpm format         # Oxfmt write
 pnpm format:check
-pnpm test           # Vitest
+pnpm test           # Vitest: unit (*.test.ts, Node) and component (*.test.tsx, jsdom)
+pnpm test:e2e       # Build, then Playwright (Chromium) against the build with a faked API
 pnpm codegen        # Regenerate .graphql and tagged TypeScript operations in app/
 ```
 
@@ -84,6 +85,13 @@ routes or GraphQL operations.
   TanStack Router render asynchronously.
 - When you add an app provider, add it to `app/test/test-providers.tsx` too, and reset any
   module-global UI state (toasts, notifications) in its `resetUiState`.
+- End-to-end tests live in `e2e/` and import `test` from `e2e/fixtures.ts`, which installs the
+  stateful fake API (`e2e/fake-api.ts`: Sanctum CSRF cookie and 419, session cookie, Lighthouse
+  `Unauthenticated.`) for every test. Register what a flow needs with `api.handle(name, ...)`;
+  an unregistered operation fails the test. `e2e/fake-api.spec.ts` shows the fake's behavior;
+  delete it once real flows cover sign-in and session expiry. Use them for what component tests
+  replace: the real router, URL state across reloads, and whole journeys. They are not part of
+  CI. First run: `pnpm exec playwright install chromium`.
 
 ## Agent skills and MCP
 

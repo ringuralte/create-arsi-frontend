@@ -67,6 +67,12 @@ describe('generated applications', () => {
           expect.arrayContaining(['index.ts', 'setup.ts', 'fetch.ts', 'query-client.ts'])
         )
         expect(packages.jsdom).toBeDefined()
+        expect(await readdir(path.join(targetDir, 'e2e'))).toEqual(
+          expect.arrayContaining(['fixtures.ts', 'fake-api.ts', 'home.spec.ts'])
+        )
+        expect(pkg.scripts['test:e2e']).toContain('playwright test')
+        const tsconfig = JSON.parse(await readFile(path.join(targetDir, 'tsconfig.json'), 'utf8'))
+        expect(tsconfig.include).toEqual(expect.arrayContaining(['e2e', 'playwright.config.ts']))
         expect(packages['@testing-library/react']).toBeDefined()
         const files = await readdir(targetDir)
         expect(files).toContain('.oxlintrc.json')

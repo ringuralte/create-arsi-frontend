@@ -26,7 +26,7 @@ pnpm test:types           # Compile-time GraphQL operation contracts
 pnpm verify:templates     # Fresh install/codegen/lint/tests/typecheck/build for all 18 combinations
 pnpm verify:templates --routing tanstack-router --ui mantine
 pnpm verify:templates --offline  # Dependencies must already be cached
-pnpm verify:browser /tmp/arsi-ci # Browser checks against a verified matrix directory
+pnpm verify:browser /tmp/arsi-ci # UI smoke and each sample app's Playwright suite
 pnpm verify:package             # Install and exercise the packed CLI
 npm pack --dry-run        # Inspect actual package contents
 ```

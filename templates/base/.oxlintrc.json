@@ -19,6 +19,8 @@
     "build/**",
     ".react-router/**",
     "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
     ".agents/**",
     ".claude/**"
   ]

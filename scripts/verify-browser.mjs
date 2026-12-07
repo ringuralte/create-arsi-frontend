@@ -66,3 +66,13 @@ try {
   for (const server of servers) server.kill('SIGTERM')
   await Promise.all(servers)
 }
+
+// Each app's own Playwright suite (production build, fake API). Its config starts the server.
+for (const app of apps) {
+  const cwd = path.resolve(matrixDir, app.name)
+  console.log(`Playwright: ${app.name}`)
+  await execa(path.join(cwd, 'node_modules/.bin/playwright'), ['test', '--reporter=line'], {
+    cwd,
+    stdio: 'inherit',
+  })
+}

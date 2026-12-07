@@ -37,6 +37,8 @@
     "codegen.ts",
     "vitest.config.ts",
     ".react-router/types/**/*",
-    "react-router.config.ts"
+    "react-router.config.ts",
+    "e2e",
+    "playwright.config.ts"
   ]
 }

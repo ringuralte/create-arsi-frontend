@@ -21,6 +21,7 @@
     "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
     "codegen": "graphql-codegen --config codegen.ts",
     "test": "vitest run",
+    "test:e2e": "pnpm run build && playwright test",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -61,7 +62,8 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.0.1",
+    "@playwright/test": "^1.65.2"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
