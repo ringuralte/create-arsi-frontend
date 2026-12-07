@@ -4,7 +4,7 @@ Scaffold a frontend or use its tested modules as an upgrade reference for existi
 The stack includes React, TypeScript 7, Vite, typed GraphQL/codegen, TanStack Query/Table,
 nuqs, forms and Zod, with Oxlint and Oxfmt. Apollo Client is not included.
 
-Requires Node **24.12+**. This repository uses pnpm.
+Requires Node **26.14+** (the current LTS). This repository uses pnpm.
 
 ```bash
 pnpm install

@@ -139,6 +139,22 @@ off to the version in `packageManager`. Move each project deliberately, as its o
 7. **Reinstall and verify.** Run `pnpm install` and commit `pnpm-lock.yaml`; the format stays v9,
    but the first install may re-key some peer entries. Then run the usual checks from section 7.
 
+### Move from Node 24 to Node 26
+
+Starter 3.0.0 targets Node 26 (Active LTS since October 2026). Node 24 is in maintenance. Move a
+project at its next maintenance, ideally in the same pass as pnpm 12:
+
+1. **Pin the runtime.** `volta pin node@26`, then set `"engines": { "node": ">=26.14.0" }` and
+   `@types/node` to `^26`.
+2. **CI.** Set `actions/setup-node` `node-version` to the same 26.x.
+3. **Servers first for SSR.** An SSR app runs on the server's Node. Install Node 26 on the host
+   (and in any Dockerfile `FROM node:26-...`) before deploying a build that requires it, and
+   restart the PM2/Supervisor process so it picks up the new binary.
+4. **Reinstall.** Delete `node_modules` and run `pnpm install`, so native packages rebuild for
+   the new Node ABI.
+5. **Verify.** Run the checks from section 7. Check the Node 26 release notes for APIs your
+   own server code uses; the starter's code needed no changes.
+
 ## 4. Adopt stable TypeScript 7 and Vite 8
 
 Update Node first, then copy the matching routing config. Use stable `typescript@^7.0.2` and `tsc`.

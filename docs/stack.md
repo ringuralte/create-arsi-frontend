@@ -5,7 +5,7 @@ generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                         | Reference location                                                      |
 | -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Runtime              | Node 24.12+, React / React DOM 19.3.1                            | `templates/base/package.json`                                           |
+| Runtime              | Node 26.14+ (LTS), React / React DOM 19.3.1                      | `templates/base/package.json`                                           |
 | Compiler/build       | TypeScript 7.0.2, Vite 8.4.1                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
 | React Compiler       | 1.0.0, plugin-react 6.3.1, Rolldown Babel plugin 0.3.2           | Routing Vite configs                                                    |
 | React Router         | 8.5.3, basic SPA or framework SPA/SSR                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
@@ -41,7 +41,7 @@ the routing layer's compiler configuration or typecheck script.
   [Babel setup](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#babel-react-compiler)
   is the baseline here. Vite and React Refresh still use Vite 8's native tooling. Babel 8 is
   held back: `babel-plugin-react-compiler` 1.0.0 still depends on Babel 7 types.
-- Node types stay on 24.x to match the runtime baseline, instead of introducing Node 26-only APIs.
+- Node 26 is the Active LTS and the runtime baseline; Node types stay on 26.x to match it.
 - Mantine package versions must move together; core has an exact hooks peer dependency.
 - pnpm 12 is pinned (3.0.0). Since pnpm 11, installs skip releases younger than one day
   (`minimumReleaseAge`) and write a `minimumReleaseAgeExclude` list into `pnpm-workspace.yaml`

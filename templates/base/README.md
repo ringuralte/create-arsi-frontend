@@ -3,7 +3,7 @@
 A working reference for React, typed GraphQL requests, Query caching, URL state, tables,
 forms and validation. Your selected UI and routing layers are already connected.
 
-Use Node 24.12 or newer and the selected package manager. Install dependencies with `pnpm install`, then run
+Use Node 26.14 or newer and the selected package manager. Install dependencies with `pnpm install`, then run
 `pnpm dev`. The project table and Mantine/shadcn form examples use local demo data;
 a backend is not needed.
 
