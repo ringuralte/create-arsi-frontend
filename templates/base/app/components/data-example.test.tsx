@@ -1,12 +1,15 @@
-import type { OnUrlUpdateFunction } from 'nuqs/adapters/testing'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 
 import { renderWithProviders, screen, userEvent, within } from '~/test'
 
+import { projectSearchSchema } from '../features/projects/project-search'
 import { DataExample } from './data-example'
 
+// TanStack Router validates the route's search with this schema; React Router ignores it.
+const validateSearch = projectSearchSchema
+
 it('filters the table from the search in the URL', async () => {
-  renderWithProviders(<DataExample />, { initialPath: '/?q=website' })
+  renderWithProviders(<DataExample />, { initialPath: '/?q=website', validateSearch })
 
   const table = await screen.findByRole('table', { name: 'Sample projects' })
   expect(within(table).getByRole('cell', { name: 'Marketing website' })).toBeInTheDocument()
@@ -16,8 +19,7 @@ it('filters the table from the search in the URL', async () => {
 
 it('adds a project and finds it by searching', async () => {
   const user = userEvent.setup()
-  const onUrlUpdate = vi.fn<OnUrlUpdateFunction>()
-  renderWithProviders(<DataExample />, { onUrlUpdate })
+  const { searchParams } = renderWithProviders(<DataExample />, { validateSearch })
   await screen.findByRole('table', { name: 'Sample projects' })
 
   await user.type(screen.getByLabelText('Project name'), 'Annual report')
@@ -28,5 +30,5 @@ it('adds a project and finds it by searching', async () => {
   expect(await screen.findByRole('cell', { name: 'Annual report' })).toBeInTheDocument()
   expect(screen.getByText(/1 projects · Page 1 of 1/)).toBeInTheDocument()
   // The search is written to the URL, so it survives a reload.
-  expect(onUrlUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ queryString: '?q=annual' }))
+  expect(searchParams().get('q')).toBe('annual')
 })

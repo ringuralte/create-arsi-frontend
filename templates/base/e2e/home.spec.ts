@@ -27,4 +27,6 @@ test('paging pushes history, so Back returns to the previous page', async ({ pag
 
   await page.goBack()
   await expect(status).toContainText('Page 1 of 2')
+  // Default values stay out of the URL.
+  await expect(page).toHaveURL(/\/$/)
 })

@@ -8,7 +8,8 @@ The initial findings are in `docs/2026-09-09-project-review.md`.
 
 - Package manager: pnpm (see `packageManager` in package.json).
 - Runtime: Node >=26.14.0 (Active LTS; Volta-pinned in this repo); ES modules.
-- Generated stack: React 19, TypeScript 7, Vite 8, typed GraphQL, TanStack Query/Table and nuqs.
+- Generated stack: React 19, TypeScript 7, Vite 8, typed GraphQL, TanStack Query/Table and URL state
+  (TanStack Router `validateSearch`, nuqs on React Router).
 - Routing: React Router basic SPA, explicit/file-based framework SPA/SSR, or TanStack Router SPA.
 - UI: Mantine, shadcn/Base UI + Tailwind, or plain Tailwind.
 - Tooling: Oxlint + type-aware tsgolint, Oxfmt, Vitest. No ESLint, Prettier, Antfu or Apollo Client.

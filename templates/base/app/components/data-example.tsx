@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { tableFeatures, useTable } from '@tanstack/react-table'
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import { useEffect, useId, useState } from 'react'
+
+import { useProjectFilters } from '~/hooks/use-project-filters'
 
 import { ProjectForm } from '../features/projects/project-form'
 import {
@@ -31,10 +32,8 @@ export function DataExample() {
   const [editing, setEditing] = useState<Project | null>(null)
   const [revision, setRevision] = useState(0)
   const [message, setMessage] = useState('')
-  const [{ q, page }, setFilters] = useQueryStates({
-    q: parseAsString.withDefault(''),
-    page: parseAsInteger.withDefault(1),
-  })
+  // Provided by the routing layer: nuqs for React Router, typed search params for TanStack Router.
+  const [{ q, page }, setFilters] = useProjectFilters()
   const query = useQuery(projectListOptions(store, { q, page }))
   const mutation = useMutation({
     mutationFn: async (change: ProjectChange) => {
@@ -50,7 +49,7 @@ export function DataExample() {
   })
   useEffect(() => {
     if (query.data && !query.isPlaceholderData && query.data.page !== page) {
-      void setFilters({ page: query.data.page }, { history: 'replace' })
+      setFilters({ page: query.data.page }, 'replace')
     }
   }, [query.data, query.isPlaceholderData, page, setFilters])
   const table = useTable({
@@ -62,7 +61,7 @@ export function DataExample() {
   const busy = mutation.isPending || query.isPlaceholderData
 
   function changeSearch(value: string) {
-    void setFilters({ q: value || null, page: 1 }, { history: 'replace' })
+    setFilters({ q: value, page: 1 }, 'replace')
   }
 
   return (
@@ -185,14 +184,14 @@ export function DataExample() {
             <button
               type="button"
               disabled={busy || query.data.page <= 1}
-              onClick={() => void setFilters({ page: query.data.page - 1 }, { history: 'push' })}
+              onClick={() => setFilters({ page: query.data.page - 1 }, 'push')}
             >
               Previous page
             </button>
             <button
               type="button"
               disabled={busy || query.data.page >= query.data.lastPage}
-              onClick={() => void setFilters({ page: query.data.page + 1 }, { history: 'push' })}
+              onClick={() => setFilters({ page: query.data.page + 1 }, 'push')}
             >
               Next page
             </button>

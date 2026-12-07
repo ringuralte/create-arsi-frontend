@@ -1,4 +1,3 @@
-import { NuqsAdapter } from 'nuqs/adapters/tanstack-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
 
@@ -8,7 +7,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorScreen,
 })
 
-function Root() { return <NuqsAdapter><Outlet /></NuqsAdapter> }
+function Root() { return <Outlet /> }
 
 function NotFound() {
   return <main style={{ padding: '2rem' }}><h1>Page not found</h1><Link to="/">Return home</Link></main>

@@ -6,7 +6,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.3",
+    "nuqs": "^2.10.3"
   },
   "devDependencies": {}
 }

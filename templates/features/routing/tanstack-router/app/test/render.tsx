@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { QueryClientProvider } from '@tanstack/react-query'
+import type { AnyValidator } from '@tanstack/react-router'
 import {
   createMemoryHistory,
   createRootRouteWithContext,
@@ -9,8 +10,6 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
-import type { OnUrlUpdateFunction } from 'nuqs/adapters/testing'
 import type { ReactElement } from 'react'
 
 import { createTestQueryClient } from './query-client'
@@ -23,16 +22,18 @@ export interface RenderWithProvidersOptions {
   otherPaths?: string[]
   /** Pass one to seed the cache or to inspect it afterwards; a fresh one is created otherwise. */
   queryClient?: QueryClient
-  /** Called on every nuqs URL update; pass a `vi.fn()` to assert search-param changes. */
-  onUrlUpdate?: OnUrlUpdateFunction
+  /**
+   * The schema of the route the screen belongs to (its `validateSearch`), so `useSearch()`
+   * returns the same typed, defaulted values as in the app.
+   */
+  validateSearch?: AnyValidator
 }
 
 /**
  * Renders `ui` at `initialPath` inside what every screen expects: React Query, the UI
- * layer's providers (`./test-providers.tsx`), an in-memory TanStack router and nuqs's testing
- * adapter, which starts from `initialPath`'s search params and keeps later updates in memory.
- * The router renders after its first load, so start with `await screen.findBy...`. Route
- * loaders are not run; render the route's component as `ui`.
+ * layer's providers (`./test-providers.tsx`) and an in-memory TanStack router, whose location
+ * the returned `searchParams()` reads. The router renders after its first load, so start with
+ * `await screen.findBy...`. Route loaders are not run; render the route's component as `ui`.
  */
 export function renderWithProviders(
   ui: ReactElement,
@@ -40,19 +41,15 @@ export function renderWithProviders(
     initialPath = '/',
     otherPaths = [],
     queryClient = createTestQueryClient(),
-    onUrlUpdate,
+    validateSearch,
   }: RenderWithProvidersOptions = {}
 ) {
-  const { pathname: path, search } = new URL(initialPath, 'http://localhost')
+  const { pathname: path } = new URL(initialPath, 'http://localhost')
   const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-    component: () => (
-      <NuqsTestingAdapter searchParams={search} hasMemory onUrlUpdate={onUrlUpdate}>
-        <Outlet />
-      </NuqsTestingAdapter>
-    ),
+    component: Outlet,
   })
   const routes = [
-    createRoute({ getParentRoute: () => rootRoute, path, component: () => ui }),
+    createRoute({ getParentRoute: () => rootRoute, path, component: () => ui, validateSearch }),
     ...otherPaths.map((other) =>
       createRoute({
         getParentRoute: () => rootRoute,
@@ -70,6 +67,8 @@ export function renderWithProviders(
   return {
     queryClient,
     router,
+    /** The search params of the router's current location. */
+    searchParams: () => new URLSearchParams(router.state.location.searchStr),
     ...render(
       <QueryClientProvider client={queryClient}>
         <TestProviders>

@@ -14,7 +14,8 @@
 ## Stack
 
 React 19, TypeScript 7, Vite 8, typed GraphQL operations (`graphql-request` + codegen),
-TanStack Query and Table, nuqs URL state, Zod, Oxlint and Oxfmt. The routing layer is either
+TanStack Query and Table, URL state (typed search params on TanStack Router, nuqs on React
+Router), Zod, Oxlint and Oxfmt. The routing layer is either
 TanStack Router (file-based SPA) or React Router 8 (framework or data mode); the UI layer is
 Mantine, shadcn on Base UI with Tailwind, or plain Tailwind. Check `package.json` to see which.
 
@@ -49,6 +50,10 @@ routes or GraphQL operations.
 - Keep Oxfmt `embeddedLanguageFormatting` off; tagged GraphQL strings must match the generated document lookup exactly.
 - Colocate feature operations (`graphql.*.ts`), schemas (`schema.*.ts`), hooks and forms. Put cross-route features in `app/features/`; shared hooks go in `app/hooks/`.
 - TanStack Router support files inside `app/routes/` need a `-` prefix; React Router file-route folders use `route.tsx` with colocated support files.
+- URL state: on TanStack Router, give the route a Zod `validateSearch` and read it with
+  `useSearch()` / write it with `navigate({ search })`; on React Router, use nuqs parsers.
+  Components shared across routes read URL state through a hook the routing layer provides
+  (`app/hooks/use-project-filters.ts`).
 - Typed query keys include all API filters; reset page on filter changes, forward cancellation, and invalidate the affected list/detail keys after mutations.
 
 ## Data and errors
@@ -73,8 +78,9 @@ routes or GraphQL operations.
 - Vitest runs `*.test.ts` in Node and `*.test.tsx` in jsdom with Testing Library, user-event and
   jest-dom (`vitest.config.ts`). Colocate tests with the code they cover.
 - Import test helpers from `~/test`. `renderWithProviders(ui, { initialPath, otherPaths })`
-  gives a screen a fresh `QueryClient`, the UI providers in test mode, a router stub and nuqs's
-  testing adapter seeded from `initialPath`; pass `onUrlUpdate: vi.fn()` to assert URL changes.
+  gives a screen a fresh `QueryClient`, the UI providers in test mode and a router stub, and
+  returns `searchParams()` to assert what the screen wrote to the URL. On TanStack Router pass
+  the route's schema as `validateSearch` so `useSearch()` sees typed values.
 - Fake the network with `stubFetch` so requests still go through the real transport. Branch on
   the operation with `isOperation(request, 'Viewer')` and answer with `graphqlData` or
   `graphqlError` (Lighthouse sends errors such as `Unauthenticated.` with HTTP 200). A request

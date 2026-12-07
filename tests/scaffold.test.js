@@ -40,6 +40,13 @@ describe('generated applications', () => {
         expect(Boolean(packages['react-router'])).toBe(routing !== 'tanstack-router')
         expect(Boolean(packages['@tanstack/react-router'])).toBe(routing === 'tanstack-router')
         expect(Boolean(packages['@react-router/dev'])).toBe(routing.startsWith('rr-'))
+        // TanStack Router has typed search params; only React Router layers need nuqs.
+        expect(Boolean(packages.nuqs)).toBe(routing !== 'tanstack-router')
+        const filters = await readFile(
+          path.join(targetDir, 'app/hooks/use-project-filters.ts'),
+          'utf8'
+        )
+        expect(filters.includes('getRouteApi')).toBe(routing === 'tanstack-router')
         expect(pkg.scripts.typecheck.includes('react-router')).toBe(routing.startsWith('rr-'))
         expect(
           await readFile(path.join(targetDir, 'app/components/app-providers.tsx'), 'utf8')

@@ -209,7 +209,7 @@ invalidates existing sessions. The new helper does not convert your session payl
 
 For TanStack, compare `main.tsx`, `routes/__root.tsx`, `tsr.config.json` and the Vite plugin. Pass
 the query client through typed router context, generate the route tree before checking types, and
-mount nuqs inside router context. Mount UI providers outside the router so pending/error/not-found
+move URL state to the route's `validateSearch` (drop nuqs). Mount UI providers outside the router so pending/error/not-found
 screens have their providers. React Router framework uses its Layout to cover error screens too.
 
 ## 6. Upgrade UI and common data patterns
@@ -226,7 +226,7 @@ Button and sidebar are directories with barrel exports, so `~/components/ui/butt
 
 The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and reactive data model.
 Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
-for existing `useReactTable` apps. The `q` filter is nuqs URL state; query data stays in Query.
+for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.
 Avoid copying domain-specific state stores or rich-text/payment/media integrations into the baseline.
 
 ## 7. Verify and keep an upgrade record

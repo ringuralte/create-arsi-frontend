@@ -3,28 +3,28 @@
 Version baseline checked against npm on 2026-12-06. Template manifests are the source of truth;
 generated lockfiles record each application's exact dependency resolution.
 
-| Area                 | Baseline                                                                         | Reference location                                                      |
-| -------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Runtime              | Node 26.14+ (LTS), React / React DOM 19.3.1                                      | `templates/base/package.json`                                           |
-| Compiler/build       | TypeScript 7.0.2, Vite 8.4.1                                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`            |
-| React Compiler       | 1.0.0, plugin-react 6.3.1, Rolldown Babel plugin 0.3.2                           | Routing Vite configs                                                    |
-| React Router         | 8.5.3, basic SPA or framework SPA/SSR                                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}` |
-| TanStack Router      | 1.170.46, file-based SPA                                                         | `templates/features/routing/tanstack-router`                            |
-| Query                | TanStack Query 5.108.4                                                           | `templates/base/app/lib/query-client.ts`                                |
-| GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0                    | `templates/base/app/lib/graphql-client.ts`                              |
-| Code generation      | CLI 8.0.0, client preset 7.0.1                                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                   |
-| URL state            | nuqs 2.10.3                                                                      | Routing adapters and `app/components/data-example.tsx`                  |
-| Tables               | TanStack Table 9.3.1                                                             | `app/components/data-example.tsx`                                       |
-| Validation           | Zod 4.6.7                                                                        | UI `app/components/starter-screen.tsx`                                  |
-| Mantine              | 9.9.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23                  | `templates/features/ui/mantine`                                         |
-| shadcn               | Base UI 1.9.0, shadcn CLI 4.24.0, Tailwind 4.3.5                                 | `templates/features/ui/shadcn-tailwind`                                 |
-| shadcn forms         | React Hook Form 7.92.0, @hookform/resolvers 7.0.10                               | shadcn starter screen                                                   |
-| shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                                           | Calendar components                                                     |
-| shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                                  | shadcn AppProviders                                                     |
-| Lint/format          | Oxlint 1.96.0, tsgolint 7.0.2009, Oxfmt 0.81.0                                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                 |
-| Tests/hooks          | Vitest 5.1.2, Husky 9.1.7, lint-staged 17.6.3, commitlint 21.3.0                 | Base package and shipped tests                                          |
-| Component tests      | Testing Library 16.3.3, user-event 14.6.14, jest-dom 8.0.0, jsdom 31.0.1         | `app/test/` (base, routing `render.tsx`, UI `test-providers.tsx`)       |
-| End-to-end tests     | Playwright 1.65.2, Chromium, fake Sanctum/Lighthouse API (local only, not in CI) | Base `e2e/`, `playwright.config.ts`                                     |
+| Area                 | Baseline                                                                         | Reference location                                                                    |
+| -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Runtime              | Node 26.14+ (LTS), React / React DOM 19.3.1                                      | `templates/base/package.json`                                                         |
+| Compiler/build       | TypeScript 7.0.2, Vite 8.4.1                                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`                          |
+| React Compiler       | 1.0.0, plugin-react 6.3.1, Rolldown Babel plugin 0.3.2                           | Routing Vite configs                                                                  |
+| React Router         | 8.5.3, basic SPA or framework SPA/SSR                                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}`               |
+| TanStack Router      | 1.170.46, file-based SPA                                                         | `templates/features/routing/tanstack-router`                                          |
+| Query                | TanStack Query 5.108.4                                                           | `templates/base/app/lib/query-client.ts`                                              |
+| GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0                    | `templates/base/app/lib/graphql-client.ts`                                            |
+| Code generation      | CLI 8.0.0, client preset 7.0.1                                                   | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                                 |
+| URL state            | TanStack Router `validateSearch` + Zod; nuqs 2.10.3 on React Router              | Routing `app/hooks/use-project-filters.ts`, `app/features/projects/project-search.ts` |
+| Tables               | TanStack Table 9.3.1                                                             | `app/components/data-example.tsx`                                                     |
+| Validation           | Zod 4.6.7                                                                        | UI `app/components/starter-screen.tsx`                                                |
+| Mantine              | 9.9.0 core/hooks/form/dates/modals/notifications, dayjs 1.11.23                  | `templates/features/ui/mantine`                                                       |
+| shadcn               | Base UI 1.9.0, shadcn CLI 4.24.0, Tailwind 4.3.5                                 | `templates/features/ui/shadcn-tailwind`                                               |
+| shadcn forms         | React Hook Form 7.92.0, @hookform/resolvers 7.0.10                               | shadcn starter screen                                                                 |
+| shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                                           | Calendar components                                                                   |
+| shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                                  | shadcn AppProviders                                                                   |
+| Lint/format          | Oxlint 1.96.0, tsgolint 7.0.2009, Oxfmt 0.81.0                                   | Base `.oxlintrc.json` / `.oxfmtrc.json`                                               |
+| Tests/hooks          | Vitest 5.1.2, Husky 9.1.7, lint-staged 17.6.3, commitlint 21.3.0                 | Base package and shipped tests                                                        |
+| Component tests      | Testing Library 16.3.3, user-event 14.6.14, jest-dom 8.0.0, jsdom 31.0.1         | `app/test/` (base, routing `render.tsx`, UI `test-providers.tsx`)                     |
+| End-to-end tests     | Playwright 1.65.2, Chromium, fake Sanctum/Lighthouse API (local only, not in CI) | Base `e2e/`, `playwright.config.ts`                                                   |
 
 All routing choices compose with Mantine, shadcn/Base UI, or plain Tailwind. The two framework
 choices each support SSR and SPA; this produces 18 verified combinations. UI layers never replace
@@ -55,8 +55,12 @@ the routing layer's compiler configuration or typecheck script.
   are installed and verified together; do not force identical numbers across those packages.
 - Component tests run in jsdom (31 needs Node 24.15+ or 26, which the Node 26 baseline covers).
   `stubFetch` replaces `fetch` instead of MSW, so tests use the real transport with no extra
-  dependency. `renderWithProviders` uses nuqs's testing adapter: the React Router adapter reads
-  `window.location`, which `createRoutesStub` never sets, so `?q=` in a test URL would be lost.
+  dependency. On React Router, `renderWithProviders` uses nuqs's testing adapter: the app's
+  adapter reads `window.location`, which `createRoutesStub` never sets, so `?q=` in a test URL
+  would be lost. TanStack Router tests read the in-memory router's location.
+- URL state follows the router. TanStack Router validates search params itself (`validateSearch`
+  with the shared Zod schema, `stripSearchParams` for defaults), so TanStack apps do not ship
+  nuqs. React Router 8 still returns untyped `URLSearchParams`, so its layers keep nuqs.
 - TanStack Table 9 uses the new reactive table API. Its
   [migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
   explains how older `useReactTable` consumers can transition.
@@ -65,7 +69,7 @@ the routing layer's compiler configuration or typecheck script.
 
 The form demonstrates local validation, field errors, success notification, a confirmation dialog,
 and theme selection. The table demonstrates Query state, React Compiler-compatible Table 9
-rendering, and a filter that survives reload through nuqs. The typed GraphQL query example is
+rendering, and a filter that survives reload through the router's URL state. The typed GraphQL query example is
 separate, so booting a scaffold never calls a production backend.
 
 The common data reference now includes a paginated in-memory project API, create/edit/delete,
