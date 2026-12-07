@@ -5,11 +5,12 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v7'
 import { useState } from 'react'
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { AppProviders } from '~/components/app-providers'
-import { createQueryClient } from '~/lib/query-client'
+import { getQueryClient } from '~/lib/query-client'
 import './app.css'
 
 export function Layout({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(createQueryClient)
+  // The browser's shared client, so clientLoader guards see the same cache; fresh per SSR request.
+  const [queryClient] = useState(getQueryClient)
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

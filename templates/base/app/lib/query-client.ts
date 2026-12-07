@@ -20,3 +20,16 @@ export function createQueryClient() {
     },
   })
 }
+
+let browserQueryClient: QueryClient | undefined
+
+/**
+ * One client per browser tab, shared by the React tree and route guards that run outside
+ * React (`clientLoader`, TanStack Router `beforeLoad`). On the server every call returns a
+ * fresh client, so no authenticated cache crosses requests.
+ */
+export function getQueryClient() {
+  if (typeof window === 'undefined') return createQueryClient()
+  browserQueryClient ??= createQueryClient()
+  return browserQueryClient
+}

@@ -5,11 +5,11 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Outlet } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { AppProviders } from '~/components/app-providers'
-import { createQueryClient } from '~/lib/query-client'
+import { getQueryClient } from '~/lib/query-client'
 import Home from '~/routes/home'
 import './app.css'
 
-const queryClient = createQueryClient()
+const queryClient = getQueryClient()
 function Root() { return <NuqsAdapter><Outlet /></NuqsAdapter> }
 
 const router = createBrowserRouter([{

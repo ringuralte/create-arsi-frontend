@@ -59,6 +59,11 @@ routes or GraphQL operations.
 - Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
 - The project CRUD example uses an in-memory API scoped to the app QueryClient. Replace it with typed GraphQL calls for real data; do not promote its data store to a server singleton.
 - Keep redirects, business roles and UI notifications out of the transport.
+- Use `isAuthenticationError` (`app/lib/auth-error.ts`) to decide a session has expired.
+  Lighthouse sends `Unauthenticated.` with HTTP 200; a 419 after the transport's CSRF retry, a
+  403, a 500 or a network failure is not a reason to sign the user out.
+- Use `getQueryClient()` for the app's client: one per browser tab, so `clientLoader` or
+  `beforeLoad` guards share the React tree's cache; on the server it returns a fresh client.
 - Use try/catch where recovery or reporting is needed; otherwise propagate. Never silently
   swallow transport errors.
 

@@ -265,6 +265,15 @@ current-user query may instead return null. QueryCache/MutationCache callbacks c
 maintenance or delegate to a session handler; feature mutation hooks own inline validation and
 notifications. Preserve each application's opt-out policy for background requests.
 
+Decide "signed out" with `isAuthenticationError` from `app/lib/auth-error.ts`: HTTP 401,
+Lighthouse's `Unauthenticated.` (HTTP 200), or an `UNAUTHENTICATED` code or `authentication`
+category. A 419 that survives the CSRF retry, a 403, a 500, a network failure or an abort is not
+an authentication verdict and must not log the user out. Route guards that run outside React
+(`clientLoader`, `beforeLoad`) read the cache through `getQueryClient()` from
+`app/lib/query-client.ts`, which returns the browser's shared client and a fresh one per
+server call. accounts-and-treasury's `requireMe` and `useSessionExpiry` show a guard and a
+cache-wide session handler built on both.
+
 Use a route loader/`beforeLoad` to establish authenticated user context before protected content
 renders. Clear identity-specific caches on successful identity changes. For cookie-based SSR,
 implement the request-scoped forwarding/refresh adapter described above; a browser fetch helper
