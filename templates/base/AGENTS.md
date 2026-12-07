@@ -62,6 +62,24 @@ routes or GraphQL operations.
 - Use try/catch where recovery or reporting is needed; otherwise propagate. Never silently
   swallow transport errors.
 
+## Testing
+
+- Vitest runs `*.test.ts` in Node and `*.test.tsx` in jsdom with Testing Library, user-event and
+  jest-dom (`vitest.config.ts`). Colocate tests with the code they cover.
+- Import test helpers from `~/test`. `renderWithProviders(ui, { initialPath, otherPaths })`
+  gives a screen a fresh `QueryClient`, the UI providers in test mode, a router stub and nuqs's
+  testing adapter seeded from `initialPath`; pass `onUrlUpdate: vi.fn()` to assert URL changes.
+- Fake the network with `stubFetch` so requests still go through the real transport. Branch on
+  the operation with `isOperation(request, 'Viewer')` and answer with `graphqlData` or
+  `graphqlError` (Lighthouse sends errors such as `Unauthenticated.` with HTTP 200). A request
+  the stub does not answer fails the test. Tests see the API at `http://api.test`.
+- Avoid `vi.mock` on modules whose mocks reject: under Vitest 5 a caught rejection from such a
+  mock still fails the test. Stub `fetch` instead.
+- Query by role and label, not test IDs. Start with `await screen.findBy...`, since queries and
+  TanStack Router render asynchronously.
+- When you add an app provider, add it to `app/test/test-providers.tsx` too, and reset any
+  module-global UI state (toasts, notifications) in its `resetUiState`.
+
 ## Agent skills and MCP
 
 Skills for the selected UI and routing libraries live in `.agents/skills/` (Codex reads that
@@ -79,12 +97,15 @@ TanStack Table and Router ship their own skills inside `node_modules` (TanStack 
 `package.json#intent.skills` allows `@tanstack/*`; use the block below to load them.
 
 <!-- intent-skills:start -->
+
 ## Skill Loading
 
 Before editing files for a substantial task:
+
 - Run `npx @tanstack/intent@latest list` from the workspace root to see available local skills.
 - If a listed skill matches the task, run `npx @tanstack/intent@latest load <package>#<skill>` before changing files.
 - Use the loaded `SKILL.md` guidance while making the change.
 - Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
+
 <!-- intent-skills:end -->

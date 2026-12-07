@@ -50,6 +50,24 @@ describe('generated applications', () => {
         expect(await readFile(path.join(targetDir, 'app/lib/graphql-client.ts'), 'utf8')).toContain(
           'graphqlRequest'
         )
+        // Component tests: base owns setup and the fetch fake, routing owns the router stub
+        // and UI owns the test providers that `app/test/index.ts` and setup import.
+        const render = await readFile(path.join(targetDir, 'app/test/render.tsx'), 'utf8')
+        expect(render).toContain('export function renderWithProviders')
+        expect(render.includes('createRoutesStub')).toBe(routing !== 'tanstack-router')
+        expect(render.includes('createMemoryHistory')).toBe(routing === 'tanstack-router')
+        const providers = await readFile(
+          path.join(targetDir, 'app/test/test-providers.tsx'),
+          'utf8'
+        )
+        expect(providers).toContain('export function TestProviders')
+        expect(providers).toContain('export function resetUiState')
+        expect(providers.includes('env="test"')).toBe(ui === 'mantine')
+        expect(await readdir(path.join(targetDir, 'app/test'))).toEqual(
+          expect.arrayContaining(['index.ts', 'setup.ts', 'fetch.ts', 'query-client.ts'])
+        )
+        expect(packages.jsdom).toBeDefined()
+        expect(packages['@testing-library/react']).toBeDefined()
         const files = await readdir(targetDir)
         expect(files).toContain('.oxlintrc.json')
         // Vendored agent skills ship example code that must not fail the app's lint or format
