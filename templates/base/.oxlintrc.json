@@ -23,5 +23,15 @@
     "test-results/**",
     ".agents/**",
     ".claude/**"
+  ],
+  "overrides": [
+    {
+      "files": ["app/components/ui/**", "app/hooks/use-mobile.ts"],
+      "rules": {
+        "react/set-state-in-effect": "off",
+        "react/purity": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    }
   ]
 }

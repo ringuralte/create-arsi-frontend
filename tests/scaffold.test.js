@@ -91,6 +91,14 @@ describe('generated applications', () => {
           )
           expect(ignorePatterns).toEqual(expect.arrayContaining(['.agents/**', '.claude/**']))
         }
+        // Generated shadcn components break a few React and a11y rules; they are vendored code.
+        const { overrides } = JSON.parse(
+          await readFile(path.join(targetDir, '.oxlintrc.json'), 'utf8')
+        )
+        expect(overrides).toContainEqual(
+          expect.objectContaining({ files: expect.arrayContaining(['app/components/ui/**']) })
+        )
+        expect(files.some((file) => file.endsWith('.temp'))).toBe(false)
         expect(files).not.toContain('eslint.config.js')
         expect(files).not.toContain('.env.development')
         // Agent tooling: one AGENTS.md for every agent, Claude importing it, the oxc hook,

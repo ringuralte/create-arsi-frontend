@@ -10,6 +10,8 @@
 - Domain: _key entities, workflows and business rules_
 - Backend: _GraphQL endpoint, authentication model, roles_
 - Deployment: _hosting target, environments, rendering mode_
+- Plan and backlog: _Linear project and team, issue range_
+- Reference project: _an existing app this one follows for patterns not covered here_
 
 ## Stack
 
@@ -47,6 +49,14 @@ routes or GraphQL operations.
 - Tailwind: use `cn` and CVA where appropriate. Mantine: keep core styles before package styles.
 - shadcn primitives are Base UI. Use `render` composition, not Radix `asChild`.
 - Files in `app/gql/` are generated; edit `.graphql` files or `graphql(...)` operations in `app/`, then run `pnpm codegen`.
+- `schema.graphql` is the backend's schema, committed. Refresh it from the backend (Lighthouse:
+  `php artisan lighthouse:print-schema`) before codegen when the API changes; never hand-edit it.
+- Forms (React Hook Form) under the React Compiler: `watch()` and `getValues()` return the same
+  reference every render, so the compiler can cache stale values. Render values with `useWatch`,
+  run side effects with `subscribe`, and read `formState` (or `useFormState` in a child) in the
+  component body.
+- Generated shadcn files (`app/components/ui/**`, `app/hooks/use-mobile.ts`) are vendored:
+  `.oxlintrc.json` relaxes three rules there. Keep your own code out of those paths.
 - Keep Oxfmt `embeddedLanguageFormatting` off; tagged GraphQL strings must match the generated document lookup exactly.
 - Colocate feature operations (`graphql.*.ts`), schemas (`schema.*.ts`), hooks and forms. Put cross-route features in `app/features/`; shared hooks go in `app/hooks/`.
 - TanStack Router support files inside `app/routes/` need a `-` prefix; React Router file-route folders use `route.tsx` with colocated support files.

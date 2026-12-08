@@ -21,8 +21,13 @@ a backend is not needed.
 ## Connect your backend
 
 Copy `.env.example` to `.env`. Set `VITE_BASE_URL` to the Laravel backend root and
-`VITE_BASE_GRAPHQL_URL` to the full GraphQL endpoint. Set `GRAPHQL_SCHEMA` to your actual
-schema path or URL before adding real operations; the included schema is only an example.
+`VITE_BASE_GRAPHQL_URL` to the full GraphQL endpoint.
+
+The included `schema.graphql` is only an example. Replace it with your backend's schema and
+commit it, so codegen, CI and builds work offline and schema changes show up in review. With
+Lighthouse, print it from the backend (`php artisan lighthouse:print-schema > schema.graphql`,
+run wherever the backend runs, such as its Docker container). For a one-off run against a live
+endpoint instead, set `GRAPHQL_SCHEMA` to its URL or another schema path.
 
 Run `pnpm codegen` after changing any `.graphql` file or `graphql(...)` operation in `app/`.
 TypeScript operations can be colocated beside a feature or route. Generated files in `app/gql/`
