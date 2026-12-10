@@ -45,6 +45,7 @@
 ### Task 1: Starter template and docs
 
 **Files:**
+
 - Modify: `templates/base/package.json` (devDependencies: drop `oxlint-tsgolint`, add `"tsrs": "^7.1.0-rc.2"`, set `oxlint` to `^1.97.0`)
 - Modify: `package.json` (root `oxlint` to `^1.97.0` to match the template)
 - Modify: `tests/scaffold.test.js` (generated-applications test)
@@ -84,21 +85,21 @@
 
 Old historical plans and specs that mention tsgolint stay as they are.
 
-| Project | oxlint now (lock) | Needs oxlint bump | Notes |
-| --- | --- | --- | --- |
-| rosewood/website-rosewood | 1.96.0 | no | Already on pnpm 12. Benchmark source |
-| om-om-rentals/web-om-om | 1.97.0 | no | Already on pnpm 12 |
-| aizawl-club/website-aizawl-club | 1.96.0 | no | `node_modules` has 1.93: reinstall |
-| accounts-and-treasury/web-accounts-and-treasury | 1.95.0 | no | |
-| qr-menu | 1.94.0 | no | |
-| enila/web-enila | 1.90.0 | **yes** | |
-| enila/cms-enila | 1.89.0 | **yes** | AGENTS.md mention |
-| willowsfarm | 1.89.0 | **yes** | |
-| church-of-god/web-cog | 1.88.0 | **yes** | |
-| roma/website-roma | 1.85.0 | **yes** | |
-| vanglaini/cms-vanglaini-v3 | 1.83.0 | **yes** | Uses `--deny-warnings`, so new warnings fail lint |
-| aics/library-aics | 1.82.0 | **yes** | AGENTS.md mention |
-| triket/website-triket | 1.82.0 (exact pin) | **yes** | Keep exact pins: `oxlint@1.97.0 tsrs@7.1.0-rc.2` |
-| synod-v2/website-synod | 1.80.0 (exact pin) | **yes** | Keep exact pins. `node_modules` has 1.75: reinstall |
-| bumro/tv-web-bumro | 1.80.0 | **yes** | |
-| bumro/web-bumro | 1.77.0 | **yes** | |
+| Project                                         | oxlint now (lock)  | Needs oxlint bump | Notes                                               |
+| ----------------------------------------------- | ------------------ | ----------------- | --------------------------------------------------- |
+| rosewood/website-rosewood                       | 1.96.0             | no                | Already on pnpm 12. Benchmark source                |
+| om-om-rentals/web-om-om                         | 1.97.0             | no                | Already on pnpm 12                                  |
+| aizawl-club/website-aizawl-club                 | 1.96.0             | no                | `node_modules` has 1.93: reinstall                  |
+| accounts-and-treasury/web-accounts-and-treasury | 1.95.0             | no                |                                                     |
+| qr-menu                                         | 1.94.0             | no                |                                                     |
+| enila/web-enila                                 | 1.90.0             | **yes**           |                                                     |
+| enila/cms-enila                                 | 1.89.0             | **yes**           | AGENTS.md mention                                   |
+| willowsfarm                                     | 1.89.0             | **yes**           |                                                     |
+| church-of-god/web-cog                           | 1.88.0             | **yes**           |                                                     |
+| roma/website-roma                               | 1.85.0             | **yes**           |                                                     |
+| vanglaini/cms-vanglaini-v3                      | 1.83.0             | **yes**           | Uses `--deny-warnings`, so new warnings fail lint   |
+| aics/library-aics                               | 1.82.0             | **yes**           | AGENTS.md mention                                   |
+| triket/website-triket                           | 1.82.0 (exact pin) | **yes**           | Keep exact pins: `oxlint@1.97.0 tsrs@7.1.0-rc.2`    |
+| synod-v2/website-synod                          | 1.80.0 (exact pin) | **yes**           | Keep exact pins. `node_modules` has 1.75: reinstall |
+| bumro/tv-web-bumro                              | 1.80.0             | **yes**           |                                                     |
+| bumro/web-bumro                                 | 1.77.0             | **yes**           |                                                     |

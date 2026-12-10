@@ -12,7 +12,7 @@ The initial findings are in `docs/2026-09-09-project-review.md`.
   (TanStack Router `validateSearch`, nuqs on React Router).
 - Routing: React Router basic SPA, explicit/file-based framework SPA/SSR, or TanStack Router SPA.
 - UI: Mantine, shadcn/Base UI + Tailwind, or plain Tailwind.
-- Tooling: Oxlint + type-aware tsgolint, Oxfmt, Vitest. No ESLint, Prettier, Antfu or Apollo Client.
+- Tooling: Oxlint + type-aware tsrs, Oxfmt, Vitest. No ESLint, Prettier, Antfu or Apollo Client.
 
 ## Commands
 

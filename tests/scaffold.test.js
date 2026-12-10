@@ -28,6 +28,8 @@ describe('generated applications', () => {
         expect(pkg.name).toBe('demo')
         expect(pkg.private).toBe(true)
         expect(packages.oxlint).toBeDefined()
+        expect(packages.tsrs).toBeDefined()
+        expect(packages['oxlint-tsgolint']).toBeUndefined()
         expect(packages.oxfmt).toBeDefined()
         expect(packages.typescript).toMatch(/7\./)
         expect(

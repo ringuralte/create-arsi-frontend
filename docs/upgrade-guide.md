@@ -101,7 +101,7 @@ Remove ESLint, Antfu, Prettier and their plugins/configs after checking which ex
 Oxlint has native React, TypeScript and accessibility rules; this baseline does not load ESLint
 plugins through the JavaScript bridge. Oxfmt sorts imports and, for Tailwind paths, `cn`/`cva` classes.
 
-Install both `oxlint` and `oxlint-tsgolint` for type-aware linting. Keep formatting and linting
+Install `oxlint` (1.92.0 or newer) and `tsrs` for type-aware linting. Keep formatting and linting
 separate: `format` writes with Oxfmt, `lint:fix` applies Oxlint fixes, `format:check` and `lint`
 are read-only checks. Generated code and build output are excluded explicitly.
 
@@ -138,6 +138,37 @@ off to the version in `packageManager`. Move each project deliberately, as its o
    install a pinned pnpm (`corepack prepare`, `npm i -g pnpm@10`).
 7. **Reinstall and verify.** Run `pnpm install` and commit `pnpm-lock.yaml`; the format stays v9,
    but the first install may re-key some peer entries. Then run the usual checks from section 7.
+
+### Move from tsgolint to tsrs
+
+Starter 3.0.2 replaces `oxlint-tsgolint` with `tsrs`, the Rust port of the TypeScript 7.1 checker,
+as Oxlint's type-aware backend. Both run the same rules with the same options. Oxlint 1.92.0 and
+newer uses `tsrs` automatically when it is installed, so `.oxlintrc.json` keeps
+`"options": { "typeAware": true }` and needs no other change. tsrs is still a release candidate
+(`7.1.0-rc.2`); tsgolint remains supported if you need to go back.
+
+1. **Record a baseline.** `pnpm lint > /tmp/before.txt`.
+2. **Swap the packages.** `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.2
+   oxlint@^1.97.0`. Projects that pin exact versions pin `tsrs@7.1.0-rc.2` and `oxlint@1.97.0`.
+   tsrs has no install scripts, so no `allowBuilds` entry is needed.
+3. **Check only one backend is installed.** `ls node_modules/.bin | grep -E 'tsrs|tsgolint'`
+   lists `tsrs` and `tsrs-lint`, never `tsgolint`. With both installed you can't tell which ran.
+4. **Prove type-aware rules run.** Lint a throwaway file with a floating promise:
+
+   ```bash
+   printf 'async function f(){return 1}\nexport function g(){ f() }\n' > app/__tsrs_check.ts
+   pnpm exec oxlint --type-aware -A all -D typescript/no-floating-promises app/__tsrs_check.ts
+   rm app/__tsrs_check.ts
+   ```
+
+   Expect one `typescript(no-floating-promises)` error. No error means no backend ran.
+
+5. **Compare lint output.** Run `pnpm lint` against the baseline. New findings usually come from
+   the Oxlint upgrade, not tsrs: fix them rather than turning the rule off globally.
+6. **Verify and commit.** Run `typecheck` and `build`, then commit `package.json`,
+   `pnpm-lock.yaml` and any agent docs that mention tsgolint.
+
+To roll back: `pnpm remove tsrs && pnpm add -D oxlint-tsgolint@^7.0.2009`.
 
 ### Move from Node 24 to Node 26
 
