@@ -149,8 +149,11 @@ newer uses `tsrs` automatically when it is installed, so `.oxlintrc.json` keeps
 
 1. **Record a baseline.** `pnpm lint > /tmp/before.txt`.
 2. **Swap the packages.** `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.2
-   oxlint@^1.97.0`. Projects that pin exact versions pin `tsrs@7.1.0-rc.2` and `oxlint@1.97.0`.
-   tsrs has no install scripts, so no `allowBuilds` entry is needed.
+   oxlint@^1.97.0`. pnpm saves a prerelease as an exact pin whatever range you give it, so then
+   run `pnpm pkg set devDependencies.tsrs='^7.1.0-rc.2' && pnpm install` to get the caret range
+   (it picks up 7.1.0 stable when that ships). Projects that pin exact versions skip that and
+   keep `7.1.0-rc.2` with `oxlint@1.97.0`. tsrs has no install scripts, so no `allowBuilds`
+   entry is needed.
 3. **Check only one backend is installed.** `ls node_modules/.bin | grep -E 'tsrs|tsgolint'`
    lists `tsrs` and `tsrs-lint`, never `tsgolint`. With both installed you can't tell which ran.
 4. **Prove type-aware rules run.** Lint a throwaway file with a floating promise:
@@ -161,7 +164,8 @@ newer uses `tsrs` automatically when it is installed, so `.oxlintrc.json` keeps
    rm app/__tsrs_check.ts
    ```
 
-   Expect one `typescript(no-floating-promises)` error. No error means no backend ran.
+   Expect exactly one `typescript(no-floating-promises)` error. A `Failed to find ... executable`
+   message instead means no backend is installed (Oxlint exits 1; it does not skip the rules).
 
 5. **Compare lint output.** Run `pnpm lint` against the baseline. New findings usually come from
    the Oxlint upgrade, not tsrs: fix them rather than turning the rule off globally.

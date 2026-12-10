@@ -69,7 +69,7 @@
 **Interfaces:** Consumes the upgrade-guide subsection from Task 1.
 
 - [ ] **Step 1:** On a `chore/tsrs` branch, run `pnpm lint > /tmp/before.txt; echo $?` to record the baseline.
-- [ ] **Step 2:** Run `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.2 oxlint@^1.97.0`. Expected: install succeeds. If you get `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`, wait a day or use the pinned rc.2.
+- [ ] **Step 2:** Run `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.2 oxlint@^1.97.0`, then `pnpm pkg set devDependencies.tsrs='^7.1.0-rc.2' && pnpm install` (pnpm saves prereleases as exact pins). Expected: install succeeds and package.json has `"tsrs": "^7.1.0-rc.2"`. If you get `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`, wait a day or use the pinned rc.2.
 - [ ] **Step 3:** Run `ls node_modules/.bin | grep -E 'tsrs|tsgolint'`. Expected: `tsrs` and `tsrs-lint` only.
 - [ ] **Step 4: Planted-violation check.**
   ```bash
