@@ -235,6 +235,16 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       `@vitest/coverage-v8` (report only). Add an optional `e2e.yml` workflow (`workflow_dispatch`)
       that runs Playwright against the build. _Done when_ a generated app runs `pnpm test:coverage`,
       and the manual e2e workflow passes.
+      2026-12-11 (task plan `2026-12-11-test-retrofit.md`), merged to master locally: coverage,
+      manual `e2e.yml`, the guide's section 7, and (user, GitHub Free minutes) CI only on
+      dev/main/master/staging/production and PRs with `paths-ignore` and `concurrency`, plus a
+      `pre-push` hook running `pnpm test`. 18/18 apps pass; `CI=1 pnpm run test:e2e` passes on one
+      app per routing. Open: proving `e2e.yml` on GitHub itself (user decision).
+- [x] **S4b MSW harness and backend adapter (RIN-455).** User decision 2026-12-11: MSW 3 replaces
+      `stubFetch`, and Laravel rules move into `app/lib/backend/laravel.ts` so other tests stay
+      backend-neutral (`sessionExpired()`, `validationError()`, …). Task plan
+      `2026-12-11-msw-backend-adapter.md`. Merged to master locally; 18/18 apps pass. Ships with
+      the next patch release.
 - [ ] **S5 Replace Volta.** Volta has been unmaintained since November 2025, and its maintainers
       point to mise. Compare pnpm `devEngines.runtime` (`onFail: "download"` stores the exact Node
       version and checksum in the lockfile) with a `.node-version` file read by mise, fnm and
