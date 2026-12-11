@@ -3,7 +3,6 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
-import { assertNoUnhandledRequests } from './fetch'
 import { resetUiState } from './test-providers'
 
 // Vitest globals are off, so Testing Library cannot register its own cleanup. Toast and
@@ -11,7 +10,6 @@ import { resetUiState } from './test-providers'
 afterEach(() => {
   cleanup()
   resetUiState()
-  assertNoUnhandledRequests()
 })
 
 // jsdom gaps that Mantine, Base UI, next-themes and Sonner reach for while rendering.

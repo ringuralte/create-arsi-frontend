@@ -63,7 +63,7 @@ describe('generated applications', () => {
         expect(await readFile(path.join(targetDir, 'app/lib/graphql-client.ts'), 'utf8')).toContain(
           'graphqlRequest'
         )
-        // Component tests: base owns setup and the fetch fake, routing owns the router stub
+        // Component tests: base owns setup and the MSW server, routing owns the router stub
         // and UI owns the test providers that `app/test/index.ts` and setup import.
         const render = await readFile(path.join(targetDir, 'app/test/render.tsx'), 'utf8')
         expect(render).toContain('export function renderWithProviders')
@@ -76,9 +76,21 @@ describe('generated applications', () => {
         expect(providers).toContain('export function TestProviders')
         expect(providers).toContain('export function resetUiState')
         expect(providers.includes('env="test"')).toBe(ui === 'mantine')
-        expect(await readdir(path.join(targetDir, 'app/test'))).toEqual(
-          expect.arrayContaining(['index.ts', 'setup.ts', 'fetch.ts', 'query-client.ts'])
+        // MSW fakes the network (typed handlers); stubFetch is gone.
+        const testKit = await readdir(path.join(targetDir, 'app/test'))
+        expect(testKit).toEqual(
+          expect.arrayContaining([
+            'index.ts',
+            'setup.ts',
+            'msw-setup.ts',
+            'server.ts',
+            'handlers.ts',
+            'responses.ts',
+            'query-client.ts',
+          ])
         )
+        expect(testKit).not.toContain('fetch.ts')
+        expect(packages.msw).toBeDefined()
         expect(packages.jsdom).toBeDefined()
         expect(await readdir(path.join(targetDir, 'e2e'))).toEqual(
           expect.arrayContaining(['fixtures.ts', 'fake-api.ts', 'home.spec.ts'])

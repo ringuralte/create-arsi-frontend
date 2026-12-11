@@ -110,7 +110,7 @@ have to, so a project with another backend swaps one adapter, not every test.
 - Modify: `tests/scaffold.test.js` (`app/test` contains `server.ts`, `responses.ts`, not `fetch.ts`;
   `msw` is a dev dependency)
 
-- [ ] **Step 1:** Rewrite `viewer-queries.test.tsx` against the new API, as the failing test:
+- [x] **Step 1:** Rewrite `viewer-queries.test.tsx` against the new API, as the failing test:
 
   ```tsx
   it('shows the signed-in user', async () => {
@@ -134,14 +134,22 @@ have to, so a project with another backend swaps one adapter, not every test.
   Add one test that an unanswered operation fails: a component sends a query with no handler,
   and `assertNoUnhandledRequests()` throws with its name. Run: FAIL (modules missing).
 
-- [ ] **Step 2:** Write `responses.ts` (each builder returns a `Response`), `handlers.ts`
+- [x] **Step 2:** Write `responses.ts` (each builder returns a `Response`), `handlers.ts`
       (`api.query(ViewerDocument, ...)` default), `server.ts` and `msw-setup.ts`: `listen` with
       `onUnhandledFrame` recording `METHOD url (operation)`, `resetHandlers` and the unhandled check
       in `afterEach`, `close` in `afterAll`. Export `server`, `api` and the builders from `~/test`.
       Delete `fetch.ts`; move `assertNoUnhandledRequests` into `msw-setup.ts`.
-- [ ] **Step 3:** `pnpm test` passes. Generate one app (tanstack-router + mantine), run its `pnpm test`
+- [x] **Step 3:** `pnpm test` passes. Generate one app (tanstack-router + mantine), run its `pnpm test`
       and `pnpm typecheck`: the typed handler rejects a wrong response shape (try it once, revert).
-- [ ] **Step 4: Commit** `feat(template): fake the network with typed MSW handlers (RIN-455)`.
+- [x] **Step 4: Commit** `feat(template): fake the network with typed MSW handlers (RIN-455)`.
+
+Notes (2026-12-11): the unanswered-request check uses a last-in-line `http.all('*')` handler rather
+than `onUnhandledFrame`, because it can read the body for the operation name and needs no
+`msw/experimental` import; `onUnhandledFrame: 'error'` stays as a backstop. `server.ts` holds the
+list, so the check can be imported without re-running the setup file. Proven in a generated
+tanstack-router + mantine app: 90 tests pass; a handler returning `fullName` instead of `name` fails
+`typecheck` (TS2353); a test that swallows an unanswered request's error still fails with
+`No MSW handler answered these requests: POST http://api.test/graphql (UpdateProfile)`.
 
 ### Task 3: Neutral e2e fake API
 
