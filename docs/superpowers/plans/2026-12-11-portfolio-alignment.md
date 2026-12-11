@@ -230,7 +230,7 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       plugin plus a local `query-keys/no-inline-query-key` rule run in `pnpm lint`; 18/18 apps pass
       and an inline key fails a generated app's lint. No grep script needed. Ships with the next
       patch release.
-- [ ] **S4 Testing for existing apps.** Add an upgrade-guide section, "Add tests to an existing app"
+- [x] **S4 Testing for existing apps.** Add an upgrade-guide section, "Add tests to an existing app"
       (T0–T4: what to copy, what to write first). Add a `test:coverage` script with
       `@vitest/coverage-v8` (report only). Add an optional `e2e.yml` workflow (`workflow_dispatch`)
       that runs Playwright against the build. _Done when_ a generated app runs `pnpm test:coverage`,
@@ -239,7 +239,7 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       manual `e2e.yml`, the guide's section 7, and (user, GitHub Free minutes) CI only on
       dev/main/master/staging/production and PRs with `paths-ignore` and `concurrency`, plus a
       `pre-push` hook running `pnpm test`. 18/18 apps pass; `CI=1 pnpm run test:e2e` passes on one
-      app per routing. Open: proving `e2e.yml` on GitHub itself (user decision).
+      app per routing. The user accepted the local run instead of a GitHub run. Ships with the next patch release.
 - [x] **S4b MSW harness and backend adapter (RIN-455).** User decision 2026-12-11: MSW 3 replaces
       `stubFetch`, and Laravel rules move into `app/lib/backend/laravel.ts` so other tests stay
       backend-neutral (`sessionExpired()`, `validationError()`, …). Task plan

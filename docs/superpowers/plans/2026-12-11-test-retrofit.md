@@ -234,9 +234,12 @@ basic-spa-tailwind passes with coverage. Yarn not run (no Yarn here, as in S3).
 
 ### Task 5: The workflow on GitHub (needs the user)
 
-- [ ] **Step 1:** _User decision:_ push one generated pnpm app (`rr-fs-graphql-rq-shadcn-tailwind-ssr`)
+- [x] **Step 1:** _User decision:_ push one generated pnpm app (`rr-fs-graphql-rq-shadcn-tailwind-ssr`)
       to a new private scratch repo and run `gh workflow run e2e.yml`, or accept Task 4 Step 3 as the
       proof. If pushed: `gh run watch` until it passes, check the `playwright-report` artifact, then
       the user deletes the scratch repo.
-- [ ] **Step 2:** Update S4 in the portfolio plan (done, with the date and this plan's name), merge
+- [x] **Step 2:** Update S4 in the portfolio plan (done, with the date and this plan's name), merge
       `feat/test-retrofit` into master locally (no push, as S2 and S3), and comment on RIN-411.
+
+Decision (user, 2026-12-11): no run on GitHub. The local `CI=1 pnpm run test:e2e` runs (no `.env`,
+one app per routing) are the proof. The first real dispatch in an app will be the first GitHub run.
