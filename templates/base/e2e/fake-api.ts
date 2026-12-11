@@ -1,13 +1,16 @@
 import type { Page, Route } from '@playwright/test'
 import { loadEnv } from 'vite'
 
+import { sessionExpired } from '../app/test/responses'
+
 /**
- * A stand-in for the Laravel API, driven through `page.route`, so the suite needs no server.
+ * A stand-in for the API, driven through `page.route`, so the suite needs no server.
  *
- * It behaves like the parts of Sanctum and Lighthouse the transport depends on:
- * `/sanctum/csrf-cookie` sets `XSRF-TOKEN`, a mutation without a matching `X-XSRF-TOKEN` gets
- * 419, and an operation that needs a session gets Lighthouse's `Unauthenticated.` with HTTP 200
- * until the test calls `signIn()`.
+ * Journeys only say `signIn()`, `expireSession()` and `handle(...)`. An operation that needs a
+ * session answers with `sessionExpired()` (the builder component tests use) until `signIn()`.
+ * The backend-specific part is Laravel Sanctum's CSRF check: `/sanctum/csrf-cookie` sets
+ * `XSRF-TOKEN`, and a mutation without a matching `X-XSRF-TOKEN` gets 419. On another backend,
+ * change that block and `app/test/responses.ts`, not the journeys.
  *
  * Register what a flow needs with `api.handle(name, resolve)`. An operation nobody registered
  * fails the test (see `fixtures.ts`), so a new request can never pass as a silent error.
@@ -45,9 +48,9 @@ export interface SentOperation {
   headers: Record<string, string>
 }
 
-export const unauthenticated: GraphqlResult = {
-  data: null,
-  errors: [{ message: 'Unauthenticated.', extensions: { category: 'authentication' } }],
+/** The body the app gets for a missing or expired session; the same builder component tests use. */
+async function sessionExpiredBody() {
+  return (await sessionExpired().json()) as GraphqlResult
 }
 
 function cookieValue(header: string | undefined, name: string) {
@@ -109,6 +112,8 @@ export class FakeApi {
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
 
     const url = new URL(request.url())
+    // Laravel (Sanctum) CSRF: the cookie endpoint, and the header check below. The only
+    // backend-specific behavior here besides the session-expired body (`app/test/responses.ts`).
     if (url.pathname === '/sanctum/csrf-cookie') {
       return route.fulfill({
         status: 204,
@@ -146,7 +151,7 @@ export class FakeApi {
     const authenticated =
       this.session !== null && cookieValue(headers.cookie, SESSION_COOKIE) === this.session
     if (!handler.public && !authenticated) {
-      return route.fulfill({ headers: cors, json: unauthenticated })
+      return route.fulfill({ headers: cors, json: await sessionExpiredBody() })
     }
     const result = await handler.resolve({ variables, headers, authenticated })
     return route.fulfill({ headers: cors, json: result })

@@ -1,3 +1,4 @@
+import { sessionExpired } from '../app/test/responses'
 import { API_ORIGIN } from './fake-api'
 import { expect, test } from './fixtures'
 
@@ -27,13 +28,14 @@ test.beforeEach(async ({ page, api }) => {
   await page.goto('/')
 })
 
-test('answers like Lighthouse: Unauthenticated. with HTTP 200 until signed in', async ({
+test('reports an expired session until signed in, and again after the session expires', async ({
   page,
   api,
 }) => {
+  const expiredBody: unknown = await sessionExpired().json()
   const signedOut = await post(page, 'query Viewer { viewer { id name } }')
-  expect(signedOut.status).toBe(200)
-  expect(signedOut.body.errors[0].message).toBe('Unauthenticated.')
+  expect(signedOut.status).toBe(sessionExpired().status)
+  expect(signedOut.body).toEqual(expiredBody)
 
   await api.signIn()
   const signedIn = await post(page, 'query Viewer { viewer { id name } }')
@@ -41,9 +43,10 @@ test('answers like Lighthouse: Unauthenticated. with HTTP 200 until signed in', 
 
   api.expireSession()
   const expired = await post(page, 'query Viewer { viewer { id name } }')
-  expect(expired.body.errors[0].message).toBe('Unauthenticated.')
+  expect(expired.body).toEqual(expiredBody)
 })
 
+// Laravel (Sanctum) CSRF: replace this test with the fake's CSRF rule on another backend.
 test('rejects a mutation without the XSRF header with 419, like Sanctum', async ({ page, api }) => {
   await api.signIn()
   const mutation = 'mutation UpdateProfile { updateProfile(name: "Sam") { id name } }'

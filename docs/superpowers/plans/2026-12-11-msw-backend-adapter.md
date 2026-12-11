@@ -159,11 +159,17 @@ tanstack-router + mantine app: 90 tests pass; a handler returning `fullName` ins
 - Modify: `templates/base/e2e/fake-api.spec.ts` (test names say "session expired", "CSRF check";
   the file's header says it's the adapter's fake)
 
-- [ ] **Step 1:** Replace the local `unauthenticated` object with `sessionExpired()`'s body. Keep
+- [x] **Step 1:** Replace the local `unauthenticated` object with `sessionExpired()`'s body. Keep
       `signIn()`, `expireSession()`, `handle()`. Group the `/sanctum/csrf-cookie` route and the 419
       check under one `// Laravel (Sanctum) behavior` block.
-- [ ] **Step 2:** `pnpm test:e2e` in the generated app from Task 2: 4/4 pass.
-- [ ] **Step 3: Commit** `refactor(template): build e2e fake responses from the shared builders (RIN-455)`.
+- [x] **Step 2:** `pnpm test:e2e` in the generated app from Task 2: 4/4 pass.
+- [x] **Step 3: Commit** `refactor(template): build e2e fake responses from the shared builders (RIN-455)`.
+
+Notes (2026-12-11): the CSRF test in `fake-api.spec.ts` stays Laravel-specific by nature (it tests
+the fake's Sanctum rule) and is marked as such. The first two `test:e2e` runs in the freshly built
+app took about 2.3 minutes, with each test about 1 s; the time was spent after the tests. Four runs
+after that (with the shared import and with a local copy) took 3–6 s including the build. Not
+reproduced; if it comes back, start with `DEBUG=pw:webserver` and the worker teardown.
 
 ### Task 4: Docs
 
