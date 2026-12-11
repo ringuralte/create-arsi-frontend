@@ -98,7 +98,7 @@ export async function scaffoldProject({
     }
     if (packageManager === 'npm') delete manifest.packageManager
     if (packageManager === 'yarn') {
-      manifest.packageManager = 'yarn@4.18.0'
+      manifest.packageManager = 'yarn@4.19.0'
       delete manifest.scripts.prepare
       manifest.scripts.postinstall = 'husky'
       await fs.writeFile(path.join(targetDir, '.yarnrc.yml'), 'nodeLinker: node-modules\n')

@@ -5,7 +5,7 @@ generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                                         | Reference location                                                                    |
 | -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Runtime              | Node 26.14+ (LTS), React / React DOM 19.3.1                                      | `templates/base/package.json`                                                         |
+| Runtime              | Node 26.15+ (LTS), React / React DOM 19.3.1                                      | `templates/base/package.json`                                                         |
 | Compiler/build       | TypeScript 7.0.2, Vite 8.4.1                                                     | Base manifest and routing `tsconfig.json` / `vite.config.ts`                          |
 | React Compiler       | 1.0.0, plugin-react 6.3.1, Rolldown Babel plugin 0.3.2                           | Routing Vite configs                                                                  |
 | React Router         | 8.5.3, basic SPA or framework SPA/SSR                                            | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}`               |

@@ -117,9 +117,9 @@ off to the version in `packageManager`. Move each project deliberately, as its o
 1. **Upgrade the machine's pnpm once.** pnpm 12's binaries are published as
    `@pnpm/exe.<platform>`, which pnpm 10's self-updater does not know about, so updating from
    pnpm 10 fails with `ERR_PNPM_NO_MATCHING_VERSION`. Run
-   `npx -y pnpm@12.26.0 self-update 12.26.0`. Use the npm `latest` tag (`npm view pnpm
+   `npx -y pnpm@12.29.0 self-update 12.29.0`. Use the npm `latest` tag (`npm view pnpm
    dist-tags`); new releases sit on `next-12` before they are promoted.
-2. **Pin the version.** Set `"packageManager": "pnpm@12.26.0"` (or the current `latest`).
+2. **Pin the version.** Set `"packageManager": "pnpm@12.29.0"` (or the current `latest`).
 3. **Move settings.** pnpm 11+ reads `.npmrc` only for registry and auth, and ignores the
    `"pnpm"` field in `package.json`. Move any other `.npmrc` keys (`node-linker`,
    `shamefully-hoist`, ...) and every `package.json#pnpm` key into `pnpm-workspace.yaml`. Unknown
@@ -179,7 +179,7 @@ To roll back: `pnpm remove tsrs && pnpm add -D oxlint-tsgolint@^7.0.2009`.
 Starter 3.0.0 targets Node 26 (Active LTS since October 2026). Node 24 is in maintenance. Move a
 project at its next maintenance, ideally in the same pass as pnpm 12:
 
-1. **Pin the runtime.** `volta pin node@26`, then set `"engines": { "node": ">=26.14.0" }` and
+1. **Pin the runtime.** `volta pin node@26`, then set `"engines": { "node": ">=26.15.0" }` and
    `@types/node` to `^26`.
 2. **CI.** Set `actions/setup-node` `node-version` to the same 26.x.
 3. **Servers first for SSR.** An SSR app runs on the server's Node. Install Node 26 on the host
