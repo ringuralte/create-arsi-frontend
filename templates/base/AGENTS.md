@@ -91,9 +91,28 @@ routes or GraphQL operations.
 - Fetch with route loaders or TanStack Query, not in an effect.
 - Handle user actions in their event handlers, not in an effect that watches state.
 - Reset a component's state by changing its `key`.
-- Forms: render values with `useWatch` and run side effects with `subscribe` (React Hook Form), or
-  use `form.watch` (Mantine Form). See Conventions.
-- Read external stores with `useSyncExternalStore`.
+- Forms: render values with `useWatch` and run side effects with `subscribe` (React Hook Form). On
+  Mantine Form, render values with `form.useWatchValue('field')` (in uncontrolled mode,
+  `form.getValues()` doesn't re-render) and run side effects with `form.watch`. See Conventions.
+- Read external stores with `useSyncExternalStore`, with `subscribe` defined outside the component:
+
+  ```ts
+  function subscribe(onChange: () => void) {
+    window.addEventListener('online', onChange)
+    window.addEventListener('offline', onChange)
+    return () => {
+      window.removeEventListener('online', onChange)
+      window.removeEventListener('offline', onChange)
+    }
+  }
+
+  export function useOnline() {
+    return useSyncExternalStore(subscribe, () => navigator.onLine, () => true)
+  }
+  ```
+
+- After `shadcn add`, run `pnpm lint`. If a new vendored file fails an effect rule, turn that rule
+  off for the file in the vendored-files override in `.oxlintrc.json`; don't edit the component.
 - Lint enforces `react/set-state-in-effect`, `react/no-deriving-state-in-effects` and
   `react/exhaustive-deps` as errors. Fix the code; don't disable the rule. For a dependency that
   changes every render, move it inside the effect or make it stable.

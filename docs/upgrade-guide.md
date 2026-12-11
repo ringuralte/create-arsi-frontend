@@ -274,15 +274,16 @@ hits for all three, so audit before copying the config:
 
 1. List what the new config will reject:
    `pnpm exec oxlint --react-plugin -A all -D react/set-state-in-effect -D react/no-deriving-state-in-effects -D react/exhaustive-deps app`.
-   Without `--react-plugin`, some of these rules don't run.
+   Use `src` instead of `app` if the app hasn't moved its code yet. Without `--react-plugin`, some
+   of these rules don't run.
 2. Sort each hit and replace the effect:
    - a value derived from props or state: compute it during render;
    - a fetch: a route loader or TanStack Query;
    - a reaction to a user action: the event handler;
    - a state reset: a `key` on the component;
-   - form watching: `useWatch` to render values (React Hook Form), or `form.watch` for side effects
-     (Mantine Form). React Hook Form's `subscribe` still runs inside an effect that returns its
-     unsubscribe;
+   - form watching: `useWatch` to render values (React Hook Form) or `form.useWatchValue` (Mantine
+     Form), and `form.watch` for Mantine side effects. React Hook Form's `subscribe` still runs
+     inside an effect that returns its unsubscribe;
    - an external store: `useSyncExternalStore`;
    - a real sync with something outside React: keep the effect and fix its dependencies.
 3. Before removing an effect that moves focus or scroll, or that starts a payment script or a media
