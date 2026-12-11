@@ -70,10 +70,11 @@ routes or GraphQL operations.
   `useQuery(projectListOptions(...))`, never `useQuery({ queryKey: [...] })`.
 - Keys include every API filter. Reset the page on filter changes, forward cancellation, and after
   a mutation invalidate the affected factory keys (`projectKeys.lists()`, `xKeys.detail(id)`).
-- Lint rejects an array `queryKey` outside `*-queries.ts` / `*-keys.ts`
+- Lint rejects an array literal as `queryKey` outside `*-queries.ts` / `*-keys.ts`
   (`query-keys/no-inline-query-key`, from `lint/query-keys.js`) and enforces
   `@tanstack/query/exhaustive-deps` and `@tanstack/query/prefer-query-options`. Fix the code; don't
-  disable the rule.
+  disable the rule. Lint only sees literals: don't route around it with a key held in a variable,
+  and use factory keys in `setQueryData`/`getQueryData` too.
 
 ## Data and errors
 

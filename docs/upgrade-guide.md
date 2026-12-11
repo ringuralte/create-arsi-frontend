@@ -272,7 +272,7 @@ Avoid copying domain-specific state stores or rich-text/payment/media integratio
 
 The generated `.oxlintrc.json` loads two Oxlint JS plugins: `@tanstack/eslint-plugin-query`
 (`exhaustive-deps`, `prefer-query-options`) and the local `lint/query-keys.js`
-(`no-inline-query-key`). Together they reject a query key typed as an array outside
+(`no-inline-query-key`). Together they reject an array literal as a query key outside
 `*-queries.ts` / `*-keys.ts`. Move existing apps over before copying the config:
 
 1. List the inline keys:

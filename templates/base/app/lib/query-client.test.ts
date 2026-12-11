@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql'
 import { ClientError } from 'graphql-request'
 import { describe, expect, it, vi } from 'vitest'
 import { createQueryClient, getQueryClient, shouldRetryQuery } from './query-client'
+import { viewerKeys } from './viewer-queries'
 
 describe('query policy', () => {
   it('does not retry authentication, validation, CSRF or maintenance responses', () => {
@@ -20,8 +21,8 @@ describe('query policy', () => {
 
   it('isolates cache state between app or SSR instances', () => {
     const first = createQueryClient()
-    first.setQueryData(['viewer'], { id: 'private-user' })
-    expect(createQueryClient().getQueryData(['viewer'])).toBeUndefined()
+    first.setQueryData(viewerKeys.all, { id: 'private-user' })
+    expect(createQueryClient().getQueryData(viewerKeys.all)).toBeUndefined()
   })
 
   it('shares one client per browser tab but never on the server', () => {
