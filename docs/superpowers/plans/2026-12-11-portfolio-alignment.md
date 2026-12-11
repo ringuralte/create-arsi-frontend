@@ -213,11 +213,14 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       user chose not to wait (next patch cycle). Run `pnpm verify:templates` (all 18) and
       `pnpm verify:browser`, then tag v3.0.3. _User:_ `npm login`, then `npm publish`.
       _Done when_ `npm view create-arsi-frontend version` prints 3.0.3.
-- [ ] **S2 Effect policy.** In `templates/base/.oxlintrc.json`, add
+- [x] **S2 Effect policy.** In `templates/base/.oxlintrc.json`, add
       `"react/no-deriving-state-in-effects": "error"` and raise `react/exhaustive-deps` to `"error"`.
       `set-state-in-effect` is already on through `correctness`. Add an "Effects" section to the
       base `AGENTS.md` (B6 wording), and an "Audit effects" step to the upgrade guide. _Done when_ all
       18 generated apps pass lint, and a fixture with derived state in an effect fails.
+      Done 2026-12-11 on branch `feat/effect-policy` (task plan `2026-12-11-effect-policy.md`):
+      18/18 apps pass, and `tests/effect-rules.test.js` proves the fixtures. Ships with the next
+      patch release.
 - [ ] **S3 Query-key convention and check.** Add B5's factory rule to the base `AGENTS.md` and the
       upgrade guide. Spike: load `@tanstack/eslint-plugin-query` through Oxlint `jsPlugins` (alpha,
       not semver), with `@tanstack/query/exhaustive-deps` and `@tanstack/query/prefer-query-options`
