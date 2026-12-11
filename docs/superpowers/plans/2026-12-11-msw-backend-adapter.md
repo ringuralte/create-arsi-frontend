@@ -212,4 +212,3 @@ fresh app right after its build took 3.8 s). The identical `verify:browser` comm
 in total, and 8 runs in all were fast. Treated as environmental (machine busy after the matrix). If
 it returns, run with `DEBUG='pw:webserver,pw:browser*,pw:test:worker*'` piped through a timestamp
 and look for the gap.
-
