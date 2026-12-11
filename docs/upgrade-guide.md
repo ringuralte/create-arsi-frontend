@@ -163,7 +163,7 @@ off to the version in `packageManager`. Move each project deliberately, as its o
    `COREPACK_ENABLE_STRICT` is no longer honoured. Check Dockerfiles and server scripts that
    install a pinned pnpm (`corepack prepare`, `npm i -g pnpm@10`).
 7. **Reinstall and verify.** Run `pnpm install` and commit `pnpm-lock.yaml`; the format stays v9,
-   but the first install may re-key some peer entries. Then run the usual checks from section 7.
+   but the first install may re-key some peer entries. Then run the usual checks from section 8.
 
 ### Move from tsgolint to tsrs
 
@@ -213,7 +213,7 @@ project at its next maintenance, ideally in the same pass as pnpm 12:
    restart the PM2/Supervisor process so it picks up the new binary.
 4. **Reinstall.** Delete `node_modules` and run `pnpm install`, so native packages rebuild for
    the new Node ABI.
-5. **Verify.** Run the checks from section 7. Check the Node 26 release notes for APIs your
+5. **Verify.** Run the checks from section 8. Check the Node 26 release notes for APIs your
    own server code uses; the starter's code needed no changes.
 
 ## 4. Adopt stable TypeScript 7 and Vite 8
@@ -341,7 +341,90 @@ hits for all three, so audit before copying the config:
    or inline function that changes every render re-runs the effect on every render.
 5. Copy the config. `pnpm lint` passes with no rule disabled.
 
-## 7. Verify and keep an upgrade record
+## 7. Add tests to an existing app
+
+Write tests before refactoring: they pin today's behavior, so the transport, query-key and effect
+changes above can be checked against it. Add them in this order; each step is useful on its own.
+
+### Copy the harness
+
+Generate a sibling reference with the app's routing and UI (see the top of this guide), then copy:
+
+| From                                                    | Files                                                                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Base (every app)                                        | `vitest.config.ts`, `app/test/` except `render.tsx` and `test-providers.tsx`, `playwright.config.ts`, `e2e/fixtures.ts`, `e2e/fake-api.ts` |
+| Routing layer (`templates/features/routing/<routing>/`) | `app/test/render.tsx`                                                                                                                      |
+| UI layer (`templates/features/ui/<ui>/`)                | `app/test/test-providers.tsx`                                                                                                              |
+| Base CI and hooks                                       | `.github/workflows/ci.yml`, `.github/workflows/e2e.yml`, `.husky/pre-push`                                                                 |
+
+Routing is `basic-spa`, `rr-graphql-rq`, `rr-fs-graphql-rq` or `tanstack-router`; UI is `mantine`,
+`shadcn-tailwind` or `tailwind`. Add the `test`, `test:coverage` and `test:e2e` scripts and the test
+dev dependencies from the base `package.json`: Vitest and `@vitest/coverage-v8`, jsdom, the four
+`@testing-library/*` packages, `msw` and `@playwright/test`. Add `e2e` and `playwright.config.ts`
+to `tsconfig.json`'s `include`. If the app's providers differ from the reference (extra contexts,
+a toast store), add them to `test-providers.tsx` and reset their state in `resetUiState`.
+
+Then put the queries most screens send (the viewer, settings, notification counts) in
+`app/test/handlers.ts`, answered with typed documents. Run `pnpm test:coverage` once and keep the
+summary: it is the before figure for the upgrade record.
+
+### Transport and backend rules
+
+Copying the transport (section 1) brings `graphql-client.test.ts` and
+`app/lib/backend/laravel.test.ts`. They are the only tests that should name Sanctum, Lighthouse,
+419 or `Unauthenticated.`; everything below uses the builders in `app/test/responses.ts`.
+
+### What to test first
+
+Start with what costs the most when it breaks. For each item, copy the shape of the named starter
+test:
+
+1. **Session expiry and the auth guard.** An expired session (`sessionExpired()`) sends the user
+   to sign-in; `forbidden()` and `serverError()` don't sign them out. Model:
+   `app/lib/viewer-queries.test.tsx`.
+2. **Critical forms.** A valid submit, field errors shown before submit, and the server's
+   `validationError({ 'input.email': 'Taken' })` and `graphqlError(...)` shown on the form. Model:
+   `app/components/starter-screen.test.tsx` (UI layer) for the form, `viewer-queries.test.tsx` for
+   the server answer.
+3. **Payment return pages.** Each status the payment provider can send back (paid, failed,
+   cancelled, unknown) renders the right message and doesn't double-submit. Open the page with
+   `renderWithProviders(<Page />, { initialPath: '/payment/return?status=failed' })`.
+4. **Filtered lists.** The filter is written to the URL and the page resets to 1. Model:
+   `app/components/data-example.test.tsx` (`searchParams()`).
+5. **Pure logic.** Money, dates, price and invoice math, formatters, Zod schemas, search parsers
+   and key factories (each key includes every filter). Plain `*.test.ts` files; models:
+   `app/lib/parse-currency.test.ts`, `app/features/projects/project-queries.test.ts`.
+
+A server answer for one test:
+
+```tsx
+server.use(api.mutation(UpdateProfileDocument, () => validationError({ name: 'Too short' })))
+```
+
+### End-to-end journeys
+
+`e2e/home.spec.ts` shows the pattern. Register what a journey needs with `api.handle(name, ...)`,
+call `api.signIn()` for a signed-in start and `api.expireSession()` to test expiry. Cover sign-in,
+session expiry and the app's two or three core journeys, including payment return pages. Delete
+`e2e/fake-api.spec.ts` once your journeys cover sign-in and expiry.
+
+Run them before each deploy, either with `pnpm test:e2e` locally or with the manual workflow
+(`gh workflow run e2e.yml`, or Actions, then "Run workflow"). It never runs on push, so it costs no
+Actions minutes unless started.
+
+### CI and coverage
+
+`ci.yml` runs `test:coverage` instead of `test`: the summary appears in the log, and no percentage
+fails the build. It runs on pushes to `dev`, `main`, `master`, `staging` and `production` and on pull
+requests, skips docs-only changes, and cancels a run that a newer push supersedes. `pre-push` runs
+`pnpm test` before anything reaches GitHub. Record the coverage summary before and after in the
+upgrade record.
+
+If the account's Actions minutes still run out, the options are a self-hosted runner (private
+repositories only: a public repository's pull requests could run code on your machine) or making
+the repository public, which makes its Actions minutes free.
+
+## 8. Verify and keep an upgrade record
 
 ### Portfolio compatibility checklist
 

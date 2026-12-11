@@ -175,10 +175,10 @@ is the main cost, not the manual e2e workflow.
       Proof (2026-12-11): in a generated tanstack-router app, a push with passing tests went
       through (83 tests); a push with a failing test stopped with `husky - pre-push script failed`
       and the bare remote kept the previous commit.
-- [ ] **Step 6:** The guide's T4/CI text (Task 3) names the fallbacks if minutes still run out: a
+- [x] **Step 6:** The guide's T4/CI text (Task 3) names the fallbacks if minutes still run out: a
       self-hosted runner (private repos only), or making a repo public.
 
-### Task 3: Upgrade-guide section (blocked by RIN-455)
+### Task 3: Upgrade-guide section (done after RIN-455, 2026-12-11)
 
 **Files:**
 
@@ -205,9 +205,15 @@ Contents of the new section, one subsection per rung:
 - **Coverage.** Run `pnpm test:coverage` before and after; record the summary in the upgrade record.
   No thresholds. Tests come before refactors (playbook P3 before P4–P6).
 
-- [ ] **Step 1:** Write the section. Check every path in it with `ls` against `templates/`.
-- [ ] **Step 2:** `pnpm format:check` passes.
-- [ ] **Step 3: Commit** `docs(upgrade): add tests to an existing app (RIN-411)`.
+- [x] **Step 1:** Write the section. Check every path in it with `ls` against `templates/`.
+- [x] **Step 2:** `pnpm format:check` passes.
+- [x] **Step 3: Commit** `docs(upgrade): add tests to an existing app (RIN-411)`.
+
+Written against the MSW harness (RIN-455): copy table per layer, transport and adapter tests, the
+first-tests order (session expiry, critical forms, payment return pages, filtered lists, pure
+logic) with a model test for each, e2e journeys and the manual workflow, CI and coverage, and the
+minute fallbacks. Every cited path checked with `test -e` against `templates/`. The two "section 7"
+references now say section 8.
 
 ### Task 4: Verify the matrix
 
