@@ -9,7 +9,8 @@
   },
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "warn",
+    "react/exhaustive-deps": "error",
+    "react/no-deriving-state-in-effects": "error",
     "typescript/no-explicit-any": "error"
   },
   "ignorePatterns": [

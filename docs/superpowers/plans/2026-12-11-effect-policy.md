@@ -88,7 +88,7 @@ release (see Decisions).
 
 - Produces: the fixture folder and `lintFixture(name)` inside the test file. Nothing outside it.
 
-- [ ] **Step 1: Write the fixtures.** Each is one exported function component, no imports beyond `react`.
+- [x] **Step 1: Write the fixtures.** Each is one exported function component, no imports beyond `react`.
   - `derived-state.tsx`: `FullName({ first, last })` keeps `useState('')` and sets
     `` `${first} ${last}` `` in a `useEffect` with deps `[first, last]`.
   - `missing-dependency.tsx`: `DocumentTitle({ title })` sets `document.title = title` in a
@@ -97,7 +97,7 @@ release (see Decisions).
     `useEffect` with deps `[]`, calls a `useState` setter only inside the listener, and removes both
     listeners in the cleanup. It returns the boolean.
 
-- [ ] **Step 2: Write the failing test** `tests/effect-rules.test.js`.
+- [x] **Step 2: Write the failing test** `tests/effect-rules.test.js`.
       `lintFixture(name)` reads `templates/base/.oxlintrc.json`, deletes `$schema`, sets
       `options.typeAware` to `false` (no tsrs needed: these rules aren't type-aware), writes it to a
       `mkdtemp` folder, and runs `node_modules/.bin/oxlint -c <temp> --format=json
@@ -119,15 +119,15 @@ release (see Decisions).
   })
   ```
 
-- [ ] **Step 3:** `pnpm test tests/effect-rules.test.js`. Expected: the first two FAIL (rule off;
+- [x] **Step 3:** `pnpm test tests/effect-rules.test.js`. Expected: the first two FAIL (rule off;
       `severity: 'warning'`), the third PASSES.
 
-- [ ] **Step 4:** In `templates/base/.oxlintrc.json` set `react/exhaustive-deps` to `"error"` and add
+- [x] **Step 4:** In `templates/base/.oxlintrc.json` set `react/exhaustive-deps` to `"error"` and add
       `react/no-deriving-state-in-effects` as `"error"`. Add `tests/fixtures/**` to the root `.oxlintrc.json`.
 
-- [ ] **Step 5:** `pnpm test tests/effect-rules.test.js` → 3 PASS. `pnpm lint` and `pnpm format:check` pass.
+- [x] **Step 5:** `pnpm test tests/effect-rules.test.js` → 3 PASS. `pnpm lint` and `pnpm format:check` pass.
 
-- [ ] **Step 6: Commit** `feat(lint): reject derived state and missing deps in effects (RIN-409)`,
+- [x] **Step 6: Commit** `feat(lint): reject derived state and missing deps in effects (RIN-409)`,
       with the plan's ticks.
 
 ### Task 2: Effects section in the base AGENTS.md
