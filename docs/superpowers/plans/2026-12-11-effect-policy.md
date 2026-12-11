@@ -137,8 +137,8 @@ release (see Decisions).
 - Modify: `templates/base/AGENTS.md`: new `## Effects` section after `## Data and errors`
 - Modify: `tests/scaffold.test.js:110-114`: add `expect(agents).toContain('## Effects')`
 
-- [ ] **Step 1:** Add the assertion. `pnpm test tests/scaffold.test.js` FAILS on it.
-- [ ] **Step 2:** Write the section. Copy, as bullets in the file's style:
+- [x] **Step 1:** Add the assertion. `pnpm test tests/scaffold.test.js` FAILS on it.
+- [x] **Step 2:** Write the section. Copy, as bullets in the file's style:
   - An effect only syncs React with something outside it: a browser API, a subscription, a timer
     or a non-React widget. Clean up what it starts.
   - Compute derived values during render. Under the React Compiler, don't add `useMemo` for them.
@@ -151,8 +151,8 @@ release (see Decisions).
   - Lint enforces `react/set-state-in-effect`, `react/no-deriving-state-in-effects` and
     `react/exhaustive-deps` as errors. Fix the code; don't disable the rule. For a dependency that
     changes every render, move it inside the effect or make it stable.
-- [ ] **Step 3:** `pnpm test tests/scaffold.test.js` passes. `pnpm format:check` passes.
-- [ ] **Step 4: Commit** `docs(agents): add the effect policy (RIN-409)`, with the ticks.
+- [x] **Step 3:** `pnpm test tests/scaffold.test.js` passes. `pnpm format:check` passes.
+- [x] **Step 4: Commit** `docs(agents): add the effect policy (RIN-409)`, with the ticks.
 
 ### Task 3: "Audit effects" in the upgrade guide
 

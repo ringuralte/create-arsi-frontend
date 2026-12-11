@@ -109,6 +109,7 @@ describe('generated applications', () => {
         expect(await readFile(path.join(targetDir, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
         const agents = await readFile(path.join(targetDir, 'AGENTS.md'), 'utf8')
         expect(agents).toContain('## Project')
+        expect(agents).toContain('## Effects')
         expect(agents).toContain('replace this section')
         expect(agents).toContain('<!-- intent-skills:start -->')
         expect(agents).toContain('oxlint --deny-warnings --format=agent')

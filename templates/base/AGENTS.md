@@ -83,6 +83,21 @@ routes or GraphQL operations.
 - Use try/catch where recovery or reporting is needed; otherwise propagate. Never silently
   swallow transport errors.
 
+## Effects
+
+- An effect only syncs React with something outside it: a browser API, a subscription, a timer or
+  a non-React widget. Clean up what it starts.
+- Compute derived values during render. Under the React Compiler, don't add `useMemo` for them.
+- Fetch with route loaders or TanStack Query, not in an effect.
+- Handle user actions in their event handlers, not in an effect that watches state.
+- Reset a component's state by changing its `key`.
+- Forms: render values with `useWatch` and run side effects with `subscribe` (React Hook Form), or
+  use `form.watch` (Mantine Form). See Conventions.
+- Read external stores with `useSyncExternalStore`.
+- Lint enforces `react/set-state-in-effect`, `react/no-deriving-state-in-effects` and
+  `react/exhaustive-deps` as errors. Fix the code; don't disable the rule. For a dependency that
+  changes every render, move it inside the effect or make it stable.
+
 ## Testing
 
 - Vitest runs `*.test.ts` in Node and `*.test.tsx` in jsdom with Testing Library, user-event and
