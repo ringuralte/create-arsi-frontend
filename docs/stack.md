@@ -1,6 +1,6 @@
 # Maintained frontend stack
 
-Version baseline checked against npm on 2026-12-06. Template manifests are the source of truth;
+Version baseline checked against npm on 2026-12-11. Template manifests are the source of truth;
 generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                                         | Reference location                                                                    |
@@ -121,7 +121,8 @@ substitutes into the templates.
 
 ## Keeping this reference current
 
-1. Check the current manifest versions and peer requirements; update base once, then router/UI-specific packages.
+1. Run `pnpm check:versions` and check peer requirements; update base once, then router/UI-specific
+   packages. Skip rows marked `TOO NEW` (under a day old) until the next cycle.
 2. Read major-version migration notes before changing APIs or configuration.
 3. Run root lint, tests and type fixtures, then the entire generated-app matrix.
 4. Exercise forms, dialogs, themes, URL filters and error screens in a browser.

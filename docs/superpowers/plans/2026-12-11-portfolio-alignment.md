@@ -209,7 +209,9 @@ but unpublished because the token expired.
       (published 2026-12-10, outside the one-day delay), tsrs `^7.1.0-rc.3`, oxfmt 0.82.0,
       react-router 8.5.4, Vite 8.4.2, TanStack Query 5.108.7, TanStack Router 1.171.0 (its Intent skills
       start at 1.171), Mantine 9.9.1, shadcn 4.24.1, Playwright 1.66.0, jsdom 31.2.0, lint-staged
-      17.7.0 and @types/node 26.6.12. Update `docs/stack.md`. Run `pnpm verify:templates` (all 18) and
+      17.7.0 and @types/node 26.6.12. Update `docs/stack.md`. Shipped without Mantine 9.9.1, Playwright 1.66.0, jsdom 31.2.0, user-event
+      14.6.15, @types/node 26.6.12 and tsrs rc.3: they were under a day old on release day, and the
+      user chose not to wait (next patch cycle). Run `pnpm verify:templates` (all 18) and
       `pnpm verify:browser`, then tag v3.0.3. _User:_ `npm login`, then `npm publish`.
       _Done when_ `npm view create-arsi-frontend version` prints 3.0.3.
 - [ ] **S2 Effect policy.** In `templates/base/.oxlintrc.json`, add

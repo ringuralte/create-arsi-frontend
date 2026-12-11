@@ -29,6 +29,7 @@ pnpm verify:templates --routing tanstack-router --ui mantine
 pnpm verify:templates --offline  # Dependencies must already be cached
 pnpm verify:browser /tmp/arsi-ci # UI smoke and each sample app's Playwright suite
 pnpm verify:package             # Install and exercise the packed CLI
+pnpm check:versions             # Ranges behind npm latest, with release age (report only)
 npm pack --dry-run        # Inspect actual package contents
 ```
 
