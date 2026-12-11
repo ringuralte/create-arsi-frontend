@@ -97,6 +97,8 @@ The table's local Query example does not substitute for testing your real query/
 ## 3. Replace lint and formatting tooling
 
 Use the generated `.oxlintrc.json`, `.oxfmtrc.json`, scripts and lint-staged configuration.
+Run [Audit effects](#audit-effects) (section 6) before copying `.oxlintrc.json`: it turns three
+effect rules into errors, and most older apps have hits for all three.
 Remove ESLint, Antfu, Prettier and their plugins/configs after checking which existing rules matter.
 Oxlint has native React, TypeScript and accessibility rules; this baseline does not load ESLint
 plugins through the JavaScript bridge. Oxfmt sorts imports and, for Tailwind paths, `cn`/`cva` classes.
@@ -278,7 +280,9 @@ hits for all three, so audit before copying the config:
    - a fetch: a route loader or TanStack Query;
    - a reaction to a user action: the event handler;
    - a state reset: a `key` on the component;
-   - form watching: `useWatch` or `subscribe` (React Hook Form), `form.watch` (Mantine Form);
+   - form watching: `useWatch` to render values (React Hook Form), or `form.watch` for side effects
+     (Mantine Form). React Hook Form's `subscribe` still runs inside an effect that returns its
+     unsubscribe;
    - an external store: `useSyncExternalStore`;
    - a real sync with something outside React: keep the effect and fix its dependencies.
 3. Before removing an effect that moves focus or scroll, or that starts a payment script or a media
