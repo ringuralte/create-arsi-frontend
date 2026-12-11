@@ -201,10 +201,9 @@ pass, and production runs the aligned build.
 ## M0 Starter (arsi-frontend-starter)
 
 The starter is current on majors, but a patch cycle behind. It also doesn't yet state the
-effect, query-key or retrofit-testing rules the apps need. npm serves 3.0.1, and 3.0.2 is tagged
-but unpublished because the token expired.
+effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (published 2026-12-10).
 
-- [ ] **S1 Release 3.0.3: refresh and publish.** Task plan:
+- [x] **S1 Release 3.0.3: refresh and publish.** _Released 2026-12-11._ Task plan:
       `2026-12-11-starter-3.0.3-release.md`. Bump Node 26.15.0 (pin and CI), pnpm 12.29.0
       (published 2026-12-10, outside the one-day delay), tsrs `^7.1.0-rc.3`, oxfmt 0.82.0,
       react-router 8.5.4, Vite 8.4.2, TanStack Query 5.108.7, TanStack Router 1.171.0 (its Intent skills
