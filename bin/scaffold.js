@@ -106,23 +106,26 @@ export async function scaffoldProject({
     await fs.writeJson(path.join(targetDir, 'package.json'), manifest, { spaces: 2 })
 
     if (packageManager !== 'pnpm') {
-      const workflowPath = path.join(targetDir, '.github/workflows/ci.yml')
-      let workflow = await fs.readFile(workflowPath, 'utf8')
-      workflow = workflow.replace('      - uses: pnpm/action-setup@v6\n', '')
-      workflow = workflow.replaceAll('pnpm run ', `${packageManager} run `)
-      workflow = workflow.replace('cache: pnpm', `cache: ${packageManager}`)
-      workflow = workflow.replace(
-        'pnpm install --frozen-lockfile',
-        packageManager === 'npm' ? 'npm ci' : 'yarn install --immutable'
-      )
-      if (packageManager === 'yarn') {
-        workflow = workflow.replace('          cache: yarn\n', '')
+      for (const file of ['ci.yml', 'e2e.yml']) {
+        const workflowPath = path.join(targetDir, '.github/workflows', file)
+        let workflow = await fs.readFile(workflowPath, 'utf8')
+        workflow = workflow.replace('      - uses: pnpm/action-setup@v6\n', '')
+        workflow = workflow.replaceAll('pnpm run ', `${packageManager} run `)
+        workflow = workflow.replaceAll('pnpm exec ', packageManager === 'npm' ? 'npx ' : 'yarn ')
+        workflow = workflow.replace('cache: pnpm', `cache: ${packageManager}`)
         workflow = workflow.replace(
-          '      - run: yarn install',
-          '      - run: corepack enable\n      - run: yarn install'
+          'pnpm install --frozen-lockfile',
+          packageManager === 'npm' ? 'npm ci' : 'yarn install --immutable'
         )
+        if (packageManager === 'yarn') {
+          workflow = workflow.replace('          cache: yarn\n', '')
+          workflow = workflow.replace(
+            '      - run: yarn install',
+            '      - run: corepack enable\n      - run: yarn install'
+          )
+        }
+        await fs.writeFile(workflowPath, workflow)
       }
-      await fs.writeFile(workflowPath, workflow)
       for (const file of ['README.md', 'AGENTS.md']) {
         const documentPath = path.join(targetDir, file)
         const document = await fs.readFile(documentPath, 'utf8')
@@ -163,6 +166,8 @@ export async function scaffoldProject({
       path.join(targetDir, '.husky/commit-msg'),
       `${runner} commitlint --edit "$1"\n`
     )
+    // Unit and component tests before a push; end-to-end tests stay manual (e2e.yml).
+    await fs.writeFile(path.join(targetDir, '.husky/pre-push'), `${packageManager} run test\n`)
     return manifest
   } catch (error) {
     await fs.remove(targetDir)

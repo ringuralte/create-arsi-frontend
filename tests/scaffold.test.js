@@ -90,9 +90,22 @@ describe('generated applications', () => {
         const vitestConfig = await readFile(path.join(targetDir, 'vitest.config.ts'), 'utf8')
         expect(vitestConfig).toContain("provider: 'v8'")
         expect(vitestConfig).not.toContain('thresholds')
+        // GitHub Free minutes are shared across repos: CI runs on the long-lived branches and
+        // PRs, skips docs-only changes and cancels superseded runs. E2E runs only by hand.
         const workflows = path.join(targetDir, '.github/workflows')
-        expect(await readFile(path.join(workflows, 'ci.yml'), 'utf8')).toContain(
-          'pnpm run test:coverage'
+        const ci = await readFile(path.join(workflows, 'ci.yml'), 'utf8')
+        expect(ci).toContain('pnpm run test:coverage')
+        expect(ci).toContain('branches: [dev, main, master, staging, production]')
+        expect(ci.match(/paths-ignore: \['\*\*\/\*\.md', 'docs\/\*\*'\]/g)).toHaveLength(2)
+        expect(ci).toContain('cancel-in-progress: true')
+        const e2e = await readFile(path.join(workflows, 'e2e.yml'), 'utf8')
+        expect(e2e).toMatch(/^on:\n {2}workflow_dispatch:\n\n/m)
+        expect(e2e).not.toMatch(/^ {2}(push|pull_request|schedule):/m)
+        expect(e2e).toContain('pnpm exec playwright install --with-deps chromium')
+        expect(e2e).toContain('pnpm run test:e2e')
+        expect(e2e).toContain('path: playwright-report/')
+        expect(await readFile(path.join(targetDir, '.husky/pre-push'), 'utf8')).toBe(
+          'pnpm run test\n'
         )
         const tsconfig = JSON.parse(await readFile(path.join(targetDir, 'tsconfig.json'), 'utf8'))
         expect(tsconfig.include).toEqual(expect.arrayContaining(['e2e', 'playwright.config.ts']))
@@ -229,8 +242,21 @@ describe('generated applications', () => {
       expect(Object.values(pkg.scripts).some((command) => command.includes('pnpm '))).toBe(false)
       if (packageManager === 'npm') expect(pkg.packageManager).toBeUndefined()
       else expect(pkg.packageManager).toMatch(/^yarn@4\./)
-      const workflow = await readFile(path.join(targetDir, '.github/workflows/ci.yml'), 'utf8')
-      expect(workflow).not.toContain('pnpm')
+      for (const file of [
+        '.github/workflows/ci.yml',
+        '.github/workflows/e2e.yml',
+        '.husky/pre-push',
+      ]) {
+        expect(await readFile(path.join(targetDir, file), 'utf8')).not.toContain('pnpm')
+      }
+      const e2e = await readFile(path.join(targetDir, '.github/workflows/e2e.yml'), 'utf8')
+      expect(e2e).toContain(`${packageManager} run test:e2e`)
+      expect(e2e).toContain(
+        `${packageManager === 'npm' ? 'npx' : 'yarn'} playwright install --with-deps chromium`
+      )
+      expect(await readFile(path.join(targetDir, '.husky/pre-push'), 'utf8')).toBe(
+        `${packageManager} run test\n`
+      )
     }
   )
 })

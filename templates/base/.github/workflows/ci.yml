@@ -1,10 +1,19 @@
 name: Frontend checks
+# GitHub Free minutes are shared by every repo: run on the long-lived branches and on PRs,
+# skip docs-only changes, and cancel a run when a newer push supersedes it.
 on:
   push:
+    branches: [dev, main, master, staging, production]
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**']
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:

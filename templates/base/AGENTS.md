@@ -32,6 +32,7 @@ pnpm lint:fix
 pnpm format         # Oxfmt write
 pnpm format:check
 pnpm test           # Vitest: unit (*.test.ts, Node) and component (*.test.tsx, jsdom)
+pnpm test:coverage  # The same tests with a coverage report (report only; CI runs this)
 pnpm test:e2e       # Build, then Playwright (Chromium) against the build with a faked API
 pnpm codegen        # Regenerate .graphql and tagged TypeScript operations in app/
 ```
@@ -151,7 +152,10 @@ routes or GraphQL operations.
   an unregistered operation fails the test. `e2e/fake-api.spec.ts` shows the fake's behavior;
   delete it once real flows cover sign-in and session expiry. Use them for what component tests
   replace: the real router, URL state across reloads, and whole journeys. They are not part of
-  CI. First run: `pnpm exec playwright install chromium`.
+  CI: run `pnpm test:e2e` locally or start the manual workflow (`.github/workflows/e2e.yml`,
+  `gh workflow run e2e.yml`) before a deploy. First run: `pnpm exec playwright install chromium`.
+- Git hooks: `pre-push` runs `pnpm test`. CI runs on pushes to `dev`, `main`, `master`, `staging`
+  and `production` and on pull requests, skips docs-only changes, and cancels superseded runs.
 
 ## Agent skills and MCP
 

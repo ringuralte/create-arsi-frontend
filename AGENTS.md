@@ -38,7 +38,7 @@ as well. `scripts/ui-smoke.mjs` checks running Mantine/shadcn app URLs with Play
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` only if using an existing browser executable.
 
 Generated apps expose `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`,
-`test` and `codegen`. Framework apps also expose `build:production` and `build:staging`; SSR exposes `start`.
+`test`, `test:coverage`, `test:e2e` and `codegen`. Framework apps also expose `build:production` and `build:staging`; SSR exposes `start`.
 `build` includes route type generation and TypeScript 7 checks.
 
 ## Composition boundaries
