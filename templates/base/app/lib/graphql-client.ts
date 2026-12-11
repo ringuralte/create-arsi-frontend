@@ -3,6 +3,7 @@ import { print } from 'graphql'
 import type { GraphQLResponse } from 'graphql-request'
 import { ClientError, GraphQLClient } from 'graphql-request'
 
+import { XSRF_HEADER, csrfCookieUrl, readXsrfToken, shouldRefreshCsrf } from './backend/laravel'
 import { baseUrl, graphqlUrl } from './base-url'
 
 // Codegen represents no variables with an index signature, so keyof is insufficient.
@@ -75,20 +76,6 @@ function readCookie() {
   return typeof document === 'undefined' ? '' : document.cookie
 }
 
-function xsrfToken(cookie: string) {
-  const value = cookie
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('XSRF-TOKEN='))
-    ?.slice(11)
-  if (!value) return undefined
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
-
 function parseEnvelope(body: string): Record<string, unknown> | undefined {
   try {
     const parsed: unknown = JSON.parse(body)
@@ -141,7 +128,7 @@ async function readResponse(response: Response, query: string, variables?: objec
 /** A reusable, isolated client; no server request can change another request's auth. */
 export function createGraphqlClient(config: GraphqlClientConfig = {}) {
   const endpoint = config.endpoint ?? graphqlUrl
-  const csrfUrl = config.csrfUrl ?? `${baseUrl.replace(/\/$/, '')}/sanctum/csrf-cookie`
+  const csrfUrl = config.csrfUrl ?? csrfCookieUrl(baseUrl)
   const fetcher = config.fetch ?? globalThis.fetch.bind(globalThis)
   const getCookie = config.getCookie ?? readCookie
   const defaultHeaders = new Headers(config.headers)
@@ -152,8 +139,8 @@ export function createGraphqlClient(config: GraphqlClientConfig = {}) {
     new Headers(overrides).forEach((value, key) => headers.set(key, value))
     if (!headers.has('Accept'))
       headers.set('Accept', 'application/graphql-response+json, application/json')
-    const token = xsrfToken(getCookie())
-    if (token) headers.set('X-XSRF-TOKEN', token)
+    const token = readXsrfToken(getCookie())
+    if (token) headers.set(XSRF_HEADER, token)
     return headers
   }
 
@@ -214,7 +201,7 @@ export function createGraphqlClient(config: GraphqlClientConfig = {}) {
     try {
       return await send()
     } catch (error) {
-      if (!(error instanceof ClientError) || error.response.status !== 419) throw error
+      if (!shouldRefreshCsrf(error)) throw error
       signal?.throwIfAborted()
       const refreshed = await fetcher(csrfUrl, { method: 'GET', credentials: 'include', signal })
       if (!refreshed.ok) {

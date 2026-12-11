@@ -73,7 +73,7 @@ have to, so a project with another backend swaps one adapter, not every test.
 
 ### Task 0: Branch
 
-- [ ] **Step 1:** `git switch -c feat/msw-harness feat/test-retrofit`. `git status` is clean.
+- [x] **Step 1:** `git switch -c feat/msw-harness feat/test-retrofit`. `git status` is clean.
 
 ### Task 1: The Laravel adapter
 
@@ -87,14 +87,15 @@ have to, so a project with another backend swaps one adapter, not every test.
 - Modify: `templates/base/app/lib/auth-error.ts`, `parse-graphql-errors.ts` (re-export)
 - Delete: `templates/base/app/lib/auth-error.test.ts`, `templates/base/app/lib/extract-xsrf-from-cookie.ts`
 
-- [ ] **Step 1:** Move `auth-error.test.ts` to `backend/laravel.test.ts`, importing from
+- [x] **Step 1:** Move `auth-error.test.ts` to `backend/laravel.test.ts`, importing from
       `./laravel`. Add tests for `readXsrfToken` (decodes, tolerates bad encoding, missing cookie)
       and `validationMessages` (Lighthouse `extensions.validation`). Run: FAIL (module missing).
-- [ ] **Step 2:** Write `laravel.ts` with those functions plus `csrfCookieUrl(baseUrl)`,
+- [x] **Step 2:** Write `laravel.ts` with those functions plus `csrfCookieUrl(baseUrl)`,
       `XSRF_HEADER = 'X-XSRF-TOKEN'` and `shouldRefreshCsrf(error)` (a `ClientError` with status 419).
       Point the transport, `auth-error.ts` and `parse-graphql-errors.ts` at it.
-- [ ] **Step 3:** `pnpm test` (root runs the shipped transport suite) passes unchanged.
-- [ ] **Step 4: Commit** `refactor(template): keep Laravel rules in one backend adapter (RIN-455)`.
+- [x] **Step 3:** `pnpm test` (root runs the shipped transport suite) passes unchanged: 122/122.
+      Root shim `tests/laravel-adapter.test.ts` runs the adapter suite, like `tests/graphql-client.test.ts`.
+- [x] **Step 4: Commit** `refactor(template): keep Laravel rules in one backend adapter (RIN-455)`.
 
 ### Task 2: MSW harness and neutral responses
 
