@@ -264,6 +264,30 @@ Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/re
 for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.
 Avoid copying domain-specific state stores or rich-text/payment/media integrations into the baseline.
 
+### Audit effects
+
+The generated `.oxlintrc.json` makes `react/set-state-in-effect`,
+`react/no-deriving-state-in-effects` and `react/exhaustive-deps` errors. An older app usually has
+hits for all three, so audit before copying the config:
+
+1. List what the new config will reject:
+   `pnpm exec oxlint --react-plugin -A all -D react/set-state-in-effect -D react/no-deriving-state-in-effects -D react/exhaustive-deps app`.
+   Without `--react-plugin`, some of these rules don't run.
+2. Sort each hit and replace the effect:
+   - a value derived from props or state: compute it during render;
+   - a fetch: a route loader or TanStack Query;
+   - a reaction to a user action: the event handler;
+   - a state reset: a `key` on the component;
+   - form watching: `useWatch` or `subscribe` (React Hook Form), `form.watch` (Mantine Form);
+   - an external store: `useSyncExternalStore`;
+   - a real sync with something outside React: keep the effect and fix its dependencies.
+3. Before removing an effect that moves focus or scroll, or that starts a payment script or a media
+   player, add a component test for that behavior. Those run at a different moment once the
+   effect is gone.
+4. Fix `exhaustive-deps` by moving the value into the effect or making it stable. Adding an object
+   or inline function that changes every render re-runs the effect on every render.
+5. Copy the config. `pnpm lint` passes with no rule disabled.
+
 ## 7. Verify and keep an upgrade record
 
 ### Portfolio compatibility checklist

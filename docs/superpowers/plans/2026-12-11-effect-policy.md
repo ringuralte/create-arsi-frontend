@@ -162,7 +162,7 @@ release (see Decisions).
 - Modify: `docs/stack.md`, only if `grep -n "exhaustive-deps\|set-state-in-effect" docs/stack.md`
   finds a rule list that now differs
 
-- [ ] **Step 1:** Write the subsection, in this order:
+- [x] **Step 1:** Write the subsection, in this order:
   1. Before copying the new `.oxlintrc.json`, count and list what it will reject:
      `pnpm exec oxlint --react-plugin -A all -D react/set-state-in-effect -D react/no-deriving-state-in-effects -D react/exhaustive-deps app`
      (checked on Oxlint 1.97.0: without `--react-plugin` only some of the rules run).
@@ -174,11 +174,11 @@ release (see Decisions).
   4. Fix `exhaustive-deps` by moving the value into the effect or making it stable. Adding an
      unstable object or inline function re-runs the effect every render.
   5. Then copy the config. `pnpm lint` passes with no rule disabled.
-- [ ] **Step 2:** Run the step-1 command in this repo against one generated app from Task 4 (or
+- [x] **Step 2:** Run the step-1 command in this repo against one generated app from Task 4 (or
       `$S/t2` scaffolded with `pnpm verify:templates --routing rr-graphql-rq --ui mantine --output $S/t2`)
       and confirm it runs and prints 0 problems.
-- [ ] **Step 3:** `pnpm format:check` passes.
-- [ ] **Step 4: Commit** `docs(upgrade): add the effect audit step (RIN-409)`, with the ticks.
+- [x] **Step 3:** `pnpm format:check` passes.
+- [x] **Step 4: Commit** `docs(upgrade): add the effect audit step (RIN-409)`, with the ticks.
 
 ### Task 4: Full gate and bookkeeping
 
