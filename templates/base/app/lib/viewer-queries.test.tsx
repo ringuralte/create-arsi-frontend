@@ -12,7 +12,7 @@ import {
 
 import { isAuthenticationError } from './auth-error'
 import { parseGraphqlErrors } from './parse-graphql-errors'
-import { viewerQueryOptions } from './viewer-query'
+import { viewerQueryOptions } from './viewer-queries'
 
 // A stand-in for a screen that loads the signed-in user. Requests go through the real
 // transport; only `fetch` is replaced.

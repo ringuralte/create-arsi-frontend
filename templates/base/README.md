@@ -33,7 +33,7 @@ Run `pnpm codegen` after changing any `.graphql` file or `graphql(...)` operatio
 TypeScript operations can be colocated beside a feature or route. Generated files in `app/gql/`
 are included so the app typechecks before backend setup; do not edit them by hand.
 
-`app/lib/viewer-query.ts` demonstrates typed operations and forwarding the query signal.
+`app/lib/viewer-queries.ts` demonstrates typed operations and forwarding the query signal.
 `app/lib/graphql-client.ts` supports JSON, nested uploads and one CSRF refresh/retry.
 Its regression tests ship alongside it for reuse during upgrades.
 
