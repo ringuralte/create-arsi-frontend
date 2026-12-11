@@ -127,25 +127,25 @@ rule covers what the grep would have checked.
 
 **Interfaces:** consumes Task 1's rule id and allowed file names.
 
-- [ ] **Step 1: Rename and refactor the viewer query.** `pnpm verify:templates --routing
+- [x] **Step 1: Rename and refactor the viewer query.** `pnpm verify:templates --routing
   tanstack-router --ui mantine --output $S/t1` passes (lint includes the new rules).
-- [ ] **Step 2: AGENTS.md.** Replace the line at `templates/base/AGENTS.md:67` with a short block:
+- [x] **Step 2: AGENTS.md.** Replace the line at `templates/base/AGENTS.md:67` with a short block:
       every feature exports a key factory (`all`, `lists()`, `list(filters)`, `details()`,
       `detail(id)`) and `queryOptions` builders from `<feature>-queries.ts`; components call
       `useQuery(xOptions(...))`; mutations invalidate factory keys (`xKeys.lists()`, `xKeys.detail(id)`);
       keys include every API filter; lint rejects array keys elsewhere (`query-keys/no-inline-query-key`,
       `@tanstack/query/*`). Point to `app/features/projects/project-queries.ts` as the example.
-- [ ] **Step 3: Upgrade guide.** `### Adopt query-key factories`, in this order: (1) list inline
+- [x] **Step 3: Upgrade guide.** `### Adopt query-key factories`, in this order: (1) list inline
       keys with P5's grep (`grep -rnE "queryKey:\s*\[" app --include='*.ts' --include='*.tsx' | grep -vE -- '-(queries|keys)\.ts:'`, `src` if the app hasn't moved);
       (2) per feature, write the factory and `queryOptions` builders, then replace call sites and
       invalidations; (3) copy `lint/query-keys.js`, add the devDependency and the `jsPlugins` lines;
       (4) expect pnpm's unmet-peer warning for `typescript` from `@typescript-eslint/*` and an `eslint`
       install that nothing runs; (5) `pnpm lint` passes with no rule disabled. Section 2's
       `viewerQueryOptions()` mention points to the new file name.
-- [ ] **Step 4:** `pnpm test`, `pnpm lint`, `pnpm format:check` pass;
+- [x] **Step 4:** `pnpm test`, `pnpm lint`, `pnpm format:check` pass;
       `grep -rn "viewer-query\b\|viewer-query'" templates docs README.md` finds nothing outside
       `docs/superpowers/`.
-- [ ] **Step 5: Commit** `docs(agents): add the query-key convention (RIN-410)` (the rename can be
+- [x] **Step 5: Commit** `docs(agents): add the query-key convention (RIN-410)` (the rename can be
       its own `refactor(template): ...` commit if it reads better).
 
 ### Task 3: Full gate and bookkeeping

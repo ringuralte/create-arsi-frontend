@@ -90,15 +90,17 @@ Attach your authentication/maintenance policy through QueryCache/MutationCache c
 confirming the target routes exist. GraphQL authentication can arrive as HTTP 200 with errors;
 do not decide whether to retry or redirect solely from HTTP status.
 
-Clear user-scoped caches on logout or identity changes. Use specific query keys and targeted
-invalidation. The included `viewerQueryOptions()` forwards AbortSignal and shows typed results.
+Clear user-scoped caches on logout or identity changes. Use key factories and targeted
+invalidation ([Adopt query-key factories](#adopt-query-key-factories), section 6). The included
+`viewerQueryOptions()` (`app/lib/viewer-queries.ts`) forwards AbortSignal and shows typed results.
 The table's local Query example does not substitute for testing your real query/mutation flows.
 
 ## 3. Replace lint and formatting tooling
 
 Use the generated `.oxlintrc.json`, `.oxfmtrc.json`, scripts and lint-staged configuration.
-Run [Audit effects](#audit-effects) (section 6) before copying `.oxlintrc.json`: it turns three
-effect rules into errors, and most older apps have hits for all three.
+Run [Adopt query-key factories](#adopt-query-key-factories) and [Audit effects](#audit-effects)
+(section 6) before copying `.oxlintrc.json`: it turns inline query keys and three effect rules into
+errors, and most older apps have hits for all of them.
 Remove ESLint, Antfu, Prettier and their plugins/configs after checking which existing rules matter.
 Oxlint has native React, TypeScript and accessibility rules; this baseline does not load ESLint
 plugins through the JavaScript bridge. Oxfmt sorts imports and, for Tailwind paths, `cn`/`cva` classes.
@@ -265,6 +267,30 @@ The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and react
 Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
 for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.
 Avoid copying domain-specific state stores or rich-text/payment/media integrations into the baseline.
+
+### Adopt query-key factories
+
+The generated `.oxlintrc.json` loads two Oxlint JS plugins: `@tanstack/eslint-plugin-query`
+(`exhaustive-deps`, `prefer-query-options`) and the local `lint/query-keys.js`
+(`no-inline-query-key`). Together they reject a query key typed as an array outside
+`*-queries.ts` / `*-keys.ts`. Move existing apps over before copying the config:
+
+1. List the inline keys:
+   `grep -rnE "queryKey:\s*\[" app --include='*.ts' --include='*.tsx' | grep -vE -- '-(queries|keys)\.ts:'`.
+   Use `src` instead of `app` if the app hasn't moved its code yet.
+2. Per feature, write `<feature>-queries.ts` with a key factory (`all`, `lists()`, `list(filters)`,
+   `details()`, `detail(id)`) and `queryOptions` builders; compare
+   `app/features/projects/project-queries.ts`. Then replace the call sites
+   (`useQuery(xDetailOptions(id))`) and the invalidations (`xKeys.lists()`, `xKeys.detail(id)`).
+3. Copy `lint/query-keys.js`, add `@tanstack/eslint-plugin-query` to devDependencies, and copy
+   the `jsPlugins` entry and the three rules from `.oxlintrc.json`.
+4. Expect two install side effects: pnpm warns about an unmet `typescript` peer from
+   `@typescript-eslint/*` (the plugin runs fine on TypeScript 7), and `eslint` is installed as the
+   plugin's peer. Nothing runs ESLint; don't add an ESLint config.
+5. `pnpm lint` passes with no rule disabled.
+
+Oxlint JS plugins are alpha. If an Oxlint upgrade breaks them, check the Oxlint changelog before
+removing the `jsPlugins` entries; the grep in step 1 is the fallback check.
 
 ### Audit effects
 

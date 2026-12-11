@@ -64,7 +64,16 @@ routes or GraphQL operations.
   `useSearch()` / write it with `navigate({ search })`; on React Router, use nuqs parsers.
   Components shared across routes read URL state through a hook the routing layer provides
   (`app/hooks/use-project-filters.ts`).
-- Typed query keys include all API filters; reset page on filter changes, forward cancellation, and invalidate the affected list/detail keys after mutations.
+- Query keys come from key factories. Each feature exports a factory (`all`, `lists()`,
+  `list(filters)`, `details()`, `detail(id)`) and `queryOptions` builders from
+  `<feature>-queries.ts`; see `app/features/projects/project-queries.ts`. Components call
+  `useQuery(projectListOptions(...))`, never `useQuery({ queryKey: [...] })`.
+- Keys include every API filter. Reset the page on filter changes, forward cancellation, and after
+  a mutation invalidate the affected factory keys (`projectKeys.lists()`, `xKeys.detail(id)`).
+- Lint rejects an array `queryKey` outside `*-queries.ts` / `*-keys.ts`
+  (`query-keys/no-inline-query-key`, from `lint/query-keys.js`) and enforces
+  `@tanstack/query/exhaustive-deps` and `@tanstack/query/prefer-query-options`. Fix the code; don't
+  disable the rule.
 
 ## Data and errors
 
