@@ -21,7 +21,7 @@ generated lockfiles record each application's exact dependency resolution.
 | shadcn forms         | React Hook Form 7.92.0, @hookform/resolvers 7.0.10                               | shadcn starter screen                                                                 |
 | shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                                           | Calendar components                                                                   |
 | shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                                  | shadcn AppProviders                                                                   |
-| Lint/format          | Oxlint 1.97.0, tsrs 7.1.0-rc.2, Oxfmt 0.81.0                                     | Base `.oxlintrc.json` / `.oxfmtrc.json`                                               |
+| Lint/format          | Oxlint 1.97.0, tsrs 7.1.0-rc.2, Oxfmt 0.82.0                                     | Base `.oxlintrc.json` / `.oxfmtrc.json`                                               |
 | Tests/hooks          | Vitest 5.1.2, Husky 9.1.7, lint-staged 17.6.3, commitlint 21.3.0                 | Base package and shipped tests                                                        |
 | Component tests      | Testing Library 16.3.3, user-event 14.6.14, jest-dom 8.0.0, jsdom 31.0.1         | `app/test/` (base, routing `render.tsx`, UI `test-providers.tsx`)                     |
 | End-to-end tests     | Playwright 1.65.2, Chromium, fake Sanctum/Lighthouse API (local only, not in CI) | Base `e2e/`, `playwright.config.ts`                                                   |
