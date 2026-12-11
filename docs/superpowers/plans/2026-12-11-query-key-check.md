@@ -86,7 +86,7 @@ rule covers what the grep would have checked.
 - Produces: rule ids `query-keys(no-inline-query-key)`, `@tanstack/query(exhaustive-deps)`,
   `@tanstack/query(prefer-query-options)` (codes as oxlint prints them in JSON; confirm in Step 2).
 
-- [ ] **Step 1: Fixtures and failing tests.** Fixtures (each a few lines of TSX/TS):
+- [x] **Step 1: Fixtures and failing tests.** Fixtures (each a few lines of TSX/TS):
   - `inline-use-query.tsx`: `useQuery({ queryKey: ['thing', id], queryFn })` → expects both
     `prefer-query-options` and `no-inline-query-key` errors.
   - `inline-options.tsx`: `queryOptions({ queryKey: ['thing'], queryFn: () => get(id) })` → expects
@@ -101,18 +101,18 @@ rule covers what the grep would have checked.
   Assertions use `toContainEqual(expect.objectContaining({ code, severity: 'error' }))` as the S2
   test does, and `toEqual([])` for the clean fixtures.
 
-- [ ] **Step 2:** `pnpm test tests/query-key-rules.test.js` fails (no plugin configured yet). Note
+- [x] **Step 2:** `pnpm test tests/query-key-rules.test.js` fails (no plugin configured yet). Note
       the exact `code` strings oxlint prints and fix the assertions if they differ.
-- [ ] **Step 3:** Add `@tanstack/eslint-plugin-query@^5.108.7` to the root and base devDependencies
+- [x] **Step 3:** Add `@tanstack/eslint-plugin-query@^5.108.7` to the root and base devDependencies
       (`pnpm add -D` at the root; edit the base `package.json` by hand, keeping its order). Write
       `templates/base/lint/query-keys.js` (ESM default export `{ meta: { name: 'query-keys' }, rules }`,
       one rule; message: `Build query keys with a key factory in a *-queries.ts file.`). In
       `templates/base/.oxlintrc.json` add
       `"jsPlugins": ["@tanstack/eslint-plugin-query", "./lint/query-keys.js"]` and set the three rules
       to `"error"`. Move `lintFixture` into `tests/lint-fixture.js` and use it from both tests.
-- [ ] **Step 4:** `pnpm test` passes (both lint-rule test files and the rest). `pnpm lint` and
+- [x] **Step 4:** `pnpm test` passes (both lint-rule test files and the rest). `pnpm lint` and
       `pnpm format:check` pass.
-- [ ] **Step 5: Commit** `feat(lint): reject inline query keys in generated apps (RIN-410)`.
+- [x] **Step 5: Commit** `feat(lint): reject inline query keys in generated apps (RIN-410)`.
 
 ### Task 2: Template code and the written convention
 

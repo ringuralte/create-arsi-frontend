@@ -32,9 +32,13 @@ describe('generated applications', () => {
         expect(packages['oxlint-tsgolint']).toBeUndefined()
         expect(packages.oxfmt).toBeDefined()
         expect(packages.typescript).toMatch(/7\./)
+        expect(packages['@tanstack/eslint-plugin-query']).toBeDefined()
+        // The TanStack Query rules run through Oxlint jsPlugins; ESLint itself is never configured.
         expect(
-          Object.keys(packages).filter((name) =>
-            /eslint|prettier|antfu|radix|apollo-client|@apollo\/client/.test(name)
+          Object.keys(packages).filter(
+            (name) =>
+              name !== '@tanstack/eslint-plugin-query' &&
+              /eslint|prettier|antfu|radix|apollo-client|@apollo\/client/.test(name)
           )
         ).toEqual([])
         expect(Boolean(packages['@mantine/core'])).toBe(ui === 'mantine')
@@ -94,9 +98,13 @@ describe('generated applications', () => {
           expect(ignorePatterns).toEqual(expect.arrayContaining(['.agents/**', '.claude/**']))
         }
         // Generated shadcn components break a few React and a11y rules; they are vendored code.
-        const { overrides } = JSON.parse(
+        const { overrides, jsPlugins } = JSON.parse(
           await readFile(path.join(targetDir, '.oxlintrc.json'), 'utf8')
         )
+        // Each local jsPlugins entry must ship with the app, or lint fails to start.
+        for (const plugin of jsPlugins.filter((entry) => entry.startsWith('.'))) {
+          await expect(access(path.join(targetDir, plugin))).resolves.toBeUndefined()
+        }
         expect(overrides).toContainEqual(
           expect.objectContaining({ files: expect.arrayContaining(['app/components/ui/**']) })
         )

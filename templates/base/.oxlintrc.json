@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["oxc", "typescript", "unicorn", "react", "jsx-a11y"],
+  "jsPlugins": ["@tanstack/eslint-plugin-query", "./lint/query-keys.js"],
   "categories": {
     "correctness": "error"
   },
@@ -11,7 +12,10 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "react/no-deriving-state-in-effects": "error",
-    "typescript/no-explicit-any": "error"
+    "typescript/no-explicit-any": "error",
+    "@tanstack/query/exhaustive-deps": "error",
+    "@tanstack/query/prefer-query-options": "error",
+    "query-keys/no-inline-query-key": "error"
   },
   "ignorePatterns": [
     "app/gql/**",
