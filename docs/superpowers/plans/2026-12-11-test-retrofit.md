@@ -66,12 +66,12 @@ final harness and apps migrate once.
 - Modify: `scripts/verify-templates.js:53` (`['run', 'test']` → `['run', 'test:coverage']`)
 - Modify: `docs/stack.md` (add `@vitest/coverage-v8`)
 
-- [ ] **Step 1: Failing test.** In `tests/scaffold.test.js`, where the pnpm scaffold checks
+- [x] **Step 1: Failing test.** In `tests/scaffold.test.js`, where the pnpm scaffold checks
       `pkg.scripts['test:e2e']`, add
       `expect(pkg.scripts['test:coverage']).toBe('vitest run --coverage')` and
       `expect(pkg.devDependencies['@vitest/coverage-v8']).toBe(pkg.devDependencies.vitest)`.
       Run `pnpm test tests/scaffold.test.js`: FAIL.
-- [ ] **Step 2:** Add the script and the dependency. Add to `vitest.config.ts`:
+- [x] **Step 2:** Add the script and the dependency. Add to `vitest.config.ts`:
 
   ```ts
   // Report only: `pnpm test:coverage` prints a summary and writes coverage/index.html.
@@ -83,11 +83,11 @@ final harness and apps migrate once.
   },
   ```
 
-- [ ] **Step 3:** Switch `ci.yml` and `verify-templates.js` to `test:coverage`. Add
+- [x] **Step 3:** Switch `ci.yml` and `verify-templates.js` to `test:coverage`. Add
       `@vitest/coverage-v8` to `docs/stack.md`. Check that `pnpm check:versions` knows the new
       package (add it if the script keeps its own list).
-- [ ] **Step 4:** `pnpm test`, `pnpm lint`, `pnpm format:check` pass.
-- [ ] **Step 5: Commit** `feat(template): report coverage with test:coverage (RIN-411)`.
+- [x] **Step 4:** `pnpm test`, `pnpm lint`, `pnpm format:check` pass.
+- [x] **Step 5: Commit** `feat(template): report coverage with test:coverage (RIN-411)`.
 
 ### Task 2: Manual e2e workflow
 
@@ -98,8 +98,8 @@ final harness and apps migrate once.
 - Modify: `tests/scaffold.test.js` (pnpm: `e2e.yml` exists, has `workflow_dispatch`, no `push`;
   npm/Yarn: neither workflow contains `pnpm`)
 
-- [ ] **Step 1: Failing tests** for the assertions above. Run: FAIL (file missing).
-- [ ] **Step 2:** Write `e2e.yml`:
+- [x] **Step 1: Failing tests** for the assertions above. Run: FAIL (file missing).
+- [x] **Step 2:** Write `e2e.yml`:
 
   ```yaml
   name: End-to-end tests
@@ -131,10 +131,10 @@ final harness and apps migrate once.
             retention-days: 14
   ```
 
-- [ ] **Step 3:** In `bin/scaffold.js`, move the workflow rewrite into a loop over `ci.yml` and
+- [x] **Step 3:** In `bin/scaffold.js`, move the workflow rewrite into a loop over `ci.yml` and
       `e2e.yml`. Add one rule for the new line: `pnpm exec ` → `npx ` (npm) or `yarn ` (Yarn).
-- [ ] **Step 4:** `pnpm test` passes. Read a generated npm `e2e.yml` and a Yarn one by eye.
-- [ ] **Step 5: Commit** `feat(template): add a manual end-to-end workflow (RIN-411)`.
+- [x] **Step 4:** `pnpm test` passes. Read a generated npm `e2e.yml` and a Yarn one by eye.
+- [x] **Step 5: Commit** (with 2b, one commit) `feat(template): add a manual e2e workflow and save Actions minutes (RIN-411)`.
 
 ### Task 2b: Save Actions minutes (user, 2026-12-11)
 
@@ -148,11 +148,11 @@ is the main cost, not the manual e2e workflow.
 - Modify: `bin/scaffold.js` (rewrite `pre-push` for npm and Yarn, like the workflows)
 - Modify: `tests/scaffold.test.js`
 
-- [ ] **Step 1: Failing tests.** pnpm scaffold: `ci.yml` pushes only to `dev`, `main`, `master`,
+- [x] **Step 1: Failing tests.** pnpm scaffold: `ci.yml` pushes only to `dev`, `main`, `master`,
       `staging` and `production`; has `concurrency` with `cancel-in-progress: true`; has
       `paths-ignore` with `**/*.md` and `docs/**` on both triggers. `.husky/pre-push` exists and runs
       `pnpm test`. npm/Yarn scaffolds: `pre-push` doesn't contain `pnpm`.
-- [ ] **Step 2:** Change `ci.yml`:
+- [x] **Step 2:** Change `ci.yml`:
 
   ```yaml
   on:
@@ -167,11 +167,14 @@ is the main cost, not the manual e2e workflow.
     cancel-in-progress: true
   ```
 
-- [ ] **Step 3:** Add `.husky/pre-push` with `pnpm test` (unit and component tests only; e2e stays
-      manual). Rewrite it for npm and Yarn in `bin/scaffold.js`.
-- [ ] **Step 4:** `pnpm test` passes. In a generated app, `git push` to a local bare remote runs the
+- [x] **Step 3:** Add `.husky/pre-push` with `pnpm test` (unit and component tests only; e2e stays
+      manual). `bin/scaffold.js` writes it per package manager next to the other hooks.
+- [x] **Step 4:** `pnpm test` passes. In a generated app, `git push` to a local bare remote runs the
       tests, and a failing test stops the push.
-- [ ] **Step 5: Commit** `feat(template): run CI on main branches only and test before push (RIN-411)`.
+- [x] **Step 5:** Committed with Task 2.
+      Proof (2026-12-11): in a generated tanstack-router app, a push with passing tests went
+      through (83 tests); a push with a failing test stopped with `husky - pre-push script failed`
+      and the bare remote kept the previous commit.
 - [ ] **Step 6:** The guide's T4/CI text (Task 3) names the fallbacks if minutes still run out: a
       self-hosted runner (private repos only), or making a repo public.
 
@@ -208,14 +211,20 @@ Contents of the new section, one subsection per rung:
 
 ### Task 4: Verify the matrix
 
-- [ ] **Step 1:** `pnpm verify:templates --output <scratch>/s4` (all 18; each now runs
+- [x] **Step 1:** `pnpm verify:templates --output <scratch>/s4` (all 18; each now runs
       `test:coverage`). Expected: all pass, and each log has a coverage summary.
-- [ ] **Step 2:** `pnpm verify:browser <scratch>/s4`.
-- [ ] **Step 3:** For one app per routing (`basic-spa-tailwind-spa`, `rr-graphql-rq-mantine-spa`,
+- [x] **Step 2:** `pnpm verify:browser <scratch>/s4`.
+- [x] **Step 3:** For one app per routing (`basic-spa-tailwind-spa`, `rr-graphql-rq-mantine-spa`,
       `rr-fs-graphql-rq-shadcn-tailwind-ssr`, `tanstack-router-mantine-spa`), with no `.env`, run
       `CI=1 pnpm run test:e2e`. Expected: all pass.
-- [ ] **Step 4:** `pnpm verify:templates --package-manager npm --routing basic-spa --ui tailwind`.
-- [ ] **Step 5: Commit** the plan's ticks: `docs(plan): record S4 verification (RIN-411)`.
+- [x] **Step 4:** `pnpm verify:templates --package-manager npm --routing basic-spa --ui tailwind`.
+- [x] **Step 5: Commit** the plan's ticks: `docs(plan): record S4 verification (RIN-411)`.
+
+Results (2026-12-11; `/tmp` was out of inodes from older matrix runs, so output went to
+`~/.cache/arsi-s4-matrix`): 18/18 pass, each log has a coverage summary (tanstack-router-mantine:
+81% lines). `verify:browser` passes. `CI=1 pnpm run test:e2e` with no `.env`: 4/4 apps pass (4 tests
+each) and write `playwright-report/`, so the fake API's fallback origin matches the build's. npm
+basic-spa-tailwind passes with coverage. Yarn not run (no Yarn here, as in S3).
 
 ### Task 5: The workflow on GitHub (needs the user)
 
