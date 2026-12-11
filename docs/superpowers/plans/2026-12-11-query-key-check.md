@@ -150,16 +150,16 @@ rule covers what the grep would have checked.
 
 ### Task 3: Full gate and bookkeeping
 
-- [ ] **Step 1:** `pnpm lint && pnpm format:check && pnpm test && pnpm test:types` pass.
-- [ ] **Step 2:** `pnpm verify:templates --output $S/matrix` prints 18 `PASS` lines. On a failure,
+- [x] **Step 1:** `pnpm lint && pnpm format:check && pnpm test && pnpm test:types` pass.
+- [x] **Step 2:** `pnpm verify:templates --output $S/matrix` prints 18 `PASS` lines. On a failure,
       read `$S/matrix/<app>.log`; for a test-file hit apply Review Focus 2.
-- [ ] **Step 3: CI proof.** In one generated app (`$S/matrix/<any>`), add an inline
+- [x] **Step 3: CI proof.** In one generated app (`$S/matrix/<any>`), add an inline
       `useQuery({ queryKey: ['x'], queryFn })` to a component and confirm `pnpm run lint` (the CI
       step) exits non-zero with `no-inline-query-key`. Revert it.
-- [ ] **Step 4: npm check.** `verify:package` only uses pnpm, so scaffold one app with
+- [x] **Step 4: npm check.** `verify:package` only uses pnpm, so scaffold one app with
       `node bin/cli.js --package-manager npm` (answer the other prompts with defaults, or pass their
       flags) into `$S/npm-app`, and confirm `npm install` and `npm run lint` succeed.
-- [ ] **Step 5:** Tick S3 in `docs/superpowers/plans/2026-12-11-portfolio-alignment.md`. Commit
+- [x] **Step 5:** Tick S3 in `docs/superpowers/plans/2026-12-11-portfolio-alignment.md`. Commit
       `docs(plan): record S3 (RIN-410)`.
 - [ ] **Step 6:** Linear: comment on RIN-410 with the branch, last commit and matrix result; tick
       its checklist (the fallback step is marked not needed, with the reason). Ask the user before

@@ -221,11 +221,15 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       Done 2026-12-11 on branch `feat/effect-policy` (task plan `2026-12-11-effect-policy.md`):
       18/18 apps pass, and `tests/effect-rules.test.js` proves the fixtures. Ships with the next
       patch release.
-- [ ] **S3 Query-key convention and check.** Add B5's factory rule to the base `AGENTS.md` and the
+- [x] **S3 Query-key convention and check.** Add B5's factory rule to the base `AGENTS.md` and the
       upgrade guide. Spike: load `@tanstack/eslint-plugin-query` through Oxlint `jsPlugins` (alpha,
       not semver), with `@tanstack/query/exhaustive-deps` and `@tanstack/query/prefer-query-options`
       set to `error`. Adopt it if it runs on the 18 apps without crashes. Otherwise ship P5's grep as a
       `lint:query-keys` script. _Done when_ one of the two runs in the generated CI.
+      Done 2026-12-11 on branch `feat/query-keys` (task plan `2026-12-11-query-key-check.md`): the
+      plugin plus a local `query-keys/no-inline-query-key` rule run in `pnpm lint`; 18/18 apps pass
+      and an inline key fails a generated app's lint. No grep script needed. Ships with the next
+      patch release.
 - [ ] **S4 Testing for existing apps.** Add an upgrade-guide section, "Add tests to an existing app"
       (T0–T4: what to copy, what to write first). Add a `test:coverage` script with
       `@vitest/coverage-v8` (report only). Add an optional `e2e.yml` workflow (`workflow_dispatch`)
