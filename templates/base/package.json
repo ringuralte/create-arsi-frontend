@@ -21,6 +21,7 @@
     "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
     "codegen": "graphql-codegen --config codegen.ts",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "pnpm run build && playwright test",
     "test:watch": "vitest"
   },
@@ -52,6 +53,7 @@
     "tsrs": "^7.1.0-rc.2",
     "oxfmt": "^0.82.0",
     "vitest": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "@commitlint/cli": "^21.3.0",

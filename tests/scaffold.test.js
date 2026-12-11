@@ -84,6 +84,16 @@ describe('generated applications', () => {
           expect.arrayContaining(['fixtures.ts', 'fake-api.ts', 'home.spec.ts'])
         )
         expect(pkg.scripts['test:e2e']).toContain('playwright test')
+        // Coverage is report only: the CI log shows it, no threshold fails a build.
+        expect(pkg.scripts['test:coverage']).toBe('vitest run --coverage')
+        expect(packages['@vitest/coverage-v8']).toBe(packages.vitest)
+        const vitestConfig = await readFile(path.join(targetDir, 'vitest.config.ts'), 'utf8')
+        expect(vitestConfig).toContain("provider: 'v8'")
+        expect(vitestConfig).not.toContain('thresholds')
+        const workflows = path.join(targetDir, '.github/workflows')
+        expect(await readFile(path.join(workflows, 'ci.yml'), 'utf8')).toContain(
+          'pnpm run test:coverage'
+        )
         const tsconfig = JSON.parse(await readFile(path.join(targetDir, 'tsconfig.json'), 'utf8'))
         expect(tsconfig.include).toEqual(expect.arrayContaining(['e2e', 'playwright.config.ts']))
         expect(packages['@testing-library/react']).toBeDefined()

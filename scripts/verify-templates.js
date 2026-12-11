@@ -50,7 +50,7 @@ for (const { value: routing } of routingOptions) {
               ],
           ['run', 'format:check'],
           ['run', 'lint'],
-          ['run', 'test'],
+          ['run', 'test:coverage'],
           ['run', 'build'],
         ]
         for (const [index, command] of commands.entries()) {

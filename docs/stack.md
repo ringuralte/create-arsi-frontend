@@ -22,7 +22,7 @@ generated lockfiles record each application's exact dependency resolution.
 | shadcn dates         | React DayPicker 10.0.2, date-fns 4.4.0                                           | Calendar components                                                                   |
 | shadcn themes/toasts | next-themes 0.4.6, Sonner 2.0.8                                                  | shadcn AppProviders                                                                   |
 | Lint/format          | Oxlint 1.97.0, tsrs 7.1.0-rc.2, Oxfmt 0.82.0, TanStack Query lint 5.108.7        | Base `.oxlintrc.json` (jsPlugins, alpha) / `.oxfmtrc.json`                            |
-| Tests/hooks          | Vitest 5.1.2, Husky 9.1.7, lint-staged 17.7.0, commitlint 21.3.0                 | Base package and shipped tests                                                        |
+| Tests/hooks          | Vitest 5.1.2 (+ coverage-v8), Husky 9.1.7, lint-staged 17.7.0, commitlint 21.3.0 | Base package and shipped tests                                                        |
 | Component tests      | Testing Library 16.3.3, user-event 14.6.14, jest-dom 8.0.0, jsdom 31.0.1         | `app/test/` (base, routing `render.tsx`, UI `test-providers.tsx`)                     |
 | End-to-end tests     | Playwright 1.65.2, Chromium, fake Sanctum/Lighthouse API (local only, not in CI) | Base `e2e/`, `playwright.config.ts`                                                   |
 
