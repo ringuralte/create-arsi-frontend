@@ -187,6 +187,6 @@ release (see Decisions).
       (`grep -c PASS` on its output prints `18`). On a failure, read `$S/matrix/<app>.log`.
 - [x] **Step 3:** Tick S2 in `docs/superpowers/plans/2026-12-11-portfolio-alignment.md` and its B6
       line's "(after S2)" stays accurate. Commit `docs(plan): record S2 (RIN-409)`.
-- [ ] **Step 4:** Linear: comment on RIN-409 with the branch, last commit and matrix result; tick its
+- [x] **Step 4:** Linear: comment on RIN-409 with the branch, last commit and matrix result; tick its
       checklist. Ask the user before merging to `master` and before any push.
-- [ ] **Step 5:** After the merge: move RIN-409 to Done, delete `$S`.
+- [x] **Step 5:** After the merge: move RIN-409 to Done, delete `$S`.
