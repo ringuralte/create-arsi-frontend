@@ -185,10 +185,10 @@ reproduced; if it comes back, start with `DEBUG=pw:webserver` and the worker tea
   apps use the helper in their own client and in direct uploads, for example website-cyma's tiptap
   upload and web-bumro's customer chat. The 8 apps on the starter client already don't.)
 
-- [ ] **Step 1:** Write the changes. `grep -rn "stubFetch\|graphqlData\|isOperation" templates docs`
+- [x] **Step 1:** Write the changes. `grep -rn "stubFetch\|graphqlData\|isOperation" templates docs`
       prints nothing outside the plan files.
-- [ ] **Step 2:** `pnpm lint`, `pnpm format:check`, `pnpm test` pass.
-- [ ] **Step 3: Commit** `docs(template): document the MSW harness and backend adapter (RIN-455)`.
+- [x] **Step 2:** `pnpm lint`, `pnpm format:check`, `pnpm test` pass.
+- [x] **Step 3: Commit** `docs(template): document the MSW harness and backend adapter (RIN-455)`.
 
 ### Task 5: Verify and record
 

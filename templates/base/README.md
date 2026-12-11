@@ -61,7 +61,9 @@ fresh clone needs nothing extra. TanStack skills come with `node_modules` and ar
 - `app/graphql/update-profile.ts`: tagged TypeScript operation; `viewer.graphql` shows the other supported format.
 - `app/components/app-providers.tsx`: theme and UI providers.
 - `app/lib/query-client.ts`: retry policy and isolated QueryClient factory.
-- `app/lib/parse-graphql-errors.ts`: Laravel validation messages and GraphQL errors.
+- `app/lib/parse-graphql-errors.ts`: field validation messages and GraphQL errors.
+- `app/lib/backend/laravel.ts`: every Laravel rule the frontend needs (Sanctum CSRF, Lighthouse errors).
+- `app/test/`: the MSW test network (`server.ts`, default `handlers.ts`) and outcome builders (`responses.ts`).
 
 Queries retry bounded transient failures; mutations are not automatically retried except
 for the transport's single CSRF-expiry recovery. Authentication redirects are application

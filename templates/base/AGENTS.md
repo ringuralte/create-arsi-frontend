@@ -86,6 +86,9 @@ routes or GraphQL operations.
 - Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
 - The project CRUD example uses an in-memory API scoped to the app QueryClient. Replace it with typed GraphQL calls for real data; do not promote its data store to a server singleton.
 - Keep redirects, business roles and UI notifications out of the transport.
+- Backend rules live in one adapter, `app/lib/backend/laravel.ts` (Sanctum CSRF cookie and 419
+  refresh, Lighthouse session and validation shapes). Don't read `XSRF-TOKEN`, check for 419 or
+  match `Unauthenticated.` anywhere else; import from the adapter.
 - Use `isAuthenticationError` (`app/lib/auth-error.ts`) to decide a session has expired.
   Lighthouse sends `Unauthenticated.` with HTTP 200; a 419 after the transport's CSRF retry, a
   403, a 500 or a network failure is not a reason to sign the user out.
@@ -136,19 +139,23 @@ routes or GraphQL operations.
   gives a screen a fresh `QueryClient`, the UI providers in test mode and a router stub, and
   returns `searchParams()` to assert what the screen wrote to the URL. On TanStack Router pass
   the route's schema as `validateSearch` so `useSearch()` sees typed values.
-- Fake the network with `stubFetch` so requests still go through the real transport. Branch on
-  the operation with `isOperation(request, 'Viewer')` and answer with `graphqlData` or
-  `graphqlError` (Lighthouse sends errors such as `Unauthenticated.` with HTTP 200). A request
-  the stub does not answer fails the test. Tests see the API at `http://api.test`.
+- MSW fakes the network, so requests still go through the real transport. Default answers live
+  in `app/test/handlers.ts`; add the queries most screens send there once. Override one for a
+  test with `server.use(api.query(ViewerDocument, () => HttpResponse.json({ data: ... })))`.
+  Handlers take codegen documents, so a wrong response shape fails `typecheck`. A request no
+  handler answers fails the test. Tests see the API at `http://api.test`.
+- Name outcomes with the builders from `~/test`: `sessionExpired()`, `validationError({ 'input.email':
+  'Taken' })`, `forbidden()`, `serverError()`, `graphqlError(message)`. Don't write the backend's
+  error format in a test; only `app/test/responses.ts` and `app/lib/backend/` know it.
 - Avoid `vi.mock` on modules whose mocks reject: under Vitest 5 a caught rejection from such a
-  mock still fails the test. Stub `fetch` instead.
+  mock still fails the test. Answer with an MSW handler instead.
 - Query by role and label, not test IDs. Start with `await screen.findBy...`, since queries and
   TanStack Router render asynchronously.
 - When you add an app provider, add it to `app/test/test-providers.tsx` too, and reset any
   module-global UI state (toasts, notifications) in its `resetUiState`.
 - End-to-end tests live in `e2e/` and import `test` from `e2e/fixtures.ts`, which installs the
-  stateful fake API (`e2e/fake-api.ts`: Sanctum CSRF cookie and 419, session cookie, Lighthouse
-  `Unauthenticated.`) for every test. Register what a flow needs with `api.handle(name, ...)`;
+  stateful fake API (`e2e/fake-api.ts`: session cookie, `sessionExpired()` answers, and Laravel
+  Sanctum's CSRF cookie and 419) for every test. Register what a flow needs with `api.handle(name, ...)`;
   an unregistered operation fails the test. `e2e/fake-api.spec.ts` shows the fake's behavior;
   delete it once real flows cover sign-in and session expiry. Use them for what component tests
   replace: the real router, URL state across reloads, and whole journeys. They are not part of

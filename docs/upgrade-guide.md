@@ -13,9 +13,11 @@ For older React Router SPAs, use `--routing basic-spa`.
 
 ## 1. Replace the buggy transport first
 
-Copy `templates/base/app/lib/graphql-client.ts`, its colocated test suite and `base-url.ts`.
-The transport only imports `base-url.ts` locally; it does not depend on the old cookie extractor,
-Mantine, Sonner, route guards, or application-specific utilities. Install compatible
+Copy `templates/base/app/lib/graphql-client.ts`, its colocated test suite, `base-url.ts` and the
+backend adapter `app/lib/backend/laravel.ts` with its test. The adapter holds every Laravel rule the
+frontend needs: Sanctum's CSRF cookie URL, header and 419 refresh, and Lighthouse's session-expired
+and validation shapes. The transport imports only `base-url.ts` and the adapter; it does not depend
+on the old cookie extractor, Mantine, Sonner, route guards, or application-specific utilities. Install compatible
 `graphql-request`, `graphql`, `@graphql-typed-document-node/core` and Vitest from the base manifest.
 
 Configure both URLs explicitly. The old starter ignored `VITE_BASE_GRAPHQL_URL` and appended
@@ -60,9 +62,29 @@ pnpm exec vitest run app/lib/graphql-client.test.ts
 pnpm typecheck
 ```
 
+Delete `extract-xsrf-from-cookie.ts` (or `extract-xsrf-token-from-cookie.ts`). The client reads
+and decodes `XSRF-TOKEN` on every request, so hand-built `fetch` calls that read the cookie, usually
+file uploads (editor image uploads, gallery photos, chat attachments), should send their GraphQL
+upload mutation through the client instead. If a call truly can't use the client, import
+`readXsrfToken` and `XSRF_HEADER` from `app/lib/backend/laravel.ts`; don't keep a second reader.
+
 Check nested upload resubmission, HTTP 422/503, session expiry, logout/login, and abandoned queries
 against your actual backend before releasing. The shipped test suite covers the transport contract;
 it cannot establish your server's cookie/CORS/session configuration.
+
+### Apps that already use MSW 2
+
+The starter's tests use MSW 3 (`app/test/server.ts`, `handlers.ts`, `responses.ts`). Moving from
+MSW 2 changes three things:
+
+- Imports move to entrypoints: `http` and `HttpResponse` from `msw/http`, `graphql` from
+  `msw/graphql`. `setupServer` stays in `msw/node`.
+- GraphQL handlers hang off a link: `graphql.link(url).query(Document, resolver)` replaces
+  `graphql.query(...)`. Pass the codegen document, not the operation name, so responses are typed.
+- `onUnhandledRequest` is now `onUnhandledFrame`, and calling `listen()` twice throws.
+
+Replace `stubFetch` tests the same way: answer in `handlers.ts` once, override per test with
+`server.use(api.query(Document, () => sessionExpired()))`, and drop `isOperation` branches.
 
 ### SSR authentication
 
@@ -355,7 +377,8 @@ current-user query may instead return null. QueryCache/MutationCache callbacks c
 maintenance or delegate to a session handler; feature mutation hooks own inline validation and
 notifications. Preserve each application's opt-out policy for background requests.
 
-Decide "signed out" with `isAuthenticationError` from `app/lib/auth-error.ts`: HTTP 401,
+Decide "signed out" with `isAuthenticationError` from `app/lib/auth-error.ts` (it re-exports the
+backend adapter's rule): HTTP 401,
 Lighthouse's `Unauthenticated.` (HTTP 200), or an `UNAUTHENTICATED` code or `authentication`
 category. A 419 that survives the CSRF retry, a 403, a 500, a network failure or an abort is not
 an authentication verdict and must not log the user out. Route guards that run outside React
