@@ -192,9 +192,24 @@ reproduced; if it comes back, start with `DEBUG=pw:webserver` and the worker tea
 
 ### Task 5: Verify and record
 
-- [ ] **Step 1:** `pnpm verify:templates --output ~/.cache/arsi-rin455` (all 18), then
+- [x] **Step 1:** `pnpm verify:templates --output ~/.cache/arsi-rin455` (all 18), then
       `pnpm verify:browser ~/.cache/arsi-rin455`.
-- [ ] **Step 2:** `grep -rlnE "Unauthenticated|sanctum|Sanctum|Lighthouse|419|XSRF" templates` lists
+- [x] **Step 2:** `grep -rlnE "Unauthenticated|sanctum|Sanctum|Lighthouse|419|XSRF" templates` lists
       only `backend/laravel*`, `graphql-client*`, `e2e/fake-api*` and docs.
-- [ ] **Step 3:** Tick this plan, comment on RIN-455 with results and the next step (RIN-411's
+- [x] **Step 3:** Tick this plan, comment on RIN-455 with results and the next step (RIN-411's
       guide). Commit `docs(plan): record RIN-455 verification`.
+
+Results (2026-12-11): 18/18 pass (`~/.cache/arsi-rin455`). `verify:browser` passes. The Laravel-term
+search lists `backend/laravel*`, `graphql-client*`, `e2e/fake-api*`, plus `app/test/responses.ts`
+(the builder file, by design) and `query-client.test.ts` (419 is one of seven HTTP statuses in a
+generic no-retry check). No screen or component test names a Laravel concept.
+
+Slow e2e runs, not reproduced: the first `verify:browser` after the matrix took about 2.3 minutes
+per app (each test about 1 s; the time was outside the tests), as did the first two `test:e2e` runs
+in the Task 2 app. Ruled out: a cold Playwright transform cache (4 s), leftover processes (none),
+the shared `responses.ts` import (fast with a local copy too), and "first run in a fresh app" (a
+fresh app right after its build took 3.8 s). The identical `verify:browser` command then took 22 s
+in total, and 8 runs in all were fast. Treated as environmental (machine busy after the matrix). If
+it returns, run with `DEBUG='pw:webserver,pw:browser*,pw:test:worker*'` piped through a timestamp
+and look for the gap.
+
