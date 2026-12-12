@@ -133,21 +133,44 @@ restart the process manager.
 - [ ] **Step 2:** `pnpm format:check` passes.
 - [ ] **Step 3: Commit** `docs(upgrade): move from Volta to .node-version (RIN-412)`.
 
-### Task 5: The user's machine (user steps; Claude assists)
+### Task 5: Remove Volta from the user's machine (user steps; Claude assists)
 
-Order matters: Volta also provides global CLIs, so remove it last.
+When: right after this branch merges, before the 3.0.4 refresh. Nothing in the starter needs it,
+but the 3.0.4 checks then run on mise's Node. Volta also provides global CLIs, so it goes last.
 
 - [ ] **Step 1 (user):** `curl -fsSL https://mise.run/zsh | sh`, open a new shell, `mise --version`.
 - [ ] **Step 2 (user):** `mise settings add idiomatic_version_file_enable_tools node` and
       `mise use -g node@26.15.0`.
-- [ ] **Step 3 (user, Claude lists commands):** reinstall the global CLIs still in use under mise's
-      Node (`npm install -g <package>` per package, or `mise use -g npm:<package>`). At least
-      `ccstatusline` (Claude Code status line), `codex`, `@typescript/native-preview` (`tsgo`).
+- [ ] **Step 3 (user, Claude checks each):** reinstall every global CLI from `volta list all`
+      (2026-12-12) as its own mise tool, so it survives Node upgrades (`mise use -g npm:<package>`):
+
+      | Command(s) | Package (Volta version) | Note |
+      |---|---|---|
+      | `ccstatusline` | `ccstatusline` (2.2.22) | Claude Code status line: check it still renders |
+      | `codex` | `@openai/codex` (0.155.1) | |
+      | `codex-auth` | `@loongphy/codex-auth` (0.2.10) | |
+      | `tsgo` | `@typescript/native-preview` (7.0.0-dev.20260707.2) | |
+      | `ccr` | `@musistudio/claude-code-router` (1.0.65) | |
+      | `auggie` | `@augmentcode/auggie` (0.9.1) | |
+      | `ncu`, `npm-check-updates` | `npm-check-updates` (17.1.13) | |
+      | `astro-ls` | `@astrojs/language-server` (2.8.4) | |
+      | `tsc`, `tsserver` | `typescript` (5.3.3) | Old pin: ask the user whether to keep it, take latest, or drop it |
+      | `note` | `node1` (1.0.0) | Unknown package: ask the user before reinstalling |
+
+      Volta also holds 16 Node versions (16.20.2 to 26.15.0). Don't copy them over: mise installs a
+      version the first time a project's `.node-version` asks for it.
+
 - [ ] **Step 4 (user):** remove `VOLTA_HOME` and `$VOLTA_HOME/bin` from `~/.zshrc`, open a new shell,
-      check `which node` is mise's and `node --version` is 26.15.0. Then delete `~/.volta`.
-- [ ] **Step 5:** In a project still on Volta's pin (for example one with `"volta": { "node":
-      "24.12.0" }`), note what mise picks; the guide says to add `.node-version` at that app's
-      alignment.
+      check `which node` is mise's, `node --version` is 26.15.0, and every command in the table runs.
+      Then delete `~/.volta`.
+- [ ] **Step 5:** mise ignores the `volta` field in `package.json`, so an app with only a Volta pin
+      now gets the global 26.15.0 locally. Fine for apps being aligned to 26. For a dormant app on old
+      Node (for example cms-vanglaini on 16), add a `.node-version` before working on it.
+
+Servers are not part of this task. Each app's Linear issue has a comment saying what its server
+needs (2026-12-12): pm2 through Volta for RIN-415, 418, 420, 434, 435, 439, 443, 448; building on
+the server for RIN-429 and 440; release scripts for RIN-414; to check by hand for RIN-417, 436,
+437, 438, 441, 446, 447. Static-only apps and Docker images need nothing.
 
 ### Task 6: Verify
 
