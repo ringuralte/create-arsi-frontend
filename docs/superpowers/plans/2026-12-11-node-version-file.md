@@ -142,20 +142,15 @@ but the 3.0.4 checks then run on mise's Node. Volta also provides global CLIs, s
 - [ ] **Step 2 (user):** `mise settings add idiomatic_version_file_enable_tools node` and
       `mise use -g node@26.15.0`.
 - [ ] **Step 3 (user, Claude checks each):** reinstall every global CLI from `volta list all`
-      (2026-12-12) as its own mise tool, so it survives Node upgrades (`mise use -g npm:<package>`):
+      (2026-12-12) as its own mise tool, so it survives Node upgrades (`mise use -g npm:<package>`). On 2026-12-13 the user uninstalled
+      ccr, auggie, astro-ls, codex-auth, node1 (`note`) and the global typescript 5.3.3; four remain:
 
       | Command(s) | Package (Volta version) | Note |
       |---|---|---|
       | `ccstatusline` | `ccstatusline` (2.2.22) | Claude Code status line: check it still renders |
       | `codex` | `@openai/codex` (0.155.1) | |
-      | `codex-auth` | `@loongphy/codex-auth` (0.2.10) | |
-      | `tsgo` | `@typescript/native-preview` (7.0.0-dev.20260707.2) | |
-      | `ccr` | `@musistudio/claude-code-router` (1.0.65) | |
-      | `auggie` | `@augmentcode/auggie` (0.9.1) | |
+      | `tsgo` | `@typescript/native-preview` (7.0.0-dev.20260707.2) | Fallback for the `tsgo-lsp` Claude Code plugin in pre-TS 7 projects |
       | `ncu`, `npm-check-updates` | `npm-check-updates` (17.1.13) | |
-      | `astro-ls` | `@astrojs/language-server` (2.8.4) | |
-      | `tsc`, `tsserver` | `typescript` (5.3.3) | Old pin: ask the user whether to keep it, take latest, or drop it |
-      | `note` | `node1` (1.0.0) | Unknown package: ask the user before reinstalling |
 
       Volta also holds 16 Node versions (16.20.2 to 26.15.0). Don't copy them over: mise installs a
       version the first time a project's `.node-version` asks for it.
