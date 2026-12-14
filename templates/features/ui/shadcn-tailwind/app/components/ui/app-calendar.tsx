@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns'
+import { format, isValid, parseISO } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import * as React from 'react'
 import type { MonthChangeEventHandler } from 'react-day-picker'
@@ -19,6 +19,14 @@ function getCalendarViewMonth(month: Date, minDate?: Date, maxDate?: Date) {
   if (maxDate && month > maxDate) return maxDate
 
   return month
+}
+
+// A malformed value shows as empty instead of crashing the form with a RangeError.
+function toCalendarDate(date: string | null) {
+  if (!date) return undefined
+  const parsed = parseISO(date)
+
+  return isValid(parsed) ? parsed : undefined
 }
 
 const AppCalendarContext = React.createContext<{
@@ -96,7 +104,7 @@ export default function AppCalendar({
   const [today] = React.useState(() => {
     return new Date()
   })
-  const calendarDate = date ? parseISO(date) : undefined
+  const calendarDate = toCalendarDate(date)
   const [openCalendar, setOpenCalendar] = React.useState(false)
   const [month, setMonth] = React.useState<Date>(() => {
     return getCalendarViewMonth(calendarDate ?? today, minDate, maxDate)
@@ -148,7 +156,7 @@ export default function AppCalendar({
               variant={variant ? 'link' : 'outline'}
               className={cn(
                 `text-foreground h-5/6 w-full justify-center text-left text-xs font-normal`,
-                !date && 'text-muted-foreground',
+                !calendarDate && 'text-muted-foreground',
                 buttonClassName
               )}
             >

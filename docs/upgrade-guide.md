@@ -375,6 +375,14 @@ have different trigger, positioning, event and state APIs. Compare complete comp
 sites. Re-test dialog focus return/Escape, tooltips, popovers, sidebar controls and calendars.
 Button and sidebar are directories with barrel exports, so `~/components/ui/button` imports remain valid.
 
+Shadcn apps that send dates to GraphQL should replace `parseDateForGraphQL` with
+`formatDateForGraphql` (Lighthouse `Date`) or `formatDateTimeForGraphql` (`DateTime`). The old
+helper read `'2026-03-01'` as UTC midnight, so users west of UTC sent the previous day, and users
+east of UTC sent a time other than midnight. The new helpers read a date-only string as the user's local
+calendar day and throw `Invalid date: "…"` on bad input. The old name stays as a deprecated alias
+that now uses the corrected date-time behavior. `AppCalendar` shows a malformed `date` as empty
+instead of crashing.
+
 The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and reactive data model.
 Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
 for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.

@@ -21,6 +21,12 @@ describe('AppCalendar', () => {
     expect(markup).not.toContain('Pick a date')
   })
 
+  test('treats a malformed date as empty instead of crashing', () => {
+    const markup = renderToStaticMarkup(<AppCalendar date="not a date" setDate={noop} />)
+
+    expect(markup).toContain('Pick a date')
+  })
+
   test('clamps the initial view month to supplied date bounds', () => {
     const today = new Date(2026, 8, 11)
     const minDate = new Date(2035, 0, 1)
