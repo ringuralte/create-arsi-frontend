@@ -153,7 +153,7 @@ but the 3.0.4 checks then run on mise's Node. Volta also provides global CLIs, s
       |---|---|---|
       | `ccstatusline` | `ccstatusline` (2.2.22) | Claude Code status line: check it still renders |
       | `codex` | `@openai/codex` (0.155.1) | |
-      | `tsgo` | `@typescript/native-preview` (7.0.0-dev.20260707.2) | Fallback for the `tsgo-lsp` Claude Code plugin in pre-TS 7 projects |
+      | `tsc` | `typescript@7` (replaces `@typescript/native-preview`'s `tsgo`) | Previews are prerelease-only, so mise's `latest` finds none; the `tsgo-lsp` plugin now falls back to global `tsc` (2026-12-14) |
       | `ncu`, `npm-check-updates` | `npm-check-updates` (17.1.13) | |
 
       Volta also holds 16 Node versions (16.20.2 to 26.15.0). Don't copy them over: mise installs a
