@@ -76,8 +76,5 @@
   "engines": {
     "node": ">=26.15.0"
   },
-  "volta": {
-    "node": "26.15.0"
-  },
   "packageManager": "pnpm@12.29.0"
 }
