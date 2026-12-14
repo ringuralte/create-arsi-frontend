@@ -1,14 +1,23 @@
 import { chromium, expect } from '@playwright/test'
 
-const urls = process.argv.slice(2)
-if (!urls.length) throw new Error('Usage: node scripts/ui-smoke.mjs <app-url> [app-url...]')
+// Each argument names the app's UI, so a starter that stops rendering its form fails the run
+// instead of skipping the form checks.
+const uis = ['mantine', 'shadcn-tailwind', 'tailwind']
+const apps = process.argv.slice(2).map((argument) => {
+  const [ui, url] = argument.split(/=(.*)/s)
+  if (!uis.includes(ui) || !url) {
+    throw new Error(`Expected <ui>=<url> with a UI of ${uis.join(', ')}; got ${argument}`)
+  }
+  return { ui, url }
+})
+if (!apps.length) throw new Error('Usage: node scripts/ui-smoke.mjs <ui>=<app-url> [...]')
 
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
 })
 
 try {
-  for (const url of urls) {
+  for (const { ui, url } of apps) {
     const context = await browser.newContext({ colorScheme: 'light' })
     const page = await context.newPage()
     const browserErrors = []
@@ -27,7 +36,10 @@ try {
     await expect(page.getByRole('table', { name: 'Sample projects' })).toBeVisible()
     await expect(page.locator('button button')).toHaveCount(0)
 
-    if (await page.getByRole('button', { name: 'Submit example' }).count()) {
+    const submit = page.getByRole('button', { name: 'Submit example' })
+    // Mantine and shadcn ship the example form; the plain Tailwind starter does not.
+    await expect(submit).toHaveCount(ui === 'tailwind' ? 0 : 1)
+    if (ui !== 'tailwind') {
       const name = page.getByRole('textbox', { name: 'Name', exact: true })
       const email = page.getByRole('textbox', { name: 'Email', exact: true })
       await page.getByRole('button', { name: 'Submit example' }).click()

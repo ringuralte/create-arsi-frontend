@@ -22,12 +22,12 @@ pnpm lint                 # Always run after changes
 pnpm lint:fix
 pnpm format
 pnpm format:check
-pnpm test                 # CLI composition and shared transport regressions
+pnpm test                 # CLI composition, plus the shipped base unit tests (vitest.config.ts)
 pnpm test:types           # Compile-time GraphQL operation contracts
 pnpm verify:templates     # Fresh install/codegen/lint/tests/typecheck/build for all 18 combinations
 pnpm verify:templates --routing tanstack-router --ui mantine
 pnpm verify:templates --offline  # Dependencies must already be cached
-pnpm verify:browser /tmp/arsi-ci # UI smoke and each sample app's Playwright suite
+pnpm verify:browser /tmp/arsi-ci # UI smoke and Playwright on 5 apps (each router and render mode)
 pnpm verify:package             # Install and exercise the packed CLI
 pnpm check:versions             # Ranges behind npm latest, with release age (report only)
 npm pack --dry-run        # Inspect actual package contents

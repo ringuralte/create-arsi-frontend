@@ -1,30 +1,38 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
+
+import { render, screen, userEvent } from '~/test'
 
 import AppCalendar, { getCalendarViewMonth } from './app-calendar'
 import { MonthPicker } from './month-picker'
 import { YearPicker } from './year-picker'
 
-const noop = () => undefined
-
 describe('AppCalendar', () => {
-  test('renders an empty value as a prompt instead of selecting today', () => {
-    const markup = renderToStaticMarkup(<AppCalendar date={null} setDate={noop} />)
+  test('shows an empty value as a prompt instead of selecting today', () => {
+    render(<AppCalendar date={null} setDate={() => undefined} />)
 
-    expect(markup).toContain('Pick a date')
+    expect(screen.getByRole('button', { name: 'Pick a date' })).toBeInTheDocument()
   })
 
-  test('renders a selected date', () => {
-    const markup = renderToStaticMarkup(<AppCalendar date="2024-02-03" setDate={noop} />)
+  test('shows the selected date', () => {
+    render(<AppCalendar date="2024-02-03" setDate={() => undefined} />)
 
-    expect(markup).toContain('3rd February 2024')
-    expect(markup).not.toContain('Pick a date')
+    expect(screen.getByRole('button', { name: /3rd February 2024/ })).toBeInTheDocument()
   })
 
   test('treats a malformed date as empty instead of crashing', () => {
-    const markup = renderToStaticMarkup(<AppCalendar date="not a date" setDate={noop} />)
+    render(<AppCalendar date="not a date" setDate={() => undefined} />)
 
-    expect(markup).toContain('Pick a date')
+    expect(screen.getByRole('button', { name: 'Pick a date' })).toBeInTheDocument()
+  })
+
+  test('reports the picked day as yyyy-MM-dd', async () => {
+    const setDate = vi.fn()
+    render(<AppCalendar date="2024-02-03" setDate={setDate} />)
+
+    await userEvent.click(screen.getByRole('button', { name: /3rd February 2024/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /February 10th, 2024/ }))
+
+    expect(setDate).toHaveBeenCalledExactlyOnceWith('2024-02-10')
   })
 
   test('clamps the initial view month to supplied date bounds', () => {
@@ -42,7 +50,7 @@ describe('AppCalendar', () => {
 
 describe('calendar navigation bounds', () => {
   test('disables month navigation beyond inclusive date bounds', () => {
-    const markup = renderToStaticMarkup(
+    render(
       <MonthPicker
         selectedMonth={new Date(2035, 5, 1)}
         minDate={new Date(2035, 0, 1)}
@@ -50,21 +58,19 @@ describe('calendar navigation bounds', () => {
       />
     )
 
-    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Go to previous year"/)
-    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Go to next year"/)
+    expect(screen.getByRole('button', { name: 'Go to previous year' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Go to next year' })).toBeDisabled()
   })
 
   test('allows unbounded future years and stops at an inclusive year bound', () => {
-    const unboundedMarkup = renderToStaticMarkup(<YearPicker selectedYear={2100} />)
-    const boundedMarkup = renderToStaticMarkup(<YearPicker selectedYear={2100} maxYear={2100} />)
+    const { unmount } = render(<YearPicker selectedYear={2100} />)
 
-    const futureYearButton = unboundedMarkup.match(/<button[^>]*>2100<\/button>/)?.[0]
+    expect(screen.getByRole('button', { name: '2100' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Go to next 12 years' })).toBeEnabled()
+    unmount()
 
-    expect(futureYearButton).toBeDefined()
-    expect(futureYearButton).not.toContain('disabled=""')
-    expect(unboundedMarkup).not.toMatch(
-      /<button[^>]*disabled=""[^>]*aria-label="Go to next 12 years"/
-    )
-    expect(boundedMarkup).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Go to next 12 years"/)
+    render(<YearPicker selectedYear={2100} maxYear={2100} />)
+
+    expect(screen.getByRole('button', { name: 'Go to next 12 years' })).toBeDisabled()
   })
 })

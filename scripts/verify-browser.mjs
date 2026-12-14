@@ -6,10 +6,13 @@ import { execa } from 'execa'
 const matrixDir = process.argv[2]
 if (!matrixDir)
   throw new Error('Usage: node scripts/verify-browser.mjs <verified-matrix-directory>')
+// One app per routing layer and React Router render mode, and every UI at least once.
 const apps = [
-  { name: 'tanstack-router-mantine-spa', port: 4175 },
-  { name: 'rr-fs-graphql-rq-shadcn-tailwind-ssr', port: 4176, ssr: true },
-  { name: 'basic-spa-tailwind-spa', port: 4177 },
+  { name: 'tanstack-router-mantine-spa', ui: 'mantine', port: 4175 },
+  { name: 'rr-fs-graphql-rq-shadcn-tailwind-ssr', ui: 'shadcn-tailwind', port: 4176, ssr: true },
+  { name: 'basic-spa-tailwind-spa', ui: 'tailwind', port: 4177 },
+  { name: 'rr-graphql-rq-mantine-ssr', ui: 'mantine', port: 4178, ssr: true },
+  { name: 'rr-fs-graphql-rq-tailwind-spa', ui: 'tailwind', port: 4179, outDir: 'build/client' },
 ]
 const servers = []
 try {
@@ -21,6 +24,7 @@ try {
       : [
           path.join(cwd, 'node_modules/vite/bin/vite.js'),
           'preview',
+          ...(app.outDir ? ['--outDir', app.outDir] : []),
           '--host',
           '127.0.0.1',
           '--port',
@@ -59,7 +63,7 @@ try {
   }
   await execa(
     process.execPath,
-    ['scripts/ui-smoke.mjs', ...apps.map((app) => `http://127.0.0.1:${app.port}`)],
+    ['scripts/ui-smoke.mjs', ...apps.map((app) => `${app.ui}=http://127.0.0.1:${app.port}`)],
     { stdio: 'inherit' }
   )
 } finally {
