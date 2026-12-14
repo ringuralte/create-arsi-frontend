@@ -44,6 +44,7 @@ the routing layer's compiler configuration or typecheck script.
   is the baseline here. Vite and React Refresh still use Vite 8's native tooling. Babel 8 is
   held back: `babel-plugin-react-compiler` 1.0.0 still depends on Babel 7 types.
 - Node 26 is the Active LTS and the runtime baseline; Node types stay on 26.x to match it.
+  Generated apps pin the exact version in `.node-version` (read by mise, fnm and CI), not Volta.
 - Mantine package versions must move together; core has an exact hooks peer dependency.
 - pnpm 12 is pinned (3.0.0). Since pnpm 11, installs skip releases younger than one day
   (`minimumReleaseAge`) and write a `minimumReleaseAgeExclude` list into `pnpm-workspace.yaml`

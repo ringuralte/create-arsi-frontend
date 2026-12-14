@@ -205,9 +205,9 @@ To roll back: `pnpm remove tsrs && pnpm add -D oxlint-tsgolint@^7.0.2009`.
 Starter 3.0.0 targets Node 26 (Active LTS since October 2026). Node 24 is in maintenance. Move a
 project at its next maintenance, ideally in the same pass as pnpm 12:
 
-1. **Pin the runtime.** `volta pin node@26`, then set `"engines": { "node": ">=26.15.0" }` and
-   `@types/node` to `^26`.
-2. **CI.** Set `actions/setup-node` `node-version` to the same 26.x.
+1. **Pin the runtime.** Write `26.15.0` to `.node-version` (see the next section if the app still
+   pins Node with Volta), then set `"engines": { "node": ">=26.15.0" }` and `@types/node` to `^26`.
+2. **CI.** Point `actions/setup-node` at the same file: `node-version-file: .node-version`.
 3. **Servers first for SSR.** An SSR app runs on the server's Node. Install Node 26 on the host
    (and in any Dockerfile `FROM node:26-...`) before deploying a build that requires it, and
    restart the PM2/Supervisor process so it picks up the new binary.
@@ -215,6 +215,52 @@ project at its next maintenance, ideally in the same pass as pnpm 12:
    the new Node ABI.
 5. **Verify.** Run the checks from section 8. Check the Node 26 release notes for APIs your
    own server code uses; the starter's code needed no changes.
+
+### Move from Volta to `.node-version`
+
+Volta has been unmaintained since November 2025. Starter 3.0.4 pins Node in a `.node-version` file
+holding one full version (`26.15.0`, not `26` or `lts/*`). mise, fnm and `actions/setup-node` all
+read it, so laptops, CI and servers run the same patch.
+
+**Per app**
+
+1. Write the version to `.node-version` and delete the `volta` field from `package.json`.
+2. Keep `engines.node`'s minimum equal to it (`>=26.15.0`).
+3. In every workflow, replace `node-version: ...` (or `node-version-file: package.json`, which
+   read the Volta field) with `node-version-file: .node-version`.
+4. If a Dockerfile builds or runs the app, pin the same version in its image tag
+   (`FROM node:26.15.0-alpine`).
+
+**Per machine (once)**
+
+1. Install mise (`curl -fsSL https://mise.run/zsh | sh`, or `bash`), then open a new shell.
+2. Turn on idiomatic version files, which mise leaves off by default:
+   `mise settings add idiomatic_version_file_enable_tools node`. Without this, mise ignores
+   `.node-version`.
+3. Set a global Node for folders without a pin: `mise use -g node@26.15.0`.
+4. List Volta's global tools (`volta list all`) and reinstall the ones still in use as their own
+   mise tools, so they survive Node upgrades: `mise use -g npm:<package>`.
+5. Only then remove Volta's lines from the shell profile, open a new shell, check `which node`
+   points into mise, and delete `~/.volta`.
+
+mise does not read `package.json#volta`. An app that has not moved yet runs on the global Node, so
+give an older app a `.node-version` before working on it.
+
+**Per server** (SSR apps, and any host that builds on the server)
+
+The app runs on whatever Node the process manager starts, not on the version CI built with. Move
+each server user once, at the first deploy of an app that has `.node-version`:
+
+1. Run `pm2 list` (or read the Supervisor/systemd units) first: every app under that user moves
+   together.
+2. Install mise for that user and `mise use -g node@<.node-version>`; for a host that builds on the
+   server, enable idiomatic version files and run `mise install` in the app folder instead.
+3. Reinstall pm2 under mise (`npm install -g pm2`), start the apps, `pm2 save`, and run
+   `pm2 startup` again so the boot service no longer points at `~/.volta`. For Supervisor or
+   systemd, change any `~/.volta` path in `command`/`ExecStart`/`PATH`, then reload.
+4. Change deploy workflows and scripts that call `~/.volta/bin/...` to
+   `~/.local/share/mise/shims/...`.
+5. Remove Volta from the user once nothing under it uses Volta.
 
 ## 4. Adopt stable TypeScript 7 and Vite 8
 
