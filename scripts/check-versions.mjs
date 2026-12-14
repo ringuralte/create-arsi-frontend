@@ -1,6 +1,8 @@
 // Lists manifest ranges that are behind npm `latest`, with each release's age, so a patch cycle
 // starts from one report. Releases younger than a day are flagged: pnpm's minimumReleaseAge skips
-// them, so template ranges must not require them yet (docs/stack.md).
+// them, so template ranges must not require them yet (docs/stack.md). It also reports the exact
+// `package@x.y.z` pins in agent tooling (skills runner, MCP servers, TanStack Intent), which run
+// outside any lockfile.
 import { execFile } from 'node:child_process'
 import { glob, readFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
@@ -40,6 +42,35 @@ export function findOutdated(manifests, registry, now) {
     }
   }
   return rows.sort((a, b) => compareText(a.name, b.name) || compareText(a.file, b.file))
+}
+
+const PINNED_TOOL_FILES = [
+  'bin/agent-skills.js',
+  '.mcp.json',
+  'README.md',
+  'docs/stack.md',
+  'templates/base/AGENTS.md',
+  'templates/**/.mcp.json',
+  'templates/**/.codex/config.toml',
+]
+const PIN_PATTERN =
+  /(?<![\w/@.-])((?:@[a-z0-9-]+\/)?[a-z0-9][\w.-]*)@(\d+\.\d+\.\d+(?:-[\w.]+)?)\b/g
+
+export function findPinnedTools(file, text) {
+  const dependencies = {}
+  for (const [, name, version] of text.matchAll(PIN_PATTERN)) dependencies[name] = version
+  return { file, dependencies }
+}
+
+async function readPinnedTools() {
+  const files = new Set()
+  for (const pattern of PINNED_TOOL_FILES) {
+    for await (const file of glob(pattern)) files.add(file)
+  }
+  const pins = await Promise.all(
+    [...files].sort().map(async (file) => findPinnedTools(file, await readFile(file, 'utf8')))
+  )
+  return pins.filter(({ dependencies }) => Object.keys(dependencies).length)
 }
 
 async function readManifests() {
@@ -101,7 +132,7 @@ function printRows(rows) {
 }
 
 if (import.meta.main) {
-  const manifests = await readManifests()
+  const manifests = [...(await readManifests()), ...(await readPinnedTools())]
   const names = [...new Set(manifests.flatMap(({ dependencies }) => Object.keys(dependencies)))]
   printRows(findOutdated(manifests, await fetchRegistry(names.sort()), new Date()))
 }

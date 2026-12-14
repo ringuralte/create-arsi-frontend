@@ -58,7 +58,7 @@ Generated apps are ready for Claude Code and Codex without further setup:
   (Mantine: `mantine-form`, `mantine-combobox`, `mantine-custom-components`; shadcn: `shadcn`;
   React Router: `react-router`) and committed with `skills-lock.json`. TanStack Router and Table
   ship their skills inside `node_modules`; `AGENTS.md` tells agents to load them with
-  `npx @tanstack/intent@latest`.
+  `npx @tanstack/intent@0.5.7`.
 - `.mcp.json` and `.codex/config.toml` declare the shadcn or Mantine MCP server for the chosen UI.
 - `.claude/settings.json` formats and lint-fixes every file Claude Code edits (needs `jq`).
 

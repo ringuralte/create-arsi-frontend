@@ -383,6 +383,11 @@ calendar day and throw `Invalid date: "…"` on bad input. The old name stays as
 that now uses the corrected date-time behavior. `AppCalendar` shows a malformed `date` as empty
 instead of crashing.
 
+Pin agent tooling. Replace `@latest` in `.mcp.json` and `.codex/config.toml` with
+`npx --no-install <package>`, and add that package to devDependencies at an exact version
+(`shadcn` for shadcn apps, `@mantine/mcp-server` matching `@mantine/core` for Mantine apps). In
+`AGENTS.md`, use `npx @tanstack/intent@<version>` instead of `@latest`.
+
 The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and reactive data model.
 Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
 for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.

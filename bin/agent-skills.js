@@ -20,9 +20,13 @@ export function skillSourcesFor({ routing, ui }) {
   return sources
 }
 
+// Exact version: the runner downloads and executes it during scaffolding, outside any lockfile.
+// `pnpm check:versions` reports when it falls behind.
+export const skillsPackage = 'skills@1.10.1'
+
 export function skillRunner(packageManager) {
-  if (packageManager === 'npm') return ['npx', ['--yes', 'skills@latest']]
-  return [packageManager, ['dlx', 'skills@latest']]
+  if (packageManager === 'npm') return ['npx', ['--yes', skillsPackage]]
+  return [packageManager, ['dlx', skillsPackage]]
 }
 
 // Writes .agents/skills/<name> (read by Codex), .claude/skills symlinks and skills-lock.json.

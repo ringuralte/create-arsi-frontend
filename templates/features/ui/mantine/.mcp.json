@@ -2,7 +2,7 @@
   "mcpServers": {
     "mantine": {
       "command": "npx",
-      "args": ["-y", "@mantine/mcp-server"]
+      "args": ["--no-install", "@mantine/mcp-server"]
     }
   }
 }

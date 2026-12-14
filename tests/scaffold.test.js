@@ -176,10 +176,17 @@ describe('generated applications', () => {
         if (mcpServer) {
           const mcp = JSON.parse(await readFile(path.join(targetDir, '.mcp.json'), 'utf8'))
           expect(Object.keys(mcp.mcpServers)).toEqual([mcpServer])
-          expect(await readFile(path.join(targetDir, '.codex/config.toml'), 'utf8')).toContain(
-            `[mcp_servers.${mcpServer}]`
-          )
+          const codex = await readFile(path.join(targetDir, '.codex/config.toml'), 'utf8')
+          expect(codex).toContain(`[mcp_servers.${mcpServer}]`)
+          // MCP servers run every session, so they come from the app's exact devDependency,
+          // through the lockfile, never a fresh npx download.
+          const mcpPackage = { mantine: '@mantine/mcp-server', 'shadcn-tailwind': 'shadcn' }[ui]
+          const { args } = mcp.mcpServers[mcpServer]
+          expect(args.slice(0, 2)).toEqual(['--no-install', mcpPackage])
+          expect(codex).toContain(`args = ["--no-install", "${mcpPackage}"`)
+          expect(pkg.devDependencies[mcpPackage]).toMatch(/^\d+\.\d+\.\d+$/)
         }
+        expect(agents).not.toContain('@latest')
         const gitignore = await readFile(path.join(targetDir, '.gitignore'), 'utf8')
         expect(gitignore).not.toMatch(/kilocode|aider/)
         expect(gitignore).toContain('.claude/settings.local.json')

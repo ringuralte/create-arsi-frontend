@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { findOutdated } from '../scripts/check-versions.mjs'
+import { findOutdated, findPinnedTools } from '../scripts/check-versions.mjs'
 
 const now = new Date('2026-12-11T12:00:00Z')
 const hoursAgo = (hours) => new Date(now.getTime() - hours * 3_600_000).toISOString()
@@ -66,6 +66,36 @@ describe('findOutdated', () => {
       'a package.json',
       'a z/package.json',
       'b z/package.json',
+    ])
+  })
+})
+
+describe('findPinnedTools', () => {
+  it('reads exact package pins from commands and config', () => {
+    const text = [
+      "export const skillsPackage = 'skills@1.10.1'",
+      '"args": ["@playwright/mcp@0.0.87"]',
+      'Run `npx @tanstack/intent@0.5.7 list`.',
+    ].join('\n')
+    expect(findPinnedTools('x', text)).toEqual({
+      file: 'x',
+      dependencies: { skills: '1.10.1', '@playwright/mcp': '0.0.87', '@tanstack/intent': '0.5.7' },
+    })
+  })
+
+  it('ignores @latest, ranges and email addresses', () => {
+    const text = 'npx shadcn@latest, react@^19.2.0, someone@example.com, npx --no-install shadcn'
+    expect(findPinnedTools('x', text).dependencies).toEqual({})
+  })
+
+  it('feeds pins into the outdated report', () => {
+    const rows = findOutdated(
+      [findPinnedTools('.mcp.json', '["@playwright/mcp@0.0.86"]')],
+      { '@playwright/mcp': { latest: '0.0.87', published: hoursAgo(48) } },
+      now
+    )
+    expect(rows.map((row) => `${row.name} ${row.range} ${row.latest}`)).toEqual([
+      '@playwright/mcp 0.0.86 0.0.87',
     ])
   })
 })

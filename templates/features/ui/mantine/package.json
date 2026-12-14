@@ -9,6 +9,7 @@
     "dayjs": "^1.11.23"
   },
   "devDependencies": {
+    "@mantine/mcp-server": "9.9.1",
     "postcss": "^8.5.35",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1"

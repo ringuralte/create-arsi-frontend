@@ -118,9 +118,17 @@ matching library moves, because each skill is versioned with its library.
 GitHub-hosted skills are installed by `bin/agent-skills.js` after dependency installation and
 committed with `skills-lock.json`. TanStack skills need no download: `package.json#intent.skills`
 allows `@tanstack/*` and the managed `intent-skills` block in `AGENTS.md` tells agents to run
-`npx @tanstack/intent@latest list` / `load`. No official skills or MCP servers exist yet for
+`npx @tanstack/intent@0.5.7 list` / `load`. No official skills or MCP servers exist yet for
 Tailwind, Base UI, TanStack Query/Form, nuqs, Zod, Vite or Vitest; do not vendor community
 substitutes into the templates.
+
+Everything agent tooling downloads or runs is pinned to an exact version, never `@latest`:
+`skills@x.y.z` in `bin/agent-skills.js`, `@tanstack/intent@x.y.z` in `AGENTS.md`, and
+`@playwright/mcp` / `shadcn` in this repository's `.mcp.json`. MCP servers start every session
+with the developer's access, so generated apps run them with `npx --no-install` from an exact
+devDependency (`shadcn`, `@mantine/mcp-server`). That copy comes through the lockfile and
+pnpm's release-age check, and npx fails instead of downloading when it is missing.
+`pnpm check:versions` lists these pins next to the manifest ranges.
 
 ## Keeping this reference current
 

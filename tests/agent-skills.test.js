@@ -39,9 +39,9 @@ describe('skill sources per scaffold choice', () => {
 
 describe('skill runner', () => {
   it.each([
-    ['pnpm', ['pnpm', ['dlx', 'skills@latest']]],
-    ['npm', ['npx', ['--yes', 'skills@latest']]],
-    ['yarn', ['yarn', ['dlx', 'skills@latest']]],
+    ['pnpm', ['pnpm', ['dlx', 'skills@1.10.1']]],
+    ['npm', ['npx', ['--yes', 'skills@1.10.1']]],
+    ['yarn', ['yarn', ['dlx', 'skills@1.10.1']]],
   ])('uses the %s package runner', (packageManager, expected) => {
     expect(skillRunner(packageManager)).toEqual(expected)
   })
