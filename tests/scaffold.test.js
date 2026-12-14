@@ -110,12 +110,21 @@ describe('generated applications', () => {
         expect(ci).toContain('branches: [dev, main, master, staging, production]')
         expect(ci.match(/paths-ignore: \['\*\*\/\*\.md', 'docs\/\*\*'\]/g)).toHaveLength(2)
         expect(ci).toContain('cancel-in-progress: true')
+        // One Node pin for mise, fnm, CI and servers: .node-version, equal to engines' minimum.
+        const nodeVersion = await readFile(path.join(targetDir, '.node-version'), 'utf8')
+        expect(nodeVersion).toMatch(/^\d+\.\d+\.\d+\n$/)
+        expect(pkg.engines.node).toBe(`>=${nodeVersion.trim()}`)
+        expect(pkg.volta).toBeUndefined()
         const e2e = await readFile(path.join(workflows, 'e2e.yml'), 'utf8')
         expect(e2e).toMatch(/^on:\n {2}workflow_dispatch:\n\n/m)
         expect(e2e).not.toMatch(/^ {2}(push|pull_request|schedule):/m)
         expect(e2e).toContain('pnpm exec playwright install --with-deps chromium')
         expect(e2e).toContain('pnpm run test:e2e')
         expect(e2e).toContain('path: playwright-report/')
+        for (const workflow of [ci, e2e]) {
+          expect(workflow).toContain('node-version-file: .node-version')
+          expect(workflow).not.toMatch(/node-version: '/)
+        }
         expect(await readFile(path.join(targetDir, '.husky/pre-push'), 'utf8')).toBe(
           'pnpm run test\n'
         )
@@ -260,6 +269,11 @@ describe('generated applications', () => {
         '.husky/pre-push',
       ]) {
         expect(await readFile(path.join(targetDir, file), 'utf8')).not.toContain('pnpm')
+      }
+      for (const file of ['.github/workflows/ci.yml', '.github/workflows/e2e.yml']) {
+        expect(await readFile(path.join(targetDir, file), 'utf8')).toContain(
+          'node-version-file: .node-version'
+        )
       }
       const e2e = await readFile(path.join(targetDir, '.github/workflows/e2e.yml'), 'utf8')
       expect(e2e).toContain(`${packageManager} run test:e2e`)
