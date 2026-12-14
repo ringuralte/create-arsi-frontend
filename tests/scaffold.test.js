@@ -263,6 +263,9 @@ describe('generated applications', () => {
       expect(Object.values(pkg.scripts).some((command) => command.includes('pnpm '))).toBe(false)
       if (packageManager === 'npm') expect(pkg.packageManager).toBeUndefined()
       else expect(pkg.packageManager).toMatch(/^yarn@4\./)
+      // Yarn doesn't install peer dependencies; @tanstack/eslint-plugin-query's
+      // @typescript-eslint/utils requires eslint at load time, so Yarn apps list it.
+      expect(Boolean(pkg.devDependencies.eslint)).toBe(packageManager === 'yarn')
       for (const file of [
         '.github/workflows/ci.yml',
         '.github/workflows/e2e.yml',

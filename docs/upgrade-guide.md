@@ -354,7 +354,9 @@ The generated `.oxlintrc.json` loads two Oxlint JS plugins: `@tanstack/eslint-pl
    the `jsPlugins` entry and the three rules from `.oxlintrc.json`.
 4. Expect two install side effects: pnpm warns about an unmet `typescript` peer from
    `@typescript-eslint/*` (the plugin runs fine on TypeScript 7), and `eslint` is installed as the
-   plugin's peer. Nothing runs ESLint; don't add an ESLint config.
+   plugin's peer. Nothing runs ESLint; don't add an ESLint config. Yarn doesn't install peers, so
+   in a Yarn app also add `eslint` (`^10.17.0`) to devDependencies; without it Oxlint fails with
+   `Cannot find module 'eslint'`.
 5. `pnpm lint` passes with no rule disabled.
 
 Oxlint JS plugins are alpha. If an Oxlint upgrade breaks them, check the Oxlint changelog before

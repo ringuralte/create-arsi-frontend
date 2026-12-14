@@ -101,6 +101,14 @@ export async function scaffoldProject({
       manifest.packageManager = 'yarn@4.19.0'
       delete manifest.scripts.prepare
       manifest.scripts.postinstall = 'husky'
+      // Yarn doesn't install peer dependencies (pnpm and npm do). @tanstack/eslint-plugin-query's
+      // @typescript-eslint/utils requires eslint when Oxlint loads it, so list it here. Nothing
+      // runs ESLint itself.
+      manifest.devDependencies = Object.fromEntries(
+        Object.entries({ ...manifest.devDependencies, eslint: '^10.17.0' }).sort(([a], [b]) =>
+          a.localeCompare(b)
+        )
+      )
       await fs.writeFile(path.join(targetDir, '.yarnrc.yml'), 'nodeLinker: node-modules\n')
     }
     await fs.writeJson(path.join(targetDir, 'package.json'), manifest, { spaces: 2 })
