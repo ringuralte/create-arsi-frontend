@@ -1,6 +1,6 @@
 # Maintained frontend stack
 
-Version baseline checked against npm on 2026-12-11. Template manifests are the source of truth;
+Version baseline checked against npm on 2026-12-14. Template manifests are the source of truth;
 generated lockfiles record each application's exact dependency resolution.
 
 | Area                 | Baseline                                                                             | Reference location                                                                    |
