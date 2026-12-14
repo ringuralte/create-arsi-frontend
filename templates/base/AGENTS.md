@@ -37,9 +37,9 @@ pnpm test:e2e       # Build, then Playwright (Chromium) against the build with a
 pnpm codegen        # Regenerate .graphql and tagged TypeScript operations in app/
 ```
 
-After making code changes, run `npx oxlint --fix`, then run `npx oxfmt`. Before finishing,
-run `npx oxlint --deny-warnings --format=agent`. Run `pnpm typecheck` after changing types,
-routes or GraphQL operations.
+After making code changes, run `pnpm exec oxlint --fix`, then run `pnpm exec oxfmt`. Before
+finishing, run `pnpm exec oxlint --deny-warnings --format=agent`. Run `pnpm typecheck` after
+changing types, routes or GraphQL operations.
 
 ## Conventions
 

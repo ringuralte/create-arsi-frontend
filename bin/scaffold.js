@@ -219,7 +219,8 @@ export async function scaffoldProject({
       for (const file of ['ci.yml', 'e2e.yml']) {
         const workflowPath = path.join(targetDir, '.github/workflows', file)
         let workflow = await fs.readFile(workflowPath, 'utf8')
-        workflow = workflow.replace('      - uses: pnpm/action-setup@v6\n', '')
+        // Pinned to a commit, so match the action by name only.
+        workflow = workflow.replace(/^ {6}- uses: pnpm\/action-setup@.*\n/m, '')
         workflow = workflow.replaceAll('pnpm run ', `${packageManager} run `)
         workflow = workflow.replaceAll('pnpm exec ', packageManager === 'npm' ? 'npx ' : 'yarn ')
         workflow = workflow.replace('cache: pnpm', `cache: ${packageManager}`)

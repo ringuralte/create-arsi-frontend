@@ -73,6 +73,9 @@ decisions: add them after your login and maintenance routes exist.
 
 React Router framework builds support SSR or SPA. For SSR, `pnpm start` runs the generated
 server. `app/sessions.server.ts` reads `SESSION_SECRET` at runtime when you opt into sessions.
+The session cookie holds only the backend token, for `SESSION_MAX_AGE_MINUTES` (match the token's
+lifetime). Fetch the viewer when a loader needs roles or names. `.env.example` shows how to rotate
+the secret without signing everyone out.
 Do not put session secrets in `VITE_*` variables, and create authenticated clients/caches per
 server request. Browser cookies are not automatically forwarded by Node fetch.
 

@@ -148,6 +148,13 @@ request-scoped adapter that forwards Cookie headers, tracks refreshed cookies an
 Set-Cookie to the browser. Supplying `getCookie` alone only provides the XSRF header. Do not use
 a global cookie jar, mutate a shared client's token, or assume browser CSRF recovery covers SSR.
 
+Keep only the token in the session cookie (3.1.0 dropped `role` from `SessionData`). The cookie
+is signed, not encrypted, and a copied role stays stale after the backend changes it: fetch the
+viewer with the token, as above, wherever a loader read `session.get('role')`. Set
+`SESSION_MAX_AGE_MINUTES` to the token's lifetime (Sanctum's `expiration`; the default is seven
+days). To rotate `SESSION_SECRET` without signing everyone out, move the old value to
+`SESSION_PREVIOUS_SECRET`, set a new secret, and clear the old one after one max age.
+
 ## 2. Align cache and error behavior
 
 Compare `app/lib/query-client.ts` and `parse-graphql-errors.ts`. Use `createQueryClient()` per
@@ -544,6 +551,11 @@ upgrade record.
 If the account's Actions minutes still run out, the options are a self-hosted runner (private
 repositories only: a public repository's pull requests could run code on your machine) or making
 the repository public, which makes its Actions minutes free.
+
+Harden each workflow as the template does: `permissions: contents: read` at the top,
+`persist-credentials: false` on `actions/checkout` (the token is not left in `.git/config` for
+later steps), and third-party actions such as `pnpm/action-setup` pinned to a full commit SHA with
+the version in a comment. A moved tag then cannot change what runs.
 
 ## 8. Verify and keep an upgrade record
 

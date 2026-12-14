@@ -128,6 +128,10 @@ describe('generated applications', () => {
         for (const workflow of [ci, e2e]) {
           expect(workflow).toContain('node-version-file: .node-version')
           expect(workflow).not.toMatch(/node-version: '/)
+          // Read-only token, not left in .git/config, and the third-party action on a commit.
+          expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m)
+          expect(workflow).toContain('persist-credentials: false')
+          expect(workflow).toMatch(/- uses: pnpm\/action-setup@[0-9a-f]{40} # v\d+\.\d+\.\d+\n/)
         }
         expect(await readFile(path.join(targetDir, '.husky/pre-push'), 'utf8')).toBe(
           'pnpm run test\n'
@@ -173,7 +177,15 @@ describe('generated applications', () => {
         const hook = JSON.parse(
           await readFile(path.join(targetDir, '.claude/settings.json'), 'utf8')
         )
-        expect(JSON.stringify(hook.hooks.PostToolUse)).toContain('oxfmt')
+        const hookCommand = hook.hooks.PostToolUse[0].hooks[0].command
+        // The hook runs on every edit: never download a tool, never read a path as a flag.
+        expect(hookCommand).toContain(
+          'npx --no-install oxlint --fix --no-error-on-unmatched-pattern -- "$file"'
+        )
+        expect(hookCommand).toContain(
+          'npx --no-install oxfmt --no-error-on-unmatched-pattern -- "$file"'
+        )
+        expect(hookCommand.match(/npx /g)).toHaveLength(2)
         const mcpServer = { mantine: 'mantine', 'shadcn-tailwind': 'shadcn' }[ui]
         expect(files.includes('.mcp.json')).toBe(Boolean(mcpServer))
         expect(files.includes('.codex')).toBe(Boolean(mcpServer))
@@ -299,9 +311,10 @@ describe('generated applications', () => {
         `${packageManager === 'npm' ? 'npx' : 'yarn'} playwright install chromium`
       )
       for (const file of ['.github/workflows/ci.yml', '.github/workflows/e2e.yml']) {
-        expect(await readFile(path.join(targetDir, file), 'utf8')).toContain(
-          'node-version-file: .node-version'
-        )
+        const workflow = await readFile(path.join(targetDir, file), 'utf8')
+        expect(workflow).toContain('node-version-file: .node-version')
+        expect(workflow).not.toContain('action-setup')
+        expect(workflow).toContain('persist-credentials: false')
       }
       const e2e = await readFile(path.join(targetDir, '.github/workflows/e2e.yml'), 'utf8')
       expect(e2e).toContain(`${packageManager} run test:e2e`)
