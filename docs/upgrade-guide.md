@@ -566,6 +566,11 @@ an authentication verdict and must not log the user out. Route guards that run o
 server call. accounts-and-treasury's `requireMe` and `useSessionExpiry` show a guard and a
 cache-wide session handler built on both.
 
+Show request failures with `parseGraphqlErrors` (`app/lib/parse-graphql-errors.ts`): validation and
+GraphQL messages when the server sent them, otherwise a fixed message for the HTTP status or a
+network failure, from `transportErrorMessages` (edit the wording there). It never shows the
+response body or the request variables.
+
 Use a route loader/`beforeLoad` to establish authenticated user context before protected content
 renders. Clear identity-specific caches on successful identity changes. For cookie-based SSR,
 implement the request-scoped forwarding/refresh adapter described above; a browser fetch helper

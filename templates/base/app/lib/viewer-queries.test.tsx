@@ -5,7 +5,7 @@ import { ViewerDocument } from '~/gql/graphql'
 import { api, forbidden, renderWithProviders, screen, server, sessionExpired } from '~/test'
 
 import { isAuthenticationError } from './auth-error'
-import { parseGraphqlErrors } from './parse-graphql-errors'
+import { parseGraphqlErrors, transportErrorMessages } from './parse-graphql-errors'
 import { viewerQueryOptions } from './viewer-queries'
 
 // A stand-in for a screen that loads the signed-in user. Requests go through the real
@@ -37,5 +37,5 @@ it('shows a permission error without asking to sign in again', async () => {
 
   renderWithProviders(<Viewer />)
 
-  expect(await screen.findByRole('alert')).not.toHaveTextContent('Please sign in.')
+  expect(await screen.findByRole('alert')).toHaveTextContent(transportErrorMessages.forbidden)
 })

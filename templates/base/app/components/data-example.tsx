@@ -4,6 +4,7 @@ import { tableFeatures, useTable } from '@tanstack/react-table'
 import { useEffect, useId, useState } from 'react'
 
 import { useProjectFilters } from '~/hooks/use-project-filters'
+import { parseGraphqlErrors } from '~/lib/parse-graphql-errors'
 
 import { ProjectForm } from '../features/projects/project-form'
 import {
@@ -85,7 +86,7 @@ export function DataExample() {
         }}
       />
       <output>{message}</output>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{parseGraphqlErrors(mutation.error).join(' ')}</p>}
       <div className="data-example-search">
         <label htmlFor={`${id}-search`}>Search projects</label>
         <div className="data-example-controls">
