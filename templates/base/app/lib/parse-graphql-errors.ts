@@ -1,4 +1,4 @@
-import { ClientError } from 'graphql-request'
+import { ClientError } from './client-error'
 
 import { validationMessages } from './backend/laravel'
 

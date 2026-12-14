@@ -13,12 +13,13 @@ For older React Router SPAs, use `--routing basic-spa`.
 
 ## 1. Replace the buggy transport first
 
-Copy `templates/base/app/lib/graphql-client.ts`, its colocated test suite, `base-url.ts` and the
-backend adapter `app/lib/backend/laravel.ts` with its test. The adapter holds every Laravel rule the
+Copy `templates/base/app/lib/graphql-client.ts`, `client-error.ts`, `upload-with-progress.ts`, their
+colocated test suites, `base-url.ts` and the backend adapter `app/lib/backend/laravel.ts` with its test. The adapter holds every Laravel rule the
 frontend needs: Sanctum's CSRF cookie URL, header and 419 refresh, and Lighthouse's session-expired
 and validation shapes. The transport imports only `base-url.ts` and the adapter; it does not depend
-on the old cookie extractor, Mantine, Sonner, route guards, or application-specific utilities. Install compatible
-`graphql-request`, `graphql`, `@graphql-typed-document-node/core` and Vitest from the base manifest.
+on the old cookie extractor, Mantine, Sonner, route guards, or application-specific utilities. Install
+`graphql`, `@graphql-typed-document-node/core` and Vitest as devDependencies from the base manifest,
+and remove `graphql-request` (see "Replace graphql-request" below).
 
 Configure both URLs explicitly. The old starter ignored `VITE_BASE_GRAPHQL_URL` and appended
 `/arsi` to the backend root. The new client uses the configured URL and otherwise defaults to
@@ -51,8 +52,9 @@ objects share one upload part, and the caller's form values survive failed reque
 The multipart body orders `operations`, `map`, then file fields. Do not set a multipart Content-Type
 yourself; the browser must add its boundary.
 
-HTTP/GraphQL failures and malformed response envelopes raise `ClientError`; network failures and
-aborts keep their original errors. HTTP 419 refreshes Sanctum once and retries once with fresh
+HTTP/GraphQL failures and malformed response envelopes raise `ClientError`. A request that gets no
+response (offline, DNS, CORS) raises `NetworkError`, with the browser's `TypeError` as its `cause`;
+aborts keep their original `AbortError`. HTTP 419 refreshes Sanctum once and retries once with fresh
 headers. Refresh failures propagate instead of disappearing. `data: null` is an explicit server
 result, while missing/malformed `data` is rejected. Typed documents do not validate domain data at
 runtime; use Zod where that boundary needs runtime checks.
@@ -71,6 +73,48 @@ upload mutation through the client instead. If a call truly can't use the client
 Check nested upload resubmission, HTTP 422/503, session expiry, logout/login, and abandoned queries
 against your actual backend before releasing. The shipped test suite covers the transport contract;
 it cannot establish your server's cookie/CORS/session configuration.
+
+### Replace graphql-request
+
+Since 3.1.0 the client sends requests with plain `fetch` and graphql-request is gone. graphql-request
+held `graphql` on 16 (it declares `graphql: 14 - 16`, and its successor Graffle has no stable
+release), and its `ClientError.message` contained the request variables and the response body, which
+apps then showed to users.
+
+1. **Codegen documents become typed strings.** In `codegen.ts`, add `documentMode: 'string'` to the
+   client preset's `config`, then run codegen. Documents become `TypedDocumentString` values: the
+   query text with the same result and variable types. `graphql()` calls and `graphqlRequest` call
+   sites don't change. The client sends `document.toString()`, so `graphql` leaves the browser
+   bundle and moves to devDependencies (codegen and tests still use it). A test that inspects a
+   document parses it first: `getOperationAST(parse(String(ViewerDocument)))`. MSW 3 handlers take
+   the string documents unchanged, response types included. Passing an old parsed document
+   (`TypedDocumentNode`) to the client is a type error.
+2. **`ClientError` moves to `~/lib/client-error`.** Swap every
+   `import { ClientError } from 'graphql-request'`. The fields are unchanged (`response.status`,
+   `response.errors`, `response.body`, `response.data`, `response.headers`, `request.query`,
+   `request.variables`). Only `message` changes: it is the first GraphQL error's message or
+   `GraphQL request failed (HTTP <status>)`, never the variables or the body. Code that showed
+   `error.message` for transport failures should use `parseGraphqlErrors`.
+3. **Retries.** `shouldRetryQuery` retries `NetworkError` and 5xx `ClientError`s without GraphQL
+   errors. It no longer retries every `TypeError`, so a bug in a `queryFn` or `select` fails at once.
+4. **Optional upload progress.** Pass `onUploadProgress: ({ loaded, total, percentage }) => ...` to
+   `graphqlRequest` for a request with files. That upload then goes through `XMLHttpRequest` (the
+   only browser API with upload progress) with the same headers, CSRF retry, abort and
+   `ClientError`. The module loads on first use, so apps that never pass the option don't bundle it.
+   Replace any hand-written XHR upload (web-bumro) with this option.
+
+How much each app changes depends on how it uses graphql-request today:
+
+- **Starter-style wrapper** (`lib/graphql-client.ts` with its own `graphqlRequest`, pages never import
+  graphql-request): copy the files above, switch codegen, swap the `ClientError` imports.
+- **Raw client passed to pages** (`client.request(DOC, vars)` with positional arguments, often with
+  uploads in `requestMiddleware`): keep a thin wrapper with that `.request(document, variables)`
+  shape that calls `graphqlRequest`, so page call sites stay as they are, and delete the middleware.
+  Convert pages to `graphqlRequest` with `signal` when they're next touched.
+- **Only imports `ClientError`**: find where its requests are sent first, then swap the import.
+
+Then check the app's codegen accepts `graphql` 17 (`@graphql-codegen/cli` 8 and `client-preset` 7 do)
+before moving `graphql` to 17.
 
 ### Apps that already use MSW 2
 

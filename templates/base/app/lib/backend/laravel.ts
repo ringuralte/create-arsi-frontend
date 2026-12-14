@@ -1,4 +1,4 @@
-import { ClientError } from 'graphql-request'
+import { ClientError } from '../client-error'
 
 /**
  * Everything the frontend knows about the backend being Laravel: Sanctum's CSRF cookie and 419,

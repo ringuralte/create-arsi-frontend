@@ -11,7 +11,7 @@ generated lockfiles record each application's exact dependency resolution.
 | React Router         | 8.5.4, basic SPA or framework SPA/SSR                                                | `templates/features/routing/{basic-spa,rr-graphql-rq,rr-fs-graphql-rq}`               |
 | TanStack Router      | 1.171.0, file-based SPA                                                              | `templates/features/routing/tanstack-router`                                          |
 | Query                | TanStack Query 5.108.7                                                               | `templates/base/app/lib/query-client.ts`                                              |
-| GraphQL              | graphql-request 7.4.0, GraphQL 16.14.2, typed documents 3.2.0                        | `templates/base/app/lib/graphql-client.ts`                                            |
+| GraphQL              | Local fetch client, GraphQL 17.1.0 (codegen/tests), typed documents 3.2.0            | `templates/base/app/lib/graphql-client.ts`                                            |
 | Code generation      | CLI 8.0.0, client preset 7.0.1                                                       | `templates/base/codegen.ts`, `app/graphql`, `app/gql`                                 |
 | URL state            | TanStack Router `validateSearch` + Zod; nuqs 2.10.3 on React Router                  | Routing `app/hooks/use-project-filters.ts`, `app/features/projects/project-search.ts` |
 | Tables               | TanStack Table 9.3.1                                                                 | `app/components/data-example.tsx`                                                     |
@@ -36,8 +36,10 @@ the routing layer's compiler configuration or typecheck script.
   pins, `baseUrl`, `ignoreDeprecations`, and compiler language-service `plugins`. The current
   codegen, router generation and Oxc setup are checked with TypeScript 7. Microsoft documents
   [stable installation and the separate TypeScript 6 API package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
-- GraphQL stays on the latest 16.x because graphql-request 7.4.0 does not declare GraphQL 17
-  support. Do not change this to `latest` without verifying the transport and codegen peers.
+- The GraphQL client is local (`app/lib/graphql-client.ts`, plain `fetch`) since 3.1.0.
+  graphql-request 7.4.0 declares only `graphql` 14–16 and its successor, Graffle, has no stable
+  release. Codegen emits typed strings (`documentMode: 'string'`), so `graphql` is only a
+  devDependency for codegen and tests. Before a `graphql` major, check the codegen and MSW peers.
 - React Compiler uses its stable Babel implementation with Babel 7.29.7. Vite's native Rust
   compiler option is experimental; the official
   [Babel setup](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#babel-react-compiler)

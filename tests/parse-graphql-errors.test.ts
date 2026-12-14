@@ -1,7 +1,7 @@
 import { GraphQLError } from 'graphql'
-import { ClientError } from 'graphql-request'
 import { expect, it } from 'vitest'
 
+import { ClientError } from '../templates/base/app/lib/client-error'
 import { parseGraphqlErrors } from '../templates/base/app/lib/parse-graphql-errors'
 
 function validationError(validation: Record<string, unknown>) {

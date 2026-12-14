@@ -1,11 +1,10 @@
-import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
-import { parse } from 'graphql'
-import { ClientError } from 'graphql-request'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createGraphqlClient, graphqlClient } from './graphql-client'
+import { TypedDocumentString } from '../gql/graphql'
+import { ClientError, NetworkError, createGraphqlClient, graphqlClient } from './graphql-client'
 
-const document = parse('mutation Save($input: Input) { save(input: $input) }') as TypedDocumentNode<
+const query = 'mutation Save($input: Input) { save(input: $input) }'
+const document = new TypedDocumentString(query) as unknown as TypedDocumentString<
   { save: string },
   { input?: unknown }
 >
@@ -36,6 +35,55 @@ function setup(
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('GraphQL JSON requests', () => {
+  it('POSTs the document string and variables as JSON', async () => {
+    const { client, sent } = setup()
+    await expect(
+      client.request({ document, variables: { input: { title: 'a' } } })
+    ).resolves.toEqual({ save: 'done' })
+    expect(sent[0].url).toBe(endpoint)
+    expect(sent[0].init.method).toBe('POST')
+    expect(sent[0].init.credentials).toBe('include')
+    const headers = new Headers(sent[0].init.headers)
+    expect(headers.get('content-type')).toBe('application/json')
+    expect(headers.get('accept')).toBe('application/graphql-response+json, application/json')
+    expect(JSON.parse(requireString(sent[0].init.body))).toEqual({
+      query,
+      variables: { input: { title: 'a' } },
+    })
+  })
+
+  it('keeps variables and the response body out of the error message', async () => {
+    const body = '<!DOCTYPE html><title>Server Error</title> stack trace'
+    const { client } = setup(() => new Response(body, { status: 500 }))
+    const variables = { input: { email: 'a@b.c', password: 'secret' } }
+    const error = await client.request({ document, variables }).catch((error) => error)
+    expect(error).toBeInstanceOf(ClientError)
+    expect(error.message).toBe('GraphQL request failed (HTTP 500)')
+    expect(error.message).not.toContain('secret')
+    expect(error.message).not.toContain('stack trace')
+    expect(error.response.body).toBe(body)
+    expect(error.request).toEqual({ query, variables })
+  })
+
+  it("uses the server's first GraphQL error as the message", async () => {
+    const { client } = setup(() =>
+      Response.json({ data: null, errors: [{ message: 'Denied' }, { message: 'Other' }] })
+    )
+    await expect(client.request({ document })).rejects.toThrow('Denied')
+  })
+
+  it('reports a failed connection as a NetworkError that keeps its cause', async () => {
+    const failure = new TypeError('Failed to fetch')
+    const { client } = setup(() => {
+      throw failure
+    })
+    const error = await client.request({ document }).catch((error) => error)
+    expect(error).toBeInstanceOf(NetworkError)
+    expect(error.cause).toBe(failure)
+  })
+})
 
 describe('GraphQL uploads', () => {
   it('does not mutate nested frozen inputs across repeated submissions', async () => {

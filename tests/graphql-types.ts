@@ -1,14 +1,15 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
 
+import type { TypedDocumentString } from '../templates/base/app/gql/graphql'
 import {
   createGraphqlClient,
   graphqlClient,
   graphqlRequest,
 } from '../templates/base/app/lib/graphql-client'
 
-declare const empty: TypedDocumentNode<{ count: number }, { [key: string]: never }>
-declare const optional: TypedDocumentNode<{ name: string }, { search?: string | null }>
-declare const required: TypedDocumentNode<{ id: string }, { id: string }>
+declare const empty: TypedDocumentString<{ count: number }, { [key: string]: never }>
+declare const optional: TypedDocumentString<{ name: string }, { search?: string | null }>
+declare const required: TypedDocumentString<{ id: string }, { id: string }>
 
 const count: Promise<{ count: number }> = graphqlRequest({ document: empty })
 const optionalResult: Promise<{ name: string }> = graphqlRequest({ document: optional })
@@ -39,5 +40,9 @@ const legacyResult: Promise<{ id: string }> = legacy.request({
 })
 // @ts-expect-error Legacy requests retain required-variable checking.
 legacy.request({ document: required })
+
+declare const parsed: TypedDocumentNode<{ id: string }, { id: string }>
+// @ts-expect-error Parsed documents need codegen's documentMode: 'string'.
+graphqlRequest({ document: parsed, variables: { id: '1' } })
 
 void [count, optionalResult, requiredResult, wrong, factoryResult, legacyResult]

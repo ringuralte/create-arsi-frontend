@@ -1,9 +1,11 @@
 import { QueryClient } from '@tanstack/react-query'
-import { ClientError } from 'graphql-request'
+import { ClientError, NetworkError } from './client-error'
 
 export function shouldRetryQuery(failureCount: number, error: Error) {
   if (error.name === 'AbortError' || failureCount >= 2) return false
-  if (!(error instanceof ClientError)) return error instanceof TypeError
+  // A dropped connection may recover; a bug in a queryFn or select won't.
+  if (error instanceof NetworkError) return true
+  if (!(error instanceof ClientError)) return false
 
   // CSRF is retried by the transport; validation/auth errors need user action.
   const { status, errors } = error.response

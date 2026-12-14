@@ -1,4 +1,4 @@
-import { ClientError } from 'graphql-request'
+import { ClientError } from '../client-error'
 import { describe, expect, it } from 'vitest'
 
 import {

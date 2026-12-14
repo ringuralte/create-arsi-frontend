@@ -1,10 +1,13 @@
-import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
-import { print } from 'graphql'
-import type { GraphQLResponse } from 'graphql-request'
-import { ClientError, GraphQLClient } from 'graphql-request'
-
+import type { TypedDocumentString } from '../gql/graphql'
 import { XSRF_HEADER, csrfCookieUrl, readXsrfToken, shouldRefreshCsrf } from './backend/laravel'
 import { baseUrl, graphqlUrl } from './base-url'
+import type { GraphqlErrorEntry } from './client-error'
+import { ClientError, NetworkError } from './client-error'
+import type { UploadProgress } from './upload-with-progress'
+
+export type { ClientErrorRequest, ClientErrorResponse, GraphqlErrorEntry } from './client-error'
+export type { UploadProgress } from './upload-with-progress'
+export { ClientError, NetworkError }
 
 // Codegen represents no variables with an index signature, so keyof is insufficient.
 export type GraphqlRequestOptions<TResult, TVariables extends object> = (Record<
@@ -13,9 +16,15 @@ export type GraphqlRequestOptions<TResult, TVariables extends object> = (Record<
 > extends TVariables
   ? { variables?: TVariables }
   : { variables: TVariables }) & {
-  document: TypedDocumentNode<TResult, TVariables>
+  /** A codegen document (`documentMode: 'string'`). */
+  document: TypedDocumentString<TResult, TVariables>
   signal?: AbortSignal
   headers?: HeadersInit
+  /**
+   * Reports upload progress when the variables contain files. The upload then goes through
+   * XMLHttpRequest, loaded on first use; without this option every request uses fetch.
+   */
+  onUploadProgress?: (progress: UploadProgress) => void
 }
 
 export interface GraphQLClientOptions {
@@ -85,15 +94,14 @@ function parseEnvelope(body: string): Record<string, unknown> | undefined {
   }
 }
 
-function responseErrors(value: unknown): GraphQLResponse['errors'] {
+function responseErrors(value: unknown): GraphqlErrorEntry[] | undefined {
   if (!Array.isArray(value)) return undefined
   return value.filter(
-    (error): error is NonNullable<GraphQLResponse['errors']>[number] =>
-      isObject(error) && typeof error.message === 'string'
+    (error): error is GraphqlErrorEntry => isObject(error) && typeof error.message === 'string'
   )
 }
 
-/** Keep transport errors compatible with graphql-request's cache/error handlers. */
+/** Every failure, on either transport, becomes the same ClientError shape. */
 async function readResponse(response: Response, query: string, variables?: object) {
   const body = await response.text()
   const envelope = parseEnvelope(body)
@@ -144,37 +152,36 @@ export function createGraphqlClient(config: GraphqlClientConfig = {}) {
     return headers
   }
 
+  /** fetch rejects with TypeError when no response arrives; aborts pass through unchanged. */
+  async function send(url: string, init: RequestInit) {
+    try {
+      return await fetcher(url, init)
+    } catch (error) {
+      if (error instanceof TypeError) throw new NetworkError({ cause: error })
+      throw error
+    }
+  }
+
   async function request<TResult, TVariables extends object>(
     options: GraphqlRequestOptions<TResult, TVariables>
   ): Promise<TResult> {
-    const { document, signal } = options
+    const { document, signal, onUploadProgress } = options
     signal?.throwIfAborted()
     const { variables, files } = extractFiles(options.variables)
-    const query = print(document)
+    const query = document.toString()
 
-    async function send(): Promise<TResult> {
+    async function post(): Promise<Response> {
       signal?.throwIfAborted()
       const headers = requestHeaders(options.headers)
       if (files.size === 0) {
-        const client = new GraphQLClient(endpoint, {
+        headers.set('Content-Type', 'application/json')
+        return send(endpoint, {
+          method: 'POST',
           credentials: 'include',
-          fetch: async (url, init) => {
-            const response = await fetcher(url, init)
-            // graphql-request throws parse errors for some malformed 2xx bodies.
-            // Validate first so both transports expose the same ClientError shape.
-            await readResponse(response.clone(), query, variables)
-            // The envelope is verified JSON even when a proxy labels it text/plain.
-            // graphql-request chooses its parser from Content-Type, unlike uploads.
-            const responseHeaders = new Headers(response.headers)
-            responseHeaders.set('Content-Type', 'application/json')
-            return new Response(response.body, {
-              status: response.status,
-              statusText: response.statusText,
-              headers: responseHeaders,
-            })
-          },
+          headers,
+          body: JSON.stringify({ query, variables }),
+          signal,
         })
-        return client.request<TResult>({ document, variables, signal, requestHeaders: headers })
       }
 
       const form = new FormData()
@@ -186,24 +193,27 @@ export function createGraphqlClient(config: GraphqlClientConfig = {}) {
       form.append('map', JSON.stringify(map))
       let index = 0
       for (const file of files.keys()) form.append(String(index++), file)
+      // The browser sets the multipart boundary.
       headers.delete('Content-Type')
-      const response = await fetcher(endpoint, {
-        method: 'POST',
-        credentials: 'include',
-        headers,
-        body: form,
-        signal,
-      })
-      // TypedDocumentNode is the compile-time contract; envelope validation is runtime only.
+      if (onUploadProgress) {
+        const { uploadWithProgress } = await import('./upload-with-progress')
+        return uploadWithProgress(endpoint, { headers, body: form, signal }, onUploadProgress)
+      }
+      return send(endpoint, { method: 'POST', credentials: 'include', headers, body: form, signal })
+    }
+
+    async function attempt(): Promise<TResult> {
+      const response = await post()
+      // The document type is the compile-time contract; envelope validation is runtime only.
       return (await readResponse(response, query, variables)) as TResult
     }
 
     try {
-      return await send()
+      return await attempt()
     } catch (error) {
       if (!shouldRefreshCsrf(error)) throw error
       signal?.throwIfAborted()
-      const refreshed = await fetcher(csrfUrl, { method: 'GET', credentials: 'include', signal })
+      const refreshed = await send(csrfUrl, { method: 'GET', credentials: 'include', signal })
       if (!refreshed.ok) {
         throw new ClientError(
           {
@@ -215,7 +225,7 @@ export function createGraphqlClient(config: GraphqlClientConfig = {}) {
         )
       }
       // This call is outside the catch, bounding CSRF recovery to one retry.
-      return send()
+      return attempt()
     }
   }
 

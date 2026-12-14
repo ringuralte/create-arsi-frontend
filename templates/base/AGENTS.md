@@ -15,11 +15,11 @@
 
 ## Stack
 
-React 19, TypeScript 7, Vite 8, typed GraphQL operations (`graphql-request` + codegen),
-TanStack Query and Table, URL state (typed search params on TanStack Router, nuqs on React
-Router), Zod, Oxlint and Oxfmt. The routing layer is either
-TanStack Router (file-based SPA) or React Router 8 (framework or data mode); the UI layer is
-Mantine, shadcn on Base UI with Tailwind, or plain Tailwind. Check `package.json` to see which.
+React 19, TypeScript 7, Vite 8, typed GraphQL operations (codegen typed strings sent by a
+`fetch` client), TanStack Query and Table, URL state (typed search params on TanStack Router, nuqs
+on React Router), Zod, Oxlint and Oxfmt. The routing layer is either TanStack Router (file-based
+SPA) or React Router 8 (framework or data mode); the UI layer is Mantine, shadcn on Base UI with
+Tailwind, or plain Tailwind. Check `package.json` to see which.
 
 ## Commands
 
@@ -81,7 +81,10 @@ routes or GraphQL operations.
 
 - Forward TanStack Query's AbortSignal into `graphqlRequest` (`app/lib/graphql-client.ts`).
 - Preserve typed-document result/variable inference and the `ClientError` shapes the
-  transport tests in `app/lib/` rely on.
+  transport tests in `app/lib/` rely on. Import `ClientError` and `NetworkError` from
+  `~/lib/client-error`. Show transport failures through `parseGraphqlErrors`, never `error.message`
+  of a raw response.
+- For upload progress, pass `onUploadProgress` to `graphqlRequest`; don't write your own XHR upload.
 - Never put server secrets in `VITE_*` variables. Sessions stay in `.server.ts` modules.
 - Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
 - The project CRUD example uses an in-memory API scoped to the app QueryClient. Replace it with typed GraphQL calls for real data; do not promote its data store to a server singleton.
