@@ -171,14 +171,14 @@ Starter 3.0.2 replaces `oxlint-tsgolint` with `tsrs`, the Rust port of the TypeS
 as Oxlint's type-aware backend. Both run the same rules with the same options. Oxlint 1.92.0 and
 newer uses `tsrs` automatically when it is installed, so `.oxlintrc.json` keeps
 `"options": { "typeAware": true }` and needs no other change. tsrs is still a release candidate
-(`7.1.0-rc.2`); tsgolint remains supported if you need to go back.
+(`7.1.0-rc.4`); tsgolint remains supported if you need to go back.
 
 1. **Record a baseline.** `pnpm lint > /tmp/before.txt`.
-2. **Swap the packages.** `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.2
+2. **Swap the packages.** `pnpm remove oxlint-tsgolint && pnpm add -D tsrs@^7.1.0-rc.4
    oxlint@^1.97.0`. pnpm saves a prerelease as an exact pin whatever range you give it, so then
-   run `pnpm pkg set devDependencies.tsrs='^7.1.0-rc.2' && pnpm install` to get the caret range
+   run `pnpm pkg set devDependencies.tsrs='^7.1.0-rc.4' && pnpm install` to get the caret range
    (it picks up 7.1.0 stable when that ships). Projects that pin exact versions skip that and
-   keep `7.1.0-rc.2` with `oxlint@1.97.0`. tsrs has no install scripts, so no `allowBuilds`
+   keep `7.1.0-rc.4` with `oxlint@1.97.0`. tsrs has no install scripts, so no `allowBuilds`
    entry is needed.
 3. **Check only one backend is installed.** `ls node_modules/.bin | grep -E 'tsrs|tsgolint'`
    lists `tsrs` and `tsrs-lint`, never `tsgolint`. With both installed you can't tell which ran.
@@ -457,6 +457,10 @@ session expiry and the app's two or three core journeys, including payment retur
 Run them before each deploy, either with `pnpm test:e2e` locally or with the manual workflow
 (`gh workflow run e2e.yml`, or Actions, then "Run workflow"). It never runs on push, so it costs no
 Actions minutes unless started.
+
+Each Playwright minor needs its own browser build. After bumping `@playwright/test` (3.0.4 moves to
+1.66), run `pnpm exec playwright install chromium` once; otherwise every test fails with
+`Executable doesn't exist` before it starts. The `e2e.yml` workflow installs it on each run.
 
 ### CI and coverage
 
