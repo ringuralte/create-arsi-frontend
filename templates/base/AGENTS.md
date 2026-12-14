@@ -86,7 +86,11 @@ routes or GraphQL operations.
   of a raw response.
 - For upload progress, pass `onUploadProgress` to `graphqlRequest`; don't write your own XHR upload.
 - Never put server secrets in `VITE_*` variables. Sessions stay in `.server.ts` modules.
-- Create QueryClient instances per app/server request; clear identity-specific data on auth changes.
+- Create QueryClient instances per app/server request. On sign-out, or when the server ends the
+  session, call `clearIdentity(queryClient)` from `~/lib/clear-identity` before anyone else can sign
+  in: it cancels requests in flight and empties the cache.
+- A production build needs `VITE_BASE_URL`. Served from anywhere but localhost without it, the app
+  throws instead of calling `http://localhost:8000`.
 - The project CRUD example uses an in-memory API scoped to the app QueryClient. Replace it with typed GraphQL calls for real data; do not promote its data store to a server singleton.
 - Keep redirects, business roles and UI notifications out of the transport.
 - Backend rules live in one adapter, `app/lib/backend/laravel.ts` (Sanctum CSRF cookie and 419

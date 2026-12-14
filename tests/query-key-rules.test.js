@@ -35,6 +35,13 @@ describe('query-key lint rules in generated apps', () => {
     expect(await lintFixture('query-keys/inline-invalidate.tsx')).toContainEqual(inlineKey)
   })
 
+  it('rejects an inline key written with as const or satisfies', async () => {
+    const diagnostics = await lintFixture('query-keys/inline-as-const.tsx')
+    expect(
+      diagnostics.filter((diagnostic) => diagnostic.code === 'query-keys(no-inline-query-key)')
+    ).toHaveLength(2)
+  })
+
   it('accepts a key factory in a -queries.ts file', async () => {
     expect(await lintFixture('query-keys/thing-queries.ts')).toEqual([])
   })

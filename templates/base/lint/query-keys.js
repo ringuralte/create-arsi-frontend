@@ -15,12 +15,14 @@ export default {
         if (queriesFile.test(context.filename)) return {}
         return {
           Property(node) {
-            if (
-              node.key.type === 'Identifier' &&
-              node.key.name === 'queryKey' &&
-              node.value.type === 'ArrayExpression'
-            ) {
-              context.report({ node: node.value, messageId: 'inline' })
+            if (node.key.type !== 'Identifier' || node.key.name !== 'queryKey') return
+            // `['x'] as const` and `['x'] satisfies ...` are still inline keys.
+            let value = node.value
+            while (value.type === 'TSAsExpression' || value.type === 'TSSatisfiesExpression') {
+              value = value.expression
+            }
+            if (value.type === 'ArrayExpression') {
+              context.report({ node: value, messageId: 'inline' })
             }
           },
         }

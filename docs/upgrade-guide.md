@@ -388,6 +388,18 @@ Pin agent tooling. Replace `@latest` in `.mcp.json` and `.codex/config.toml` wit
 (`shadcn` for shadcn apps, `@mantine/mcp-server` matching `@mantine/core` for Mantine apps). In
 `AGENTS.md`, use `npx @tanstack/intent@<version>` instead of `@latest`.
 
+Base helpers changed in 3.1.0:
+
+- `useBoolean().toggle(false)` now sets false. It used to flip, so a dialog's
+  `onOpenChange(false)` could reopen it. The hook is also a named export.
+- `clearIdentity(queryClient)` (`app/lib/clear-identity.ts`) cancels requests in flight and empties
+  the cache. Call it on sign-out and when the session ends, so the next user on a shared device
+  never sees the previous user's data.
+- `base-url.ts` throws in a production build served from anywhere but localhost when
+  `VITE_BASE_URL` is missing, instead of quietly calling `http://localhost:8000`. Set the
+  variable in every deploy environment before upgrading.
+- The `no-inline-query-key` lint rule now also catches `['x'] as const` and `satisfies`.
+
 The shared table uses TanStack Table 9's `useTable`/`table.FlexRender` and reactive data model.
 Use the [v9 migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating)
 for existing `useReactTable` apps. The `q` filter is URL state (TanStack `validateSearch`, or nuqs on React Router); query data stays in Query.
