@@ -29,8 +29,10 @@ node bin/cli.js my-web --routing rr-fs-graphql-rq --render-mode ssr --ui shadcn-
 | `tailwind`        | Plain Tailwind utilities and a minimal screen                |
 
 Every choice includes Oxc tooling and the shared GraphQL/cache/table reference. Additional
-flags: `--skip-install`, `--skip-git`, `--skip-volta`, `--skip-skills`, `--agents claude-code,codex`,
-`--package-manager pnpm|npm|yarn`. `--yes` uses defaults and skips the optional Volta prompt.
+flags: `--skip-install`, `--skip-git`, `--skip-skills`, `--agents claude-code,codex`,
+`--package-manager pnpm|npm|yarn`. `--yes` uses defaults for unanswered prompts.
+Generated apps pin Node in `.node-version`, which mise, fnm and CI's `actions/setup-node` read.
+`--skip-volta` is still accepted but ignored, and is removed in 3.1.
 Existing directories are never overwritten. Git initializes on `dev`; staged files use
 Oxfmt/Oxlint and commits use commitlint.
 

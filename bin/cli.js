@@ -33,7 +33,7 @@ program
   .option('--package-manager <manager>', 'pnpm, npm or yarn')
   .option('--skip-install', 'Skip dependency installation')
   .option('--skip-git', 'Skip git initialization')
-  .option('--skip-volta', 'Skip Volta version pinning')
+  .option('--skip-volta', 'Deprecated and ignored (Node is pinned in .node-version)')
   .option('--skip-skills', 'Skip installing agent skills for the chosen libraries')
   .option(
     '--agents <agents>',
@@ -42,6 +42,12 @@ program
   .option('-y, --yes', 'Use defaults for unanswered prompts')
   .action(async (projectName, options) => {
     let spinner
+    // Remove in 3.1; kept so 3.0.x scripts that pass it keep working.
+    if (options.skipVolta) {
+      console.warn(
+        '--skip-volta is deprecated and ignored: generated apps pin Node in .node-version.'
+      )
+    }
     try {
       let name = projectName
       if (!name) {
@@ -101,24 +107,6 @@ program
           ])
         ).git
       }
-      let useVolta = false
-      if (!options.skipVolta && !options.yes) {
-        try {
-          await execa('volta', ['--version'])
-          useVolta = (
-            await inquirer.prompt([
-              {
-                type: 'confirm',
-                name: 'volta',
-                message: 'Pin the current Node version with Volta?',
-                default: true,
-              },
-            ])
-          ).volta
-        } catch {
-          /* Volta is optional. */
-        }
-      }
       // Skills need network and git like `install` does; keep them out of --skip-install runs
       // unless the caller asked for agents explicitly.
       const agents = options.agents
@@ -159,13 +147,6 @@ program
         } catch (error) {
           initGit = false
           console.warn(`Git initialization failed: ${error.message}`)
-        }
-      }
-      if (useVolta) {
-        try {
-          await execa('volta', ['pin', `node@${process.versions.node}`], { cwd: targetDir })
-        } catch (error) {
-          console.warn(`Volta pinning failed: ${error.message}`)
         }
       }
       if (!options.skipInstall) {

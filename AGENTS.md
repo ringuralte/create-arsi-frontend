@@ -7,7 +7,7 @@ portfolio. Read `docs/stack.md` and `docs/upgrade-guide.md` before changing stac
 The initial findings are in `docs/2026-09-09-project-review.md`.
 
 - Package manager: pnpm (see `packageManager` in package.json).
-- Runtime: Node >=26.15.0 (Active LTS; Volta-pinned in this repo); ES modules.
+- Runtime: Node >=26.15.0 (Active LTS; pinned in `.node-version`); ES modules.
 - Generated stack: React 19, TypeScript 7, Vite 8, typed GraphQL, TanStack Query/Table and URL state
   (TanStack Router `validateSearch`, nuqs on React Router).
 - Routing: React Router basic SPA, explicit/file-based framework SPA/SSR, or TanStack Router SPA.
@@ -44,7 +44,7 @@ Generated apps expose `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`,
 ## Composition boundaries
 
 ```text
-bin/cli.js                       prompts, flags, install/git/Volta/skills lifecycle
+bin/cli.js                       prompts, flags, install/git/skills lifecycle
 bin/scaffold.js                  validation and deterministic filesystem composition
 bin/agent-skills.js              skill sources per routing/UI choice and the `skills` CLI runner
  templates/base/                common dependencies/config, transport, Query, table example
