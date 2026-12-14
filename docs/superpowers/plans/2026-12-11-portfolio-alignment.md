@@ -256,6 +256,10 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       ignored until 3.1). 18/18 apps pass. A generated SSR app built and served on mise's Node
       26.15.0 stands in for the server; real servers move per app (Linear notes on each app issue)
       and in RIN-413. Merged to master locally; ships with 3.0.4.
+- [x] **3.0.4 release (RIN-456).** Published 2026-12-14 with S2, S3, S4, S4b and S5, plus the
+      dependency refresh (newest versions at least a day old). CI's Yarn check found Yarn apps need
+      `eslint` listed for the TanStack Query lint plugin; fixed before release. Plan
+      `2026-12-14-starter-3.0.4-release.md`; the user's full-repo review follows the release.
 - [ ] **S6 3.1 SSR deploy reference.** This was already planned. Write one documented deploy shape
       (systemd or PM2 behind nginx, or Docker) for SSR apps, so per-app Makefiles, Dockerfiles and
       `ecosystem.config.cjs` files converge. _Done when_ the guide has the reference, and one app
