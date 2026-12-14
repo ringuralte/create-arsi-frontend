@@ -166,10 +166,7 @@ tanstack-router + mantine app: 90 tests pass; a handler returning `fullName` ins
 - [x] **Step 3: Commit** `refactor(template): build e2e fake responses from the shared builders (RIN-455)`.
 
 Notes (2026-12-11): the CSRF test in `fake-api.spec.ts` stays Laravel-specific by nature (it tests
-the fake's Sanctum rule) and is marked as such. The first two `test:e2e` runs in the freshly built
-app took about 2.3 minutes, with each test about 1 s; the time was spent after the tests. Four runs
-after that (with the shared import and with a local copy) took 3–6 s including the build. Not
-reproduced; if it comes back, start with `DEBUG=pw:webserver` and the worker teardown.
+the fake's Sanctum rule) and is marked as such.
 
 ### Task 4: Docs
 
@@ -203,12 +200,3 @@ Results (2026-12-11): 18/18 pass (`~/.cache/arsi-rin455`). `verify:browser` pass
 search lists `backend/laravel*`, `graphql-client*`, `e2e/fake-api*`, plus `app/test/responses.ts`
 (the builder file, by design) and `query-client.test.ts` (419 is one of seven HTTP statuses in a
 generic no-retry check). No screen or component test names a Laravel concept.
-
-Slow e2e runs, not reproduced: the first `verify:browser` after the matrix took about 2.3 minutes
-per app (each test about 1 s; the time was outside the tests), as did the first two `test:e2e` runs
-in the Task 2 app. Ruled out: a cold Playwright transform cache (4 s), leftover processes (none),
-the shared `responses.ts` import (fast with a local copy too), and "first run in a fresh app" (a
-fresh app right after its build took 3.8 s). The identical `verify:browser` command then took 22 s
-in total, and 8 runs in all were fast. Treated as environmental (machine busy after the matrix). If
-it returns, run with `DEBUG='pw:webserver,pw:browser*,pw:test:worker*'` piped through a timestamp
-and look for the gap.

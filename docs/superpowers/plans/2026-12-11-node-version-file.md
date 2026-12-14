@@ -184,7 +184,7 @@ stays on WSL's PATH via interop (zsl-kot, RIN-445).
       (2026-12-14: 18/18; every app has `.node-version`. `verify:browser` first failed to launch:
       `^1.65.2` now resolves Playwright 1.66.0, which needs Chromium build 1259. After
       `playwright install chromium` it passed, 4/4 in each of the three sample apps. Playwright 1.66
-      is part of the 3.0.4 refresh. One suite took 2.3 min again, the RIN-411 slowdown.)
+      is part of the 3.0.4 refresh.)
 - [x] **Step 2 (after Task 5):** in the generated `rr-fs-graphql-rq-shadcn-tailwind-ssr` app with mise
       active: `mise current node` prints 26.15.0, then `pnpm build` and `pnpm start` serve the app.
       This stands in for the server step; RIN-413 does a real server. (2026-12-14: `mise current
