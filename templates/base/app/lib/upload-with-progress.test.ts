@@ -190,7 +190,10 @@ describe('GraphQL uploads with onUploadProgress', () => {
   })
 
   it('refreshes CSRF once after a 419 and retries the upload', async () => {
-    const sent = fakeXhr([{ status: 419, body: '{"message":"expired"}' }, { status: 200, body: ok }])
+    const sent = fakeXhr([
+      { status: 419, body: '{"message":"expired"}' },
+      { status: 200, body: ok },
+    ])
     const { client: graphql, fetched } = client()
     await expect(
       graphql.request({ document, variables: variables(), onUploadProgress: vi.fn() })

@@ -104,6 +104,9 @@ hook in `.claude/settings.json` runs `oxlint --fix` and `oxfmt` on edited files.
 
 - Use Vitest for behavioral regressions. Generated transport and query tests are published assets.
 - Run the relevant generated apps after changing templates; repository lint alone is insufficient.
+- Template sources are formatted as a generated app formats them (the root `format` skips
+  `templates/`). `tests/scaffold.test.js` runs `oxfmt --check` on uninstalled scaffolds, so format
+  an edited template file from a generated app, or with its `.oxfmtrc.json`.
 - Verify package peer compatibility before upgrading majors. Mantine packages move together.
 - Document retained major versions and migration steps; don't substitute `latest` for verification.
 - Commits: `<type>(<scope>): <subject>`, conventional types (`feat`, `fix`, `docs`, `style`,

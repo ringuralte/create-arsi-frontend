@@ -17,6 +17,88 @@ export const uiOptions = [
   { value: 'tailwind', name: 'Tailwind · basic' },
 ]
 
+const packageManagers = ['pnpm', 'npm', 'yarn']
+const renderModes = ['spa', 'ssr']
+
+function listChoices(values) {
+  return `${values.slice(0, -1).join(', ')} or ${values.at(-1)}`
+}
+
+function checkChoice(label, value, values) {
+  if (value !== undefined && !values.includes(value))
+    throw new Error(`Unknown ${label} "${value}". Use ${listChoices(values)}.`)
+}
+
+// Checks only the values supplied, so the CLI can reject bad flags before prompting.
+export function validateChoices({ routing, ui, renderMode, packageManager }) {
+  checkChoice(
+    'routing choice',
+    routing,
+    routingOptions.map((option) => option.value)
+  )
+  checkChoice(
+    'UI choice',
+    ui,
+    uiOptions.map((option) => option.value)
+  )
+  checkChoice('rendering mode', renderMode, renderModes)
+  checkChoice('package manager', packageManager, packageManagers)
+  if (routing !== undefined && !routing.startsWith('rr-') && renderMode === 'ssr')
+    throw new Error('SSR requires React Router framework mode')
+}
+
+export function existingDirectoryMessage(targetDir) {
+  return `${targetDir} already exists. Choose another project name or remove it.`
+}
+
+// Oxfmt's package.json order; other keys follow alphabetically. tests/scaffold.test.js runs
+// oxfmt --check on every combination, so a formatter change that disagrees fails there.
+const manifestKeyOrder = [
+  'name',
+  'version',
+  'private',
+  'type',
+  'scripts',
+  'dependencies',
+  'devDependencies',
+  'lint-staged',
+  'engines',
+  'packageManager',
+]
+
+function sortManifest(manifest) {
+  const rank = (key) => {
+    const index = manifestKeyOrder.indexOf(key)
+    return index === -1 ? manifestKeyOrder.length : index
+  }
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+  )
+  for (const key of ['dependencies', 'devDependencies']) {
+    if (sorted[key])
+      sorted[key] = Object.fromEntries(
+        Object.entries(sorted[key]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      )
+  }
+  return sorted
+}
+
+// JSON as oxfmt prints it: two-space objects, and arrays of scalars on one line when they fit.
+export function formatJson(value, printWidth = 100) {
+  const text = JSON.stringify(value, null, 2)
+  return `${text.replace(
+    /^( *)(.*)\[\n((?:\1  [^\n[\]{}]*\n)+)\1\]/gm,
+    (match, indent, prefix, body) => {
+      const items = body
+        .split('\n')
+        .map((line) => line.trim().replace(/,$/, ''))
+        .filter(Boolean)
+      const line = `${indent}${prefix}[${items.join(', ')}]`
+      return line.length <= printWidth ? line : match
+    }
+  )}\n`
+}
+
 export function validProjectName(name) {
   return typeof name === 'string' && /^[a-z0-9][a-z0-9_-]*$/.test(name) && name.length <= 214
 }
@@ -46,6 +128,24 @@ async function copyLayer(source, target) {
   }
 }
 
+// Adds the Tailwind Vite plugin in the order oxfmt keeps: the import sorted by module name, and
+// the plugin first, on the plugins line or on its own line in a multi-line array.
+export function addTailwindPlugin(config) {
+  const tailwindImport = "import tailwindcss from '@tailwindcss/vite'\n"
+  const lines = config.split('\n')
+  const next = lines.findIndex((line) => {
+    const specifier = line.match(/^import .* from '([^']+)'$/)?.[1]
+    return specifier !== undefined && specifier > '@tailwindcss/vite'
+  })
+  const withImport =
+    next === -1
+      ? `${tailwindImport}${config}`
+      : [...lines.slice(0, next), tailwindImport.trimEnd(), ...lines.slice(next)].join('\n')
+  return withImport.includes('plugins: [\n')
+    ? withImport.replace('plugins: [\n', 'plugins: [\n    tailwindcss(),\n')
+    : withImport.replace('plugins: [', 'plugins: [tailwindcss(), ')
+}
+
 export async function scaffoldProject({
   targetDir,
   projectName,
@@ -58,16 +158,17 @@ export async function scaffoldProject({
     throw new Error(
       'Use a lowercase project name containing letters, numbers, hyphens or underscores'
     )
-  if (!routingOptions.some((option) => option.value === routing))
-    throw new Error('Unknown routing choice')
-  if (!uiOptions.some((option) => option.value === ui)) throw new Error('Unknown UI choice')
-  if (!['spa', 'ssr'].includes(renderMode)) throw new Error('Unknown rendering mode')
-  if (!routing.startsWith('rr-') && renderMode === 'ssr')
-    throw new Error('SSR requires React Router framework mode')
-  if (!['pnpm', 'npm', 'yarn'].includes(packageManager)) throw new Error('Unknown package manager')
+  if (routing === undefined) throw new Error('Choose a routing setup')
+  if (ui === undefined) throw new Error('Choose a UI framework')
+  validateChoices({ routing, ui, renderMode, packageManager })
 
   // mkdir without recursive is the ownership boundary: never remove someone else's directory.
-  await fs.mkdir(targetDir)
+  try {
+    await fs.mkdir(targetDir)
+  } catch (error) {
+    if (error.code === 'EEXIST') throw new Error(existingDirectoryMessage(targetDir))
+    throw error
+  }
   try {
     let manifest = {}
     for (const layer of ['base', `features/routing/${routing}`, `features/ui/${ui}`]) {
@@ -111,7 +212,8 @@ export async function scaffoldProject({
       )
       await fs.writeFile(path.join(targetDir, '.yarnrc.yml'), 'nodeLinker: node-modules\n')
     }
-    await fs.writeJson(path.join(targetDir, 'package.json'), manifest, { spaces: 2 })
+    // Oxfmt prints package.json exactly like JSON.stringify (other JSON collapses short arrays).
+    await fs.writeJson(path.join(targetDir, 'package.json'), sortManifest(manifest), { spaces: 2 })
 
     if (packageManager !== 'pnpm') {
       for (const file of ['ci.yml', 'e2e.yml']) {
@@ -134,7 +236,14 @@ export async function scaffoldProject({
         }
         await fs.writeFile(workflowPath, workflow)
       }
-      for (const file of ['README.md', 'AGENTS.md']) {
+      const exec = packageManager === 'npm' ? 'npx ' : 'yarn '
+      const dlx = packageManager === 'npm' ? 'npx ' : 'yarn dlx '
+      for (const file of [
+        'README.md',
+        'AGENTS.md',
+        'playwright.config.ts',
+        '.vscode/settings.json',
+      ]) {
         const documentPath = path.join(targetDir, file)
         const document = await fs.readFile(documentPath, 'utf8')
         await fs.writeFile(
@@ -142,6 +251,8 @@ export async function scaffoldProject({
           document
             .replaceAll('pnpm install', `${packageManager} install`)
             .replaceAll('pnpm run ', `${packageManager} run `)
+            .replaceAll('pnpm exec ', exec)
+            .replaceAll('pnpm dlx ', dlx)
             .replace(
               /\bpnpm (?=(?:dev|build|typecheck|lint|format|test|codegen|check|preview|start)\b)/g,
               `${packageManager} run `
@@ -159,14 +270,11 @@ export async function scaffoldProject({
     if (ui !== 'mantine') {
       const configPath = path.join(targetDir, 'vite.config.ts')
       const config = await fs.readFile(configPath, 'utf8')
-      await fs.writeFile(
-        configPath,
-        `import tailwindcss from '@tailwindcss/vite'\n${config.replace('plugins: [', 'plugins: [\n    tailwindcss(),')}`
-      )
+      await fs.writeFile(configPath, addTailwindPlugin(config))
       const formatPath = path.join(targetDir, '.oxfmtrc.json')
       const format = await fs.readJson(formatPath)
       format.sortTailwindcss = { functions: ['cn', 'cva'] }
-      await fs.writeJson(formatPath, format, { spaces: 2 })
+      await fs.writeFile(formatPath, formatJson(format))
     }
     const runner = packageManager === 'npm' ? 'npx --no-install' : `${packageManager} exec`
     await fs.writeFile(path.join(targetDir, '.husky/pre-commit'), `${runner} lint-staged\n`)

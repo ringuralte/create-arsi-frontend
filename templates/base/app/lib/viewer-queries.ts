@@ -1,5 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
+
 import { ViewerDocument } from '~/gql/graphql'
+
 import { graphqlRequest } from './graphql-client'
 
 export const viewerKeys = {

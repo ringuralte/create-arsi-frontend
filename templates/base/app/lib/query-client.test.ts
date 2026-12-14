@@ -8,7 +8,15 @@ import { viewerKeys } from './viewer-queries'
 describe('query policy', () => {
   it('does not retry authentication, validation, CSRF or maintenance responses', () => {
     for (const status of [200, 400, 401, 403, 419, 422, 503]) {
-      const error = new ClientError({ status, body: 'Request failed', headers: new Headers(), errors: [new GraphQLError('Request failed')] }, { query: '{ viewer { id } }' })
+      const error = new ClientError(
+        {
+          status,
+          body: 'Request failed',
+          headers: new Headers(),
+          errors: [new GraphQLError('Request failed')],
+        },
+        { query: '{ viewer { id } }' }
+      )
       expect(shouldRetryQuery(0, error)).toBe(false)
     }
   })
@@ -25,7 +33,9 @@ describe('query policy', () => {
 
   it('retries dropped connections but not programming errors', () => {
     expect(shouldRetryQuery(0, new NetworkError())).toBe(true)
-    expect(shouldRetryQuery(0, new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe(false)
+    expect(
+      shouldRetryQuery(0, new TypeError("Cannot read properties of undefined (reading 'id')"))
+    ).toBe(false)
     expect(shouldRetryQuery(0, new Error('Unexpected'))).toBe(false)
   })
 

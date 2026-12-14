@@ -10,7 +10,14 @@ import inquirer from 'inquirer'
 import ora from 'ora'
 
 import { defaultAgents, installAgentSkills, skillSourcesFor } from './agent-skills.js'
-import { routingOptions, scaffoldProject, uiOptions, validProjectName } from './scaffold.js'
+import {
+  existingDirectoryMessage,
+  routingOptions,
+  scaffoldProject,
+  uiOptions,
+  validateChoices,
+  validProjectName,
+} from './scaffold.js'
 
 const manifest = await fs.readJson(new URL('../package.json', import.meta.url))
 const program = new Command()
@@ -49,6 +56,13 @@ program
       )
     }
     try {
+      // Bad flags fail now, not after every prompt has been answered.
+      validateChoices({
+        routing: options.routing,
+        ui: options.ui,
+        renderMode: options.renderMode,
+        packageManager: options.packageManager,
+      })
       let name = projectName
       if (!name) {
         if (options.yes) name = 'my-arsi-app'
@@ -67,6 +81,8 @@ program
         }
       }
       if (!validProjectName(name)) throw new Error('Invalid project name')
+      const targetDir = path.resolve(name)
+      if (await fs.pathExists(targetDir)) throw new Error(existingDirectoryMessage(targetDir))
       const routing = await choose(
         'routing',
         'Routing setup?',
@@ -130,7 +146,6 @@ program
           ])
         ).skills
       }
-      const targetDir = path.resolve(name)
       spinner = ora('Creating project…').start()
       await scaffoldProject({
         targetDir,

@@ -1,9 +1,9 @@
 {
   "dependencies": {
     "@mantine/core": "^9.9.1",
-    "@mantine/hooks": "^9.9.1",
-    "@mantine/form": "^9.9.1",
     "@mantine/dates": "^9.9.1",
+    "@mantine/form": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "@mantine/modals": "^9.9.1",
     "@mantine/notifications": "^9.9.1",
     "dayjs": "^1.11.23"

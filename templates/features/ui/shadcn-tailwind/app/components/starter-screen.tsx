@@ -46,7 +46,7 @@ export function StarterScreen() {
   return (
     <main className={cn('mx-auto min-h-screen max-w-5xl px-6 py-16')}>
       <div className={cn('mb-10 flex flex-wrap items-center justify-between gap-4')}>
-        <span className={cn('rounded-full bg-secondary px-3 py-1 text-xs font-medium')}>
+        <span className={cn('bg-secondary rounded-full px-3 py-1 text-xs font-medium')}>
           Your new workspace
         </span>
         <div className={cn('flex gap-1')} aria-label="Color scheme">
@@ -62,13 +62,13 @@ export function StarterScreen() {
         </div>
       </div>
       <h1 className={cn('text-4xl font-semibold tracking-tight')}>Make something useful.</h1>
-      <p className={cn('mt-3 text-lg text-muted-foreground')}>
+      <p className={cn('text-muted-foreground mt-3 text-lg')}>
         Start with a small, working example and build from here.
       </p>
       <div className={cn('mt-10 grid gap-6 sm:grid-cols-2')}>
-        <section className={cn('rounded-xl border bg-card p-6 text-card-foreground')}>
+        <section className={cn('bg-card text-card-foreground rounded-xl border p-6')}>
           <h2 className={cn('text-lg font-semibold')}>Try the form</h2>
-          <p className={cn('mt-2 text-sm text-muted-foreground')}>
+          <p className={cn('text-muted-foreground mt-2 text-sm')}>
             Enter a name and email. This demo does not send or save your details.
           </p>
           <form className={cn('mt-6 space-y-5')} noValidate onSubmit={onSubmit}>
@@ -88,7 +88,7 @@ export function StarterScreen() {
                     {...register(name)}
                   />
                   {error && (
-                    <p id={`${name}-error`} role="alert" className={cn('text-sm text-destructive')}>
+                    <p id={`${name}-error`} role="alert" className={cn('text-destructive text-sm')}>
                       {error}
                     </p>
                   )}
@@ -129,13 +129,13 @@ export function StarterScreen() {
             </div>
           </form>
         </section>
-        <section className={cn('rounded-xl border bg-card p-6 text-card-foreground')}>
+        <section className={cn('bg-card text-card-foreground rounded-xl border p-6')}>
           <h2 className={cn('text-lg font-semibold')}>A starting point that works</h2>
-          <p className={cn('mt-3 text-muted-foreground')}>
+          <p className={cn('text-muted-foreground mt-3')}>
             Try submitting an empty form, correcting the fields, and resetting it. Switch the color
             scheme to see your theme in action.
           </p>
-          <p className={cn('mt-4 text-sm text-muted-foreground')}>
+          <p className={cn('text-muted-foreground mt-4 text-sm')}>
             Replace this example with your first feature when you are ready.
           </p>
         </section>

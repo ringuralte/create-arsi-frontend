@@ -1,7 +1,13 @@
 import { createCookieSessionStorage } from 'react-router'
 
-interface SessionData { token: string; role: string }
-interface SessionFlashData { error: string; successMessage: string }
+interface SessionData {
+  token: string
+  role: string
+}
+interface SessionFlashData {
+  error: string
+  successMessage: string
+}
 
 // Import only from server loaders/actions. Create lazily so SPA builds need no secret.
 export function createSessionStorage() {

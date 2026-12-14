@@ -12,8 +12,6 @@ it('ships usable documents from both GraphQL files and TypeScript-tagged operati
   // A missing codegen glob or a reformatted tagged string returns {}, not a document.
   expect(operation(UPDATE_PROFILE)?.operation).toBe('mutation')
   expect(
-    operation(UPDATE_PROFILE)?.variableDefinitions?.map(
-      (variable) => variable.variable.name.value
-    )
+    operation(UPDATE_PROFILE)?.variableDefinitions?.map((variable) => variable.variable.name.value)
   ).toEqual(['name', 'avatar'])
 })

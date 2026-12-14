@@ -1,4 +1,5 @@
 ## 🚀 Quick Start
+
 This directory contains all icon components use in the application. It's better to put icons here instead of importing them from a library for each component so that changing an icon here is easier and would result in a more consistent ui across the application
 
 ## 🚀 Creating a New Icon

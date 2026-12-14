@@ -37,6 +37,8 @@ for (const { value: routing } of routingOptions) {
         })
         const commands = [
           ['install', ...(args.includes('--offline') ? ['--offline'] : [])],
+          // A --skip-install scaffold is committed as generated, so it must already be formatted.
+          ['run', 'format:check'],
           // Check the committed operation artifacts before codegen can repair them.
           ['run', 'build'],
           ['run', 'codegen'],

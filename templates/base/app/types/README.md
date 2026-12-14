@@ -1,4 +1,5 @@
 ## 🚀 Quick Start
+
 This directory is for defining global types and schemas used throughout the application.
 
 ### Creating a Schema
@@ -16,6 +17,7 @@ export type User = z.infer<typeof userSchema>;
 ```
 
 ### Custom Type
+
 ```typescript
 export type CustomType = {
   id: string;

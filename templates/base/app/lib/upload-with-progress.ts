@@ -20,7 +20,8 @@ function parseHeaders(raw: string) {
   const headers = new Headers()
   for (const line of raw.trim().split(/[\r\n]+/)) {
     const separator = line.indexOf(':')
-    if (separator > 0) headers.append(line.slice(0, separator).trim(), line.slice(separator + 1).trim())
+    if (separator > 0)
+      headers.append(line.slice(0, separator).trim(), line.slice(separator + 1).trim())
   }
   return headers
 }

@@ -24,6 +24,6 @@ export function useIsMobile() {
   return React.useSyncExternalStore(
     subscribeToMobileChange,
     getMobileSnapshot,
-    getServerMobileSnapshot,
+    getServerMobileSnapshot
   )
 }

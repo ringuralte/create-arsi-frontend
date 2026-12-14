@@ -13,9 +13,8 @@ export default function useBoolean() {
   const toggle = (open?: boolean) => {
     if (open) {
       setIsOpen(open)
-    }
-    else {
-      setIsOpen(prev => !prev)
+    } else {
+      setIsOpen((prev) => !prev)
     }
   }
 

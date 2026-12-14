@@ -3,20 +3,22 @@
 A working reference for React, typed GraphQL requests, Query caching, URL state, tables,
 forms and validation. Your selected UI and routing layers are already connected.
 
-Use Node 26.14 or newer and the selected package manager. Install dependencies with `pnpm install`, then run
-`pnpm dev`. The project table and Mantine/shadcn form examples use local demo data;
+Use Node 26.15 or newer and the selected package manager. Install dependencies with `pnpm install`,
+then run `pnpm run dev`. The project table and Mantine/shadcn form examples use local demo data;
 a backend is not needed.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Development server |
-| `pnpm build` | Generate route types, typecheck with TypeScript 7, build |
-| `pnpm typecheck` | Route generation and TypeScript 7 checking |
-| `pnpm lint` | Oxlint with type-aware checks |
-| `pnpm lint:fix` | Apply lint fixes |
-| `pnpm format` / `pnpm format:check` | Oxfmt write/check |
-| `pnpm test` | Transport and cache regression tests |
-| `pnpm codegen` | Generate typed operations using the configured schema |
+Run each script with `pnpm run <script>`:
+
+| Script                    | Purpose                                                  |
+| ------------------------- | -------------------------------------------------------- |
+| `dev`                     | Development server                                       |
+| `build`                   | Generate route types, typecheck with TypeScript 7, build |
+| `typecheck`               | Route generation and TypeScript 7 checking               |
+| `lint`                    | Oxlint with type-aware checks                            |
+| `lint:fix`                | Apply lint fixes                                         |
+| `format` / `format:check` | Oxfmt write/check                                        |
+| `test`                    | Transport and cache regression tests                     |
+| `codegen`                 | Generate typed operations using the configured schema    |
 
 ## Connect your backend
 

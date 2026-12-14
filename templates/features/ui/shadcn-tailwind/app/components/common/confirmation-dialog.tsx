@@ -69,12 +69,7 @@ function ConfirmationDialog({
           >
             Cancel
           </Button>
-          <Button
-            isLoading={isPending}
-            onClick={handleConfirm}
-            type="button"
-            variant="destructive"
-          >
+          <Button isLoading={isPending} onClick={handleConfirm} type="button" variant="destructive">
             Confirm
           </Button>
         </div>

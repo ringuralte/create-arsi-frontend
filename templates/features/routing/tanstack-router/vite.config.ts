@@ -5,5 +5,14 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [tanstackRouter({ target: 'react', routesDirectory: './app/routes', generatedRouteTree: './app/routeTree.gen.ts', autoCodeSplitting: true }), react(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [
+    tanstackRouter({
+      target: 'react',
+      routesDirectory: './app/routes',
+      generatedRouteTree: './app/routeTree.gen.ts',
+      autoCodeSplitting: true,
+    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+  ],
 })

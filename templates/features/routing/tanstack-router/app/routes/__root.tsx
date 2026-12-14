@@ -7,12 +7,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorScreen,
 })
 
-function Root() { return <Outlet /> }
+function Root() {
+  return <Outlet />
+}
 
 function NotFound() {
-  return <main style={{ padding: '2rem' }}><h1>Page not found</h1><Link to="/">Return home</Link></main>
+  return (
+    <main style={{ padding: '2rem' }}>
+      <h1>Page not found</h1>
+      <Link to="/">Return home</Link>
+    </main>
+  )
 }
 
 function ErrorScreen({ reset }: { reset: () => void }) {
-  return <main style={{ padding: '2rem' }}><h1>Something went wrong</h1><button type="button" onClick={reset}>Try again</button></main>
+  return (
+    <main style={{ padding: '2rem' }}>
+      <h1>Something went wrong</h1>
+      <button type="button" onClick={reset}>
+        Try again
+      </button>
+    </main>
+  )
 }

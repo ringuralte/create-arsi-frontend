@@ -1,11 +1,15 @@
 import { access, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+import { execa } from 'execa'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { scaffoldProject } from '../bin/scaffold.js'
 
+const oxfmt = fileURLToPath(new URL('../node_modules/.bin/oxfmt', import.meta.url))
+const baseTemplate = fileURLToPath(new URL('../templates/base/', import.meta.url))
 const roots = []
 async function destination() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'arsi-test-'))
@@ -211,7 +215,7 @@ describe('generated applications', () => {
     await writeFile(path.join(targetDir, 'keep.txt'), 'keep me')
     await expect(
       scaffoldProject({ targetDir, projectName: 'demo', routing: 'basic-spa', ui: 'mantine' })
-    ).rejects.toThrow(/exist/i)
+    ).rejects.toThrow(`${targetDir} already exists. Choose another project name or remove it.`)
     expect(await readFile(path.join(targetDir, 'keep.txt'), 'utf8')).toBe('keep me')
   })
 
@@ -277,9 +281,23 @@ describe('generated applications', () => {
         '.github/workflows/ci.yml',
         '.github/workflows/e2e.yml',
         '.husky/pre-push',
+        '.husky/pre-commit',
+        '.husky/commit-msg',
       ]) {
         expect(await readFile(path.join(targetDir, file), 'utf8')).not.toContain('pnpm')
       }
+      for (const file of [
+        'AGENTS.md',
+        'README.md',
+        'playwright.config.ts',
+        '.vscode/settings.json',
+      ]) {
+        expect(await readFile(path.join(targetDir, file), 'utf8')).not.toMatch(/\bpnpm /)
+      }
+      const agents = await readFile(path.join(targetDir, 'AGENTS.md'), 'utf8')
+      expect(agents).toContain(
+        `${packageManager === 'npm' ? 'npx' : 'yarn'} playwright install chromium`
+      )
       for (const file of ['.github/workflows/ci.yml', '.github/workflows/e2e.yml']) {
         expect(await readFile(path.join(targetDir, file), 'utf8')).toContain(
           'node-version-file: .node-version'
@@ -295,4 +313,57 @@ describe('generated applications', () => {
       )
     }
   )
+})
+
+describe('scaffold output', () => {
+  it('commits the editor settings of a basic SPA', async () => {
+    const targetDir = await destination()
+    await scaffoldProject({ targetDir, projectName: 'demo', routing: 'basic-spa', ui: 'tailwind' })
+    await execa('git', ['init', '-q'], { cwd: targetDir })
+    const ignored = await execa('git', ['check-ignore', '.vscode/settings.json'], {
+      cwd: targetDir,
+      reject: false,
+    })
+    expect(ignored.exitCode).toBe(1)
+  })
+
+  // The CLI rewrites these hooks for each package manager; the base copies must match the pnpm
+  // output so a template read on its own shows what an app gets.
+  it('ships base git hooks identical to the pnpm output', async () => {
+    const targetDir = await destination()
+    await scaffoldProject({ targetDir, projectName: 'demo', routing: 'basic-spa', ui: 'tailwind' })
+    for (const hook of ['pre-commit', 'commit-msg', 'pre-push']) {
+      expect(await readFile(path.join(targetDir, '.husky', hook), 'utf8')).toBe(
+        await readFile(path.join(baseTemplate, '.husky', hook), 'utf8')
+      )
+    }
+    expect(await readFile(path.join(targetDir, '.husky/commit-msg'), 'utf8')).toBe(
+      'pnpm exec commitlint --edit "$1"\n'
+    )
+  })
+
+  // Without an install the CLI never runs `format`, so the files must already pass CI's
+  // format:check. Every combination differs in vite.config.ts, package.json and overlays.
+  const combinations = []
+  for (const routing of ['basic-spa', 'rr-graphql-rq', 'rr-fs-graphql-rq', 'tanstack-router']) {
+    for (const ui of ['mantine', 'shadcn-tailwind', 'tailwind']) {
+      combinations.push({ routing, ui, renderMode: 'spa', packageManager: 'pnpm' })
+    }
+  }
+  combinations.push(
+    {
+      routing: 'rr-fs-graphql-rq',
+      ui: 'shadcn-tailwind',
+      renderMode: 'ssr',
+      packageManager: 'pnpm',
+    },
+    { routing: 'rr-graphql-rq', ui: 'mantine', renderMode: 'spa', packageManager: 'npm' },
+    { routing: 'tanstack-router', ui: 'tailwind', renderMode: 'spa', packageManager: 'yarn' }
+  )
+  it.each(combinations)('passes format:check without an install: %j', async (options) => {
+    const targetDir = await destination()
+    await scaffoldProject({ targetDir, projectName: 'demo', ...options })
+    const result = await execa(oxfmt, ['--check'], { cwd: targetDir, reject: false, all: true })
+    expect(result.all).toContain('All matched files use the correct format')
+  })
 })

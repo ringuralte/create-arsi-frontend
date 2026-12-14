@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react'
-import type { Route } from './+types/root'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+
 import { AppProviders } from '~/components/app-providers'
 import { getQueryClient } from '~/lib/query-client'
+
+import type { Route } from './+types/root'
+
 import './app.css'
 
 export function Layout({ children }: { children: ReactNode }) {

@@ -13,7 +13,8 @@ import { viewerQueryOptions } from './viewer-queries'
 function Viewer() {
   const viewer = useQuery(viewerQueryOptions())
   if (viewer.isPending) return <p>Loading…</p>
-  if (viewer.isError && isAuthenticationError(viewer.error)) return <p role="alert">Please sign in.</p>
+  if (viewer.isError && isAuthenticationError(viewer.error))
+    return <p role="alert">Please sign in.</p>
   if (viewer.isError) return <p role="alert">{parseGraphqlErrors(viewer.error).join(' ')}</p>
   return <p>Signed in as {viewer.data.viewer?.name ?? 'nobody'}</p>
 }

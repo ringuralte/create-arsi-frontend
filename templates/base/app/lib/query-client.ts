@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+
 import { ClientError, NetworkError } from './client-error'
 
 export function shouldRetryQuery(failureCount: number, error: Error) {

@@ -1,5 +1,5 @@
-import { HttpResponse } from 'msw/http'
 import { graphql } from 'msw/graphql'
+import { HttpResponse } from 'msw/http'
 
 import { ViewerDocument } from '~/gql/graphql'
 import { graphqlUrl } from '~/lib/base-url'

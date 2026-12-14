@@ -1,6 +1,6 @@
-import { ClientError } from '../client-error'
 import { describe, expect, it } from 'vitest'
 
+import { ClientError } from '../client-error'
 import {
   XSRF_HEADER,
   csrfCookieUrl,
@@ -78,14 +78,20 @@ describe('validationMessages', () => {
     expect(
       validationMessages({
         message: 'Validation failed for the field [save].',
-        extensions: { validation: { 'input.email': ['Invalid email'], 'input.name': ['Required'] } },
+        extensions: {
+          validation: { 'input.email': ['Invalid email'], 'input.name': ['Required'] },
+        },
       })
     ).toEqual(['Invalid email', 'Required'])
   })
 
   it('returns nothing for errors without usable field messages', () => {
     expect(validationMessages({ message: 'Boom' })).toEqual([])
-    expect(validationMessages({ message: 'x', extensions: { validation: { email: [] } } })).toEqual([])
-    expect(validationMessages({ message: 'x', extensions: { validation: { email: 1 } } })).toEqual([])
+    expect(validationMessages({ message: 'x', extensions: { validation: { email: [] } } })).toEqual(
+      []
+    )
+    expect(validationMessages({ message: 'x', extensions: { validation: { email: 1 } } })).toEqual(
+      []
+    )
   })
 })
