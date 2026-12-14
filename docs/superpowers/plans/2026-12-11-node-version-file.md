@@ -142,10 +142,10 @@ restart the process manager.
 When: right after this branch merges, before the 3.0.4 refresh. Nothing in the starter needs it,
 but the 3.0.4 checks then run on mise's Node. Volta also provides global CLIs, so it goes last.
 
-- [ ] **Step 1 (user):** `curl -fsSL https://mise.run/zsh | sh`, open a new shell, `mise --version`.
-- [ ] **Step 2 (user):** `mise settings add idiomatic_version_file_enable_tools node` and
+- [x] **Step 1 (user):** `curl -fsSL https://mise.run/zsh | sh`, open a new shell, `mise --version`.
+- [x] **Step 2 (user):** `mise settings add idiomatic_version_file_enable_tools node` and
       `mise use -g node@26.15.0`.
-- [ ] **Step 3 (user, Claude checks each):** reinstall every global CLI from `volta list all`
+- [x] **Step 3 (user, Claude checks each):** reinstall every global CLI from `volta list all`
       (2026-12-12) as its own mise tool, so it survives Node upgrades (`mise use -g npm:<package>`). On 2026-12-13 the user uninstalled
       ccr, auggie, astro-ls, codex-auth, node1 (`note`) and the global typescript 5.3.3; four remain:
 
@@ -159,10 +159,10 @@ but the 3.0.4 checks then run on mise's Node. Volta also provides global CLIs, s
       Volta also holds 16 Node versions (16.20.2 to 26.15.0). Don't copy them over: mise installs a
       version the first time a project's `.node-version` asks for it.
 
-- [ ] **Step 4 (user):** remove `VOLTA_HOME` and `$VOLTA_HOME/bin` from `~/.zshrc`, open a new shell,
+- [x] **Step 4 (user):** remove `VOLTA_HOME` and `$VOLTA_HOME/bin` from `~/.zshrc`, open a new shell,
       check `which node` is mise's, `node --version` is 26.15.0, and every command in the table runs.
       Then delete `~/.volta`.
-- [ ] **Step 5:** mise ignores the `volta` field in `package.json`, so an app with only a Volta pin
+- [x] **Step 5:** mise ignores the `volta` field in `package.json`, so an app with only a Volta pin
       now gets the global 26.15.0 locally. Fine for apps being aligned to 26. For a dormant app on old
       Node (for example cms-vanglaini on 16), add a `.node-version` before working on it.
 
@@ -171,6 +171,13 @@ needs (2026-12-12): pm2 through Volta for RIN-415, 418, 420, 434, 435, 439, 443,
 the server for RIN-429 and 440; release scripts for RIN-414; to check by hand for RIN-417, 436,
 437, 438, 441, 446, 447. Static-only apps and Docker images need nothing.
 
+Done 2026-12-14: mise 2026.12.7 via curl; global node 26.15.0 plus `npm:@openai/codex`,
+`npm:ccstatusline`, `npm:npm-check-updates`, `npm:typescript@7`. `~/.volta` deleted. Its first
+delete hit "directory not empty": the tmux server predated the `~/.zshrc` edit, so Claude Code's
+`ccstatusline` status line (every 10 s) ran a Volta shim mid-delete and Volta rebuilt its skeleton.
+Fixed by clearing `VOLTA_HOME` and `~/.volta/bin` from tmux's global environment. Windows Volta
+stays on WSL's PATH via interop (zsl-kot, RIN-445).
+
 ### Task 6: Verify
 
 - [x] **Step 1:** `pnpm verify:templates --output ~/.cache/arsi-rin412` (18/18) and `verify:browser`.
@@ -178,8 +185,10 @@ the server for RIN-429 and 440; release scripts for RIN-414; to check by hand fo
       `^1.65.2` now resolves Playwright 1.66.0, which needs Chromium build 1259. After
       `playwright install chromium` it passed, 4/4 in each of the three sample apps. Playwright 1.66
       is part of the 3.0.4 refresh. One suite took 2.3 min again, the RIN-411 slowdown.)
-- [ ] **Step 2 (after Task 5):** in the generated `rr-fs-graphql-rq-shadcn-tailwind-ssr` app with mise
+- [x] **Step 2 (after Task 5):** in the generated `rr-fs-graphql-rq-shadcn-tailwind-ssr` app with mise
       active: `mise current node` prints 26.15.0, then `pnpm build` and `pnpm start` serve the app.
-      This stands in for the server step; RIN-413 does a real server.
-- [ ] **Step 3:** Tick this plan, update the portfolio plan's S5 entry, comment on RIN-412, delete
+      This stands in for the server step; RIN-413 does a real server. (2026-12-14: `mise current
+      node` 26.15.0, build passed, `PORT=3417 pnpm start` answered 200 with SSR markup, served by
+      `~/.local/share/mise/installs/node/26.15.0/bin/node`.)
+- [x] **Step 3:** Tick this plan, update the portfolio plan's S5 entry, comment on RIN-412, delete
       `~/.cache/arsi-rin412`, merge into master locally. Commit `docs(plan): record RIN-412`.
