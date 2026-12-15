@@ -49,7 +49,7 @@ program
   .option('-y, --yes', 'Use defaults for unanswered prompts')
   .action(async (projectName, options) => {
     let spinner
-    // Remove in 3.1; kept so 3.0.x scripts that pass it keep working.
+    // Remove in 4.0 (a breaking change); kept so 3.x scripts that pass it keep working.
     if (options.skipVolta) {
       console.warn(
         '--skip-volta is deprecated and ignored: generated apps pin Node in .node-version.'

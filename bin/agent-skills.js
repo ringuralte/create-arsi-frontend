@@ -22,7 +22,7 @@ export function skillSourcesFor({ routing, ui }) {
 
 // Exact version: the runner downloads and executes it during scaffolding, outside any lockfile.
 // `pnpm check:versions` reports when it falls behind.
-export const skillsPackage = 'skills@1.10.1'
+export const skillsPackage = 'skills@1.11.0'
 
 export function skillRunner(packageManager) {
   if (packageManager === 'npm') return ['npx', ['--yes', skillsPackage]]
