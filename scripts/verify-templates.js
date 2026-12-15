@@ -13,6 +13,7 @@ if (!['pnpm', 'npm', 'yarn'].includes(packageManager)) throw new Error('Unknown 
 if (args.includes('--offline') && packageManager !== 'pnpm') {
   throw new Error('--offline is supported only with pnpm')
 }
+const DEV_ONLY_PACKAGES = ['@tanstack/react-query-devtools']
 const root = value('--output') || (await fs.mkdtemp(path.join(os.tmpdir(), 'arsi-matrix-')))
 await fs.ensureDir(root)
 const results = []
@@ -66,6 +67,12 @@ for (const { value: routing } of routingOptions) {
           })
           await fs.appendFile(logPath, `${output.all}\n`)
         }
+        // Dev-only packages are devDependencies: a production server installed without them
+        // must not import them, and browsers should not download them.
+        const leaked = await filesMentioning(targetDir, ['dist', 'build'], DEV_ONLY_PACKAGES)
+        if (leaked.length) {
+          throw new Error(`Production build references dev-only code: ${leaked.join(', ')}`)
+        }
         results.push({ name, status: 'passed', targetDir, logPath })
         console.log(`PASS ${name}`)
       } catch (error) {
@@ -83,3 +90,18 @@ console.log(
   `${results.filter((result) => result.status === 'passed').length}/${results.length} combinations passed`
 )
 if (results.some((result) => result.status !== 'passed')) process.exitCode = 1
+
+async function filesMentioning(appDir, outputDirs, needles) {
+  const found = []
+  for (const outputDir of outputDirs) {
+    const dir = path.join(appDir, outputDir)
+    if (!(await fs.pathExists(dir))) continue
+    for (const entry of await fs.readdir(dir, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(js|mjs|cjs)$/.test(entry.name)) continue
+      const file = path.join(entry.parentPath, entry.name)
+      const text = await fs.readFile(file, 'utf8')
+      if (needles.some((needle) => text.includes(needle))) found.push(path.relative(appDir, file))
+    }
+  }
+  return found
+}

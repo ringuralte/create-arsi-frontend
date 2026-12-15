@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 
 import { AppProviders } from '~/components/app-providers'
+import { QueryDevtools } from '~/components/query-devtools'
 import { getQueryClient } from '~/lib/query-client'
 
 import type { Route } from './+types/root'
@@ -28,6 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <NuqsAdapter>
             <AppProviders>{children}</AppProviders>
           </NuqsAdapter>
+          <QueryDevtools />
         </QueryClientProvider>
         <ScrollRestoration />
         <Scripts />

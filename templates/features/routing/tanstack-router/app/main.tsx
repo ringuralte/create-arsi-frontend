@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { AppProviders } from '~/components/app-providers'
+import { QueryDevtools } from '~/components/query-devtools'
 import { getQueryClient } from '~/lib/query-client'
 
 import { routeTree } from './routeTree.gen'
@@ -33,6 +34,7 @@ createRoot(element).render(
       <AppProviders>
         <RouterProvider router={router} />
       </AppProviders>
+      <QueryDevtools />
     </QueryClientProvider>
   </StrictMode>
 )

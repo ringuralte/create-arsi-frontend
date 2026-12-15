@@ -6,8 +6,8 @@ import { createBrowserRouter, Outlet } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 
 import { AppProviders } from '~/components/app-providers'
+import { QueryDevtools } from '~/components/query-devtools'
 import { getQueryClient } from '~/lib/query-client'
-import Home from '~/routes/home'
 
 import './app.css'
 
@@ -20,11 +20,14 @@ function Root() {
   )
 }
 
+// Each page loads its own code when first visited. Add routes the same way.
 const router = createBrowserRouter([
   {
     element: <Root />,
+    // Shown while the first page's code loads (blank, as before the app's code arrived).
+    HydrateFallback: () => null,
     children: [
-      { path: '/', element: <Home /> },
+      { path: '/', lazy: { Component: async () => (await import('~/routes/home')).default } },
       {
         path: '*',
         element: (
@@ -46,6 +49,7 @@ createRoot(element).render(
       <AppProviders>
         <RouterProvider router={router} />
       </AppProviders>
+      <QueryDevtools />
     </QueryClientProvider>
   </StrictMode>
 )

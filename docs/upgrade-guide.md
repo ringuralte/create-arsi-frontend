@@ -168,6 +168,13 @@ invalidation ([Adopt query-key factories](#adopt-query-key-factories), section 6
 `viewerQueryOptions()` (`app/lib/viewer-queries.ts`) forwards AbortSignal and shows typed results.
 The table's local Query example does not substitute for testing your real query/mutation flows.
 
+To see the cache while developing, copy `app/components/query-devtools.tsx` and mount
+`<QueryDevtools />` inside `QueryClientProvider`. It loads `@tanstack/react-query-devtools` only
+under `import.meta.env.DEV`. Don't import the package directly in an SSR app: the server build
+keeps the import, and a production install without devDependencies then fails at startup.
+`parseCurrency` and `formatIndianNumber` now reuse their `Intl.NumberFormat`. Copy the cached
+version if a table calls them per cell.
+
 ## 3. Replace lint and formatting tooling
 
 Use the generated `.oxlintrc.json`, `.oxfmtrc.json`, scripts and lint-staged configuration.

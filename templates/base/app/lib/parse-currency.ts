@@ -9,15 +9,26 @@
  * parseCurrency(1234.56) // Returns "₹1,234.56"
  * parseCurrency(1234.567, 0) // Returns "₹1,235"
  */
-export function parseCurrency(value: number, numberOfFractionDigits?: number) {
-  const format = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: numberOfFractionDigits ?? 2,
-    maximumFractionDigits: numberOfFractionDigits ?? 2,
-  })
+export function parseCurrency(value: number, numberOfFractionDigits = 2) {
+  return currencyFormat(numberOfFractionDigits).format(value)
+}
 
-  return format.format(value)
+// Building an Intl.NumberFormat is slow next to using one: keep one per precision, so a table
+// that formats thousands of cells builds two or three.
+const currencyFormats = new Map<number, Intl.NumberFormat>()
+
+function currencyFormat(fractionDigits: number) {
+  let format = currencyFormats.get(fractionDigits)
+  if (!format) {
+    format = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    })
+    currencyFormats.set(fractionDigits, format)
+  }
+  return format
 }
 
 /**
@@ -29,6 +40,8 @@ export function parseCurrency(value: number, numberOfFractionDigits?: number) {
  * @example
  * formatIndianNumber(123456) // Returns "1,23,456"
  */
+const indianNumberFormat = new Intl.NumberFormat('en-IN')
+
 export function formatIndianNumber(value: number) {
-  return new Intl.NumberFormat('en-IN').format(value)
+  return indianNumberFormat.format(value)
 }
