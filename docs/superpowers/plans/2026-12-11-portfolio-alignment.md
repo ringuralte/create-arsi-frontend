@@ -15,7 +15,8 @@ playbook (P0–P7). Tests are written before refactors, so each upgrade has a sa
 bookshelf apps share one codebase, so we consolidate them instead of aligning each one.
 
 **Tech stack (baseline):** Node 26 LTS, pnpm 12, TypeScript 7, Vite 8, React 19.3 with React
-Compiler, React Router 8.5 or TanStack Router 1.171, TanStack Query 5 and graphql-request 7. UI is
+Compiler, React Router 8.5 or TanStack Router 1.171, TanStack Query 5 and the starter's own fetch client (graphql-request
+7 until each app aligns; see RIN-466). UI is
 Mantine 9, or shadcn on Base UI with Tailwind 4. Tooling is Oxlint 1.97 with tsrs, and Oxfmt.
 Tests use Vitest 5, Testing Library and Playwright. Hooks use Husky, lint-staged and commitlint.
 
@@ -253,14 +254,19 @@ effect, query-key or retrofit-testing rules the apps need. npm served 3.0.2 (pub
       all get Node 26.15 without Volta.
       Done 2026-12-14 (RIN-412): `.node-version` chosen; task plan `2026-12-11-node-version-file.md`.
       Scaffolds and CI read `.node-version`; the CLI no longer pins with Volta (`--skip-volta` is
-      ignored until 3.1). 18/18 apps pass. A generated SSR app built and served on mise's Node
+      ignored until 4.0). 18/18 apps pass. A generated SSR app built and served on mise's Node
       26.15.0 stands in for the server; real servers move per app (Linear notes on each app issue)
       and in RIN-413. Merged to master locally; ships with 3.0.4.
 - [x] **3.0.4 release (RIN-456).** Published 2026-12-14 with S2, S3, S4, S4b and S5, plus the
       dependency refresh (newest versions at least a day old). CI's Yarn check found Yarn apps need
       `eslint` listed for the TanStack Query lint plugin; fixed before release. Plan
       `2026-12-14-starter-3.0.4-release.md`; the user's full-repo review follows the release.
-- [ ] **S6 3.1 SSR deploy reference.** This was already planned. Write one documented deploy shape
+- [x] **3.1.0 release (RIN-457).** Published 2026-12-15 with the fixes from the full-repo review
+      (RIN-458 to RIN-464, part of RIN-465) and the local fetch client that replaces
+      graphql-request (RIN-466). Apps take the new client at their own alignment issue: follow
+      the upgrade guide section "Replace graphql-request". Plan
+      `2026-12-14-starter-3.1.0-release.md`.
+- [ ] **S6 3.2 SSR deploy reference.** This was already planned. Write one documented deploy shape
       (systemd or PM2 behind nginx, or Docker) for SSR apps, so per-app Makefiles, Dockerfiles and
       `ecosystem.config.cjs` files converge. _Done when_ the guide has the reference, and one app
       (om-om) follows it.
